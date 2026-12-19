@@ -32,6 +32,8 @@ internal sealed class TrayIcon : IDisposable
     private const uint NifTip = 0x04;
     private const uint NifInfo = 0x10;
     private const uint NifShowTip = 0x80;
+    private const uint NiifInfo = 0x1;
+    private const uint NiifWarning = 0x2;
     private const uint NiifNoSound = 0x10;
 
     private const int NinSelect = 0x0400;
@@ -86,13 +88,23 @@ internal sealed class TrayIcon : IDisposable
         }
     }
 
-    /// <summary>Affiche une notification Windows liée à l'icône.</summary>
-    public void ShowNotification(string title, string message)
+    /// <summary>
+    /// Affiche une notification Windows liée à l'icône (titre : 63 caractères au plus, message : 255).
+    /// </summary>
+    /// <param name="title">Titre.</param>
+    /// <param name="message">Message.</param>
+    /// <param name="warning">Icône d'avertissement (sinon : information), avec le son habituel de Windows.</param>
+    public void ShowNotification(string title, string message, bool? warning = null)
     {
         var data = CreateData(NifInfo);
         NotifyIconData.Write(data.InfoTitle, title);
         NotifyIconData.Write(data.Info, message);
-        data.InfoFlags = NiifNoSound;
+        data.InfoFlags = warning switch
+        {
+            true => NiifWarning,
+            false => NiifInfo | NiifNoSound,
+            null => NiifNoSound,
+        };
         NativeMethods.ShellNotifyIcon(NimModify, ref data);
     }
 

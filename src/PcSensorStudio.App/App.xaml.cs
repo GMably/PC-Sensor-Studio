@@ -7,6 +7,7 @@ using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Shell;
 using PcSensorStudio.App.Widgets;
 using PcSensorStudio.App.Windowing;
+using PcSensorStudio.Core.Sensors;
 using PcSensorStudio.HWiNFO;
 using PcSensorStudio.Storage;
 
@@ -34,6 +35,7 @@ public partial class App : Application
     private Shell.MainWindow? _mainWindow;
     private MainViewModel? _mainViewModel;
     private bool _exiting;
+    private readonly SharingAlertTracker _sharingAlerts = new();
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -71,6 +73,7 @@ public partial class App : Application
             if (args.PropertyName == nameof(SensorHub.Status))
             {
                 UpdateTrayToolTip();
+                NotifySharingChange();
             }
         };
 
@@ -236,6 +239,41 @@ public partial class App : Application
         var item = new MenuItem { Header = header, Icon = glyph, IsChecked = isChecked };
         item.Click += (_, _) => action();
         return item;
+    }
+
+    /// <summary>
+    /// Prévient quand HWiNFO coupe le partage de ses données (une fois par coupure) et quand elles reviennent :
+    /// sans cela, seuls les « — » des widgets le montreraient.
+    /// </summary>
+    private void NotifySharingChange()
+    {
+        if (_hub is null || _tray is not { IsCreated: true })
+        {
+            return;
+        }
+
+        var alert = _sharingAlerts.Next(_hub.Status.State);
+        if (alert == SharingAlert.None || _settings?.Current.NotifySharingChanges == false)
+        {
+            return;
+        }
+
+        AppLog.Info(alert == SharingAlert.Stopped ? "Notification : partage HWiNFO coupé." : "Notification : données HWiNFO revenues.");
+        if (alert == SharingAlert.Stopped)
+        {
+            _tray.ShowNotification(
+                "HWiNFO ne partage plus ses données",
+                "Dans HWiNFO : Settings, cochez « Shared Memory Support », puis OK. "
+                + "Les widgets reprendront tout seuls. (Version gratuite de HWiNFO : à refaire toutes les 12 heures.)",
+                warning: true);
+        }
+        else
+        {
+            _tray.ShowNotification(
+                "Données HWiNFO de retour",
+                "Le partage des capteurs est réactivé : les widgets sont de nouveau à jour.",
+                warning: false);
+        }
     }
 
     private void UpdateTrayToolTip()

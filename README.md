@@ -9,7 +9,8 @@ Les capteurs proviennent exclusivement de la mémoire partagée de HWiNFO.
 - SDK .NET 10 (version figée dans `global.json`)
 - HWiNFO64 lancé, avec l'option « Shared Memory Support » activée.
   Dans la version gratuite de HWiNFO, cette option se désactive au bout de 12 heures
-  et doit être réactivée à la main.
+  et doit être réactivée à la main. PC Sensor Studio le signale par une notification Windows
+  (désactivable dans Paramètres), puis une autre au retour des données ; il se reconnecte tout seul.
 
 ## Installer
 

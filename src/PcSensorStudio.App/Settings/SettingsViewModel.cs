@@ -55,6 +55,20 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Notification quand HWiNFO coupe le partage de ses données, puis quand elles reviennent.</summary>
+    public bool NotifySharingChanges
+    {
+        get => _settings.Current.NotifySharingChanges;
+        set
+        {
+            if (value != NotifySharingChanges)
+            {
+                _settings.Update(s => s with { NotifySharingChanges = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
     /// <summary>Inscrit, mais désactivé dans les Paramètres Windows (Applications de démarrage).</summary>
     public bool StartupBlockedByWindows => _startupState == StartupState.DisabledByWindows;
 

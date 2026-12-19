@@ -28,6 +28,12 @@ public sealed record AppSettings
     /// <summary>Le message « l'application continue en arrière-plan » a déjà été montré.</summary>
     public bool BackgroundHintShown { get; init; }
 
+    /// <summary>
+    /// Notification Windows quand HWiNFO coupe le partage de ses données (limite de 12 heures de la version gratuite)
+    /// et quand les données reviennent.
+    /// </summary>
+    public bool NotifySharingChanges { get; init; } = true;
+
     /// <summary>Fichier du dernier profil appliqué ou enregistré (nom du fichier dans le dossier des profils).</summary>
     public string? ActiveProfile { get; init; }
 
