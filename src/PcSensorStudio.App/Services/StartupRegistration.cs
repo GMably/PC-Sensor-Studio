@@ -32,6 +32,20 @@ public sealed class StartupRegistration
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private const string ValueName = "PC Sensor Studio";
 
+    /// <summary>Chemin du programme dans une commande « "C:\…\PcSensorStudio.exe" --background ».</summary>
+    internal static string ProgramOf(string command)
+    {
+        var text = command.Trim();
+        if (text.StartsWith('"'))
+        {
+            var end = text.IndexOf('"', 1);
+            return end > 1 ? text[1..end] : string.Empty;
+        }
+
+        var space = text.IndexOf(' ', StringComparison.Ordinal);
+        return space > 0 ? text[..space] : text;
+    }
+
     private static string Command => $"\"{Environment.ProcessPath}\" {BackgroundArgument}";
 
     public StartupState State
@@ -88,15 +102,19 @@ public sealed class StartupRegistration
     }
 
     /// <summary>
-    /// Si l'option est active mais pointe vers un autre emplacement (application déplacée ou recompilée ailleurs),
-    /// met à jour le chemin. Ne change jamais l'état choisi par l'utilisateur.
+    /// Si l'option est active mais pointe vers un programme qui n'existe plus (application déplacée ou
+    /// désinstallée puis réinstallée ailleurs), la fait pointer vers cette copie. Une autre copie encore présente
+    /// (par exemple la version installée, quand une copie de développement est lancée) n'est jamais remplacée.
+    /// Ne change jamais l'état choisi par l'utilisateur.
     /// </summary>
     public void RefreshPath()
     {
         try
         {
             using var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
-            if (run?.GetValue(ValueName) is string current && !string.Equals(current, Command, StringComparison.OrdinalIgnoreCase))
+            if (run?.GetValue(ValueName) is string current
+                && !string.Equals(current, Command, StringComparison.OrdinalIgnoreCase)
+                && !System.IO.File.Exists(ProgramOf(current)))
             {
                 run.SetValue(ValueName, Command, RegistryValueKind.String);
                 AppLog.Info("Chemin du lancement automatique mis à jour.");

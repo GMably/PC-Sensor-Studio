@@ -11,6 +11,22 @@ Les capteurs proviennent exclusivement de la mémoire partagée de HWiNFO.
   Dans la version gratuite de HWiNFO, cette option se désactive au bout de 12 heures
   et doit être réactivée à la main.
 
+## Installer
+
+Double-cliquer sur **`Installer PC Sensor Studio.cmd`** à la racine du projet (ou lancer
+`tools/Install-PcSensorStudio.ps1`). Le script compile la version Release, ferme l'application si elle est
+ouverte, la copie dans `%LOCALAPPDATA%\Programs\PC Sensor Studio`, crée le raccourci du menu Démarrer et
+l'inscrit dans **Paramètres › Applications › Applications installées**, d'où elle se désinstalle
+(`Desinstaller.ps1`, copié dans le dossier de l'application). Aucun droit administrateur n'est nécessaire.
+
+- Mise à jour : relancer l'installation après une modification du code.
+- Les réglages, widgets et profils (`%APPDATA%\PC Sensor Studio`) ne sont jamais touchés par l'installation ;
+  la désinstallation demande s'il faut les supprimer.
+- Si le lancement au démarrage de Windows est activé, il pointe vers la version installée. Une copie de
+  développement lancée depuis le projet ne le détourne pas.
+- L'application installée utilise le « .NET Desktop Runtime 10 », fourni avec le SDK .NET 10. Sur un autre PC
+  sans SDK, ce runtime doit être installé.
+
 ## Compiler et tester
 
 ```powershell
@@ -29,6 +45,7 @@ dotnet run --project src/PcSensorStudio.App
 | `src/PcSensorStudio.App` | Application WPF : fenêtre principale, widgets, éditeur, thèmes, intégration Windows. |
 | `tests/*` | Tests xUnit. Les tests HWiNFO s'appuient sur une capture réelle de la mémoire partagée. |
 | `tools/Capture-HwinfoSnapshot.ps1` | Capture la mémoire partagée de HWiNFO (lecture seule, numéros de série des disques masqués). |
+| `tools/Install-PcSensorStudio.ps1`, `tools/Uninstall-PcSensorStudio.ps1` | Installation et désinstallation pour l'utilisateur courant (voir « Installer »). |
 | `tools/New-AppIcon.ps1` | Génère l'icône de l'application (`Assets/AppIcon.ico`), à lancer avec PowerShell 7 (`pwsh`). |
 
 Les versions des paquets NuGet sont centralisées dans `Directory.Packages.props`,
