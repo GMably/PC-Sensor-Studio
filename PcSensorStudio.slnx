@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/PcSensorStudio.App/PcSensorStudio.App.csproj" />
+    <Project Path="src/PcSensorStudio.Core/PcSensorStudio.Core.csproj" />
+    <Project Path="src/PcSensorStudio.HWiNFO/PcSensorStudio.HWiNFO.csproj" />
+    <Project Path="src/PcSensorStudio.Storage/PcSensorStudio.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PcSensorStudio.Core.Tests/PcSensorStudio.Core.Tests.csproj" />
+    <Project Path="tests/PcSensorStudio.HWiNFO.Tests/PcSensorStudio.HWiNFO.Tests.csproj" />
+  </Folder>
+</Solution>

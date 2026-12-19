@@ -1,0 +1,24 @@
+<Project>
+  <!-- Paramètres communs à tous les projets de la solution. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 : documentation XML manquante sur un membre public. Utile en revue, trop bloquant en erreur. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Deterministic>true</Deterministic>
+
+    <Product>PC Sensor Studio</Product>
+    <Company>PC Sensor Studio</Company>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <!-- Les projets de test ne sont pas documentés et ne sont jamais empaquetés. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
