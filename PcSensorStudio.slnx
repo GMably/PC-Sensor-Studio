@@ -15,5 +15,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/PcSensorStudio.Core.Tests/PcSensorStudio.Core.Tests.csproj" />
     <Project Path="tests/PcSensorStudio.HWiNFO.Tests/PcSensorStudio.HWiNFO.Tests.csproj" />
+    <Project Path="tests/PcSensorStudio.Storage.Tests/PcSensorStudio.Storage.Tests.csproj" />
   </Folder>
 </Solution>

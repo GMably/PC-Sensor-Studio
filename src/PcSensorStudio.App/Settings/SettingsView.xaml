@@ -1,0 +1,139 @@
+<UserControl x:Class="PcSensorStudio.App.Settings.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PcSensorStudio.App.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:SettingsViewModel}">
+  <UserControl.Resources>
+    <Style x:Key="FactLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="Margin" Value="0,5" />
+    </Style>
+    <Style x:Key="FactValue" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Margin" Value="0,5" />
+    </Style>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+
+      <!-- Connexion HWiNFO -->
+      <Border Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Connexion à HWiNFO" />
+          <Grid Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Ellipse Width="10"
+                     Height="10"
+                     Margin="0,5,12,0"
+                     VerticalAlignment="Top"
+                     Fill="{Binding State, Converter={StaticResource StateBrush}}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding StatusMessage}" />
+              <TextBlock Margin="0,4,0,0"
+                         Style="{StaticResource BodyText}"
+                         Text="{Binding StatusDetail}"
+                         Visibility="{Binding StatusDetail, Converter={StaticResource TextToVisibility}}" />
+            </StackPanel>
+          </Grid>
+
+          <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
+
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="48" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition />
+              <RowDefinition />
+              <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource FactLabel}" Text="Interface de mémoire partagée" />
+            <TextBlock Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding InterfaceVersion}" />
+            <TextBlock Grid.Row="1" Style="{StaticResource FactLabel}" Text="Composants détectés" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding DeviceCount}" />
+            <TextBlock Grid.Row="2" Style="{StaticResource FactLabel}" Text="Relevés détectés" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding ReadingCount}" />
+
+            <TextBlock Grid.Column="3" Style="{StaticResource FactLabel}" Text="Période de relevé de HWiNFO" />
+            <TextBlock Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding SourcePollingPeriod}" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Style="{StaticResource FactLabel}" Text="Dernier relevé de HWiNFO" />
+            <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding LastSourceUpdate}" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Style="{StaticResource FactLabel}" Text="Durée de lecture" />
+            <TextBlock Grid.Row="2" Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding ReadDuration}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Actualisation -->
+      <Border Margin="0,14,0,0" Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Actualisation des capteurs" />
+          <TextBlock Margin="0,6,0,12"
+                     Style="{StaticResource BodyText}"
+                     Text="Fréquence à laquelle l'application lit les données de HWiNFO. Lire plus souvent que HWiNFO ne les mesure n'apporte rien : réglez aussi la période de relevé dans HWiNFO si besoin." />
+          <ItemsControl ItemsSource="{Binding IntervalOptions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:IntervalOption}">
+                <RadioButton MinWidth="64"
+                             GroupName="RefreshInterval"
+                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                             Style="{StaticResource ChipRadio}">
+                  <TextBlock HorizontalAlignment="Center" Text="{Binding Label}" />
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Aide -->
+      <Border Margin="0,14,0,0" Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Activer le partage dans HWiNFO" />
+          <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyText}">
+            1. Lancez HWiNFO64 (le mode « Sensors-only » suffit).<LineBreak />
+            2. Ouvrez les paramètres de HWiNFO et cochez « Shared Memory Support ».<LineBreak />
+            3. Laissez HWiNFO ouvert, même réduit : PC Sensor Studio se connecte tout seul.
+          </TextBlock>
+          <TextBlock Margin="0,10,0,0"
+                     Style="{StaticResource BodyText}"
+                     Foreground="{DynamicResource TextTertiaryBrush}"
+                     Text="Avec la version gratuite de HWiNFO, le partage s'arrête au bout de 12 heures : il suffit de le réactiver dans HWiNFO, la reconnexion est automatique." />
+        </StackPanel>
+      </Border>
+
+      <!-- Fichiers -->
+      <Border Margin="0,14,0,24" Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Fichiers de l'application" />
+          <TextBlock Margin="0,8,0,12" Style="{StaticResource BodyText}" Text="{Binding SettingsFilePath, StringFormat='Paramètres : {0}'}" />
+          <StackPanel Orientation="Horizontal">
+            <Button Command="{Binding OpenSettingsFolderCommand}" Content="Ouvrir le dossier des paramètres" Style="{StaticResource SubtleButton}" />
+            <Button Margin="8,0,0,0" Command="{Binding OpenLogFolderCommand}" Content="Ouvrir le dossier des journaux" Style="{StaticResource SubtleButton}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

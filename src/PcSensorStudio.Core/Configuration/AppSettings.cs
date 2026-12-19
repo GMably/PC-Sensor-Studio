@@ -1,0 +1,31 @@
+namespace PcSensorStudio.Core.Configuration;
+
+/// <summary>Thème visuel de l'application.</summary>
+public enum AppTheme
+{
+    Dark,
+    Light,
+}
+
+/// <summary>
+/// Paramètres généraux de l'application. Les widgets et les profils sont enregistrés à part.
+/// </summary>
+public sealed record AppSettings
+{
+    public const int DefaultRefreshIntervalMs = 1000;
+    public const int MinRefreshIntervalMs = 250;
+    public const int MaxRefreshIntervalMs = 5000;
+
+    /// <summary>Thème visuel.</summary>
+    public AppTheme Theme { get; init; } = AppTheme.Dark;
+
+    /// <summary>Intervalle de lecture des capteurs, en millisecondes.</summary>
+    public int RefreshIntervalMs { get; init; } = DefaultRefreshIntervalMs;
+
+    /// <summary>Ramène chaque valeur dans un intervalle valide (fichier modifié à la main, ancienne version…).</summary>
+    public AppSettings Normalize() => this with
+    {
+        Theme = Enum.IsDefined(Theme) ? Theme : AppTheme.Dark,
+        RefreshIntervalMs = Math.Clamp(RefreshIntervalMs, MinRefreshIntervalMs, MaxRefreshIntervalMs),
+    };
+}

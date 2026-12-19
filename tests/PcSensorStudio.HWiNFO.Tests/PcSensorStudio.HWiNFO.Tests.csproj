@@ -19,4 +19,9 @@
     <ProjectReference Include="..\..\src\PcSensorStudio.HWiNFO\PcSensorStudio.HWiNFO.csproj" />
   </ItemGroup>
 
+  <!-- Capture réelle de la mémoire partagée (HWiNFO64 8.60, interface 2.1), produite par tools/Capture-HwinfoSnapshot.ps1. -->
+  <ItemGroup>
+    <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

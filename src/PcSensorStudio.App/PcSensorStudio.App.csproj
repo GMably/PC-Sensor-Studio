@@ -9,6 +9,8 @@
     <AssemblyName>PcSensorStudio</AssemblyName>
     <RootNamespace>PcSensorStudio.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Requis par le générateur de [LibraryImport] (appels DWM). Aucun bloc unsafe n'est écrit à la main. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

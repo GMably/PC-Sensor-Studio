@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Thème sombre : bleu nuit, anthracite bleuté, verre dépoli.
+    Les surfaces sont semi-transparentes au-dessus du fond Mica ; le texte garde un contraste élevé.
+  -->
+
+  <!-- Fond de fenêtre -->
+  <SolidColorBrush x:Key="WindowSolidBrush" Color="#0B1120" />
+  <SolidColorBrush x:Key="WindowTintBrush" Color="#C40A0F1D" />
+
+  <!-- Surfaces -->
+  <SolidColorBrush x:Key="SidebarBrush" Color="#0AFFFFFF" />
+  <SolidColorBrush x:Key="PanelBrush" Color="#9E141C2E" />
+  <SolidColorBrush x:Key="PanelHeaderBrush" Color="#08FFFFFF" />
+  <SolidColorBrush x:Key="HoverBrush" Color="#10FFFFFF" />
+  <SolidColorBrush x:Key="SelectionBrush" Color="#2B5B8CFF" />
+  <SolidColorBrush x:Key="DividerBrush" Color="#14FFFFFF" />
+  <SolidColorBrush x:Key="InputBrush" Color="#0DFFFFFF" />
+  <SolidColorBrush x:Key="InputBorderBrush" Color="#1FFFFFFF" />
+  <SolidColorBrush x:Key="ScrollThumbBrush" Color="#33FFFFFF" />
+  <SolidColorBrush x:Key="CaptionHoverBrush" Color="#18FFFFFF" />
+  <SolidColorBrush x:Key="CloseHoverBrush" Color="#E5484D" />
+
+  <!-- Bordure « verre » : reflet clair en haut, plus discret en bas -->
+  <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#33FFFFFF" Offset="0" />
+    <GradientStop Color="#0DFFFFFF" Offset="0.45" />
+    <GradientStop Color="#12FFFFFF" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="GlassSheenBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#0CFFFFFF" Offset="0" />
+    <GradientStop Color="#00FFFFFF" Offset="0.3" />
+  </LinearGradientBrush>
+
+  <!-- Texte -->
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="#EEF2FA" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A6B1C5" />
+  <SolidColorBrush x:Key="TextTertiaryBrush" Color="#717D94" />
+  <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+
+  <!-- Accents -->
+  <SolidColorBrush x:Key="AccentBrush" Color="#4FD1E8" />
+  <SolidColorBrush x:Key="AccentBlueBrush" Color="#6B97FF" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#F5B024" />
+  <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#1FF5B024" />
+  <LinearGradientBrush x:Key="LogoBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#4FD1E8" Offset="0" />
+    <GradientStop Color="#6B97FF" Offset="0.5" />
+    <GradientStop Color="#A78BFA" Offset="1" />
+  </LinearGradientBrush>
+</ResourceDictionary>

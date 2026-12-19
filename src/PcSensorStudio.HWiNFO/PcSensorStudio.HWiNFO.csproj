@@ -6,7 +6,8 @@
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <!-- Requis par le générateur de [LibraryImport] (appels Win32). Aucun bloc unsafe n'est écrit à la main. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
