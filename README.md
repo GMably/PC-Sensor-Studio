@@ -47,6 +47,33 @@ les paramètres de compilation communs dans `Directory.Build.props`.
   lancée avec `--background` (sans fenêtre, seulement les widgets et l'icône près de l'horloge)
 - Journal : `%LOCALAPPDATA%\PC Sensor Studio\logs\app.log`
 
+## Écrans multiples
+
+Les positions des widgets sont enregistrées en pixels de l'écran, y compris sur un écran placé à gauche
+de l'écran principal (coordonnées négatives). Si un écran est débranché, ses widgets s'affichent
+provisoirement sur l'écran principal sans perdre leur place enregistrée, puis y retournent dès que l'écran
+est rebranché. Un widget provisoire déplacé à la main prend sa nouvelle place.
+
+## Consommation
+
+Mesurée en version Release (`dotnet build -c Release`) sur Ryzen 7 7800X3D, HWiNFO actualisé chaque seconde,
+trois widgets (panoramique, jauge, texte), fenêtre principale fermée :
+
+| | Avant la phase 4 | Après |
+|---|---|---|
+| Processeur (moyenne sur 8 à 12 minutes) | ≈ 0,9 % d'un cœur | ≈ 0,35 % d'un cœur |
+| Carte graphique | 0,04 % | 0 % |
+| Mémoire privée | 122 → 145 Mo (en dents de scie) | 99 à 109 Mo, stable |
+| Mémoire privée après fermeture de la fenêtre principale | 176 Mo | 118 Mo |
+
+- La lecture de HWiNFO est presque gratuite (widgets masqués : moins de 0,01 % d'un cœur) : seuls les
+  relevés dont la description a changé sont décodés à nouveau.
+- Les widgets sont dessinés par le processeur : pour une petite fenêtre transparente, c'est moins coûteux que
+  le dessin par la carte graphique suivi d'une recopie à chaque image.
+- Seuls les widgets affichés sont mis à jour, et seulement les textes dont la valeur a changé.
+- Quand seule la partie widgets tourne, l'application fait le ménage de sa mémoire une fois par minute
+  (environ 10 ms) et rend à Windows celle de la fenêtre principale à sa fermeture.
+
 ## Avancement
 
 - [x] Phase 0 : structure de la solution
@@ -56,4 +83,4 @@ les paramètres de compilation communs dans `Directory.Build.props`.
       icône dans la zone de notification, démarrage automatique en arrière-plan
 - [x] Phase 3 : éditeur de widget, courbes (historique), fiche détaillée, widget personnalisé,
       apparence par widget (thème, couleur, police, fond, coins), profils (modèles, export, import)
-- [ ] Phase 4 : multi-écrans avancé, optimisations (mémoire, rendu)
+- [x] Phase 4 : écrans débranchés et rebranchés, optimisations mesurées (processeur, carte graphique, mémoire)

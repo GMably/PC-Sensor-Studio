@@ -91,17 +91,36 @@ public partial class WidgetWindow : Window
         }
     }
 
-    /// <summary>Ramène le widget sur un écran visible s'il se trouve sur un écran débranché.</summary>
-    public void EnsureOnScreen()
+    /// <summary>
+    /// Le widget est affiché provisoirement sur l'écran principal parce que l'écran de sa position enregistrée
+    /// est débranché. Il y retournera quand cet écran sera rebranché (sauf si l'utilisateur le déplace entre-temps).
+    /// </summary>
+    public bool IsProvisional { get; private set; }
+
+    /// <summary>
+    /// Après un changement d'écrans : ramène le widget à sa position enregistrée si son écran est disponible,
+    /// sinon l'affiche provisoirement sur l'écran principal. La position enregistrée n'est jamais perdue.
+    /// </summary>
+    public void CheckScreens(IReadOnlyCollection<PixelRect> monitors)
     {
         if (_hwnd == IntPtr.Zero || !NativeMethods.GetWindowRect(_hwnd, out var rect))
         {
             return;
         }
 
-        if (NativeMethods.MonitorFromRect(ref rect, NativeMethods.MonitorDefaultToNull) == IntPtr.Zero)
+        var definition = ViewModel.Definition;
+        var current = new PixelRect(rect.Left, rect.Top, rect.Right, rect.Bottom);
+        switch (ScreenTracking.Decide(definition.Left, definition.Top, current, IsProvisional, monitors))
         {
-            PlaceOnPrimary();
+            case ScreenAction.ReturnToSaved:
+                MoveTo(definition.Left!.Value, definition.Top!.Value);
+                IsProvisional = false;
+                AppLog.Info($"Widget « {ViewModel.Name} » revenu à sa place ({definition.Left}, {definition.Top}).");
+                break;
+
+            case ScreenAction.ShowOnPrimary:
+                PlaceOnPrimary(remember: definition.Left is null);
+                break;
         }
     }
 
@@ -109,7 +128,11 @@ public partial class WidgetWindow : Window
     /// Place le widget sur l'écran principal, au premier emplacement libre en partant du haut et du centre,
     /// sans recouvrir les autres widgets affichés.
     /// </summary>
-    public void PlaceOnPrimary()
+    /// <param name="remember">
+    /// Enregistrer ce nouvel emplacement. Sinon, l'emplacement est provisoire : la position enregistrée
+    /// (sur un écran débranché) est conservée.
+    /// </param>
+    public void PlaceOnPrimary(bool remember = true)
     {
         if (_hwnd == IntPtr.Zero || !NativeMethods.GetWindowRect(_hwnd, out var rect))
         {
@@ -120,8 +143,17 @@ public partial class WidgetWindow : Window
         var occupied = _host.OccupiedBounds(ViewModel.Id).Select(o => new PixelRect(o.Left, o.Top, o.Right, o.Bottom)).ToList();
         var (left, top) = WidgetPlacement.FindFreeSpot(new PixelRect(work.Left, work.Top, work.Right, work.Bottom), rect.Width, rect.Height, occupied);
         MoveTo(left, top);
-        _host.ReportPosition(ViewModel.Id, left, top);
-        AppLog.Info($"Widget « {ViewModel.Name} » placé sur l'écran principal ({left}, {top}).");
+        IsProvisional = !remember;
+        if (remember)
+        {
+            _host.ReportPosition(ViewModel.Id, left, top);
+            AppLog.Info($"Widget « {ViewModel.Name} » placé sur l'écran principal ({left}, {top}).");
+        }
+        else
+        {
+            AppLog.Info($"Widget « {ViewModel.Name} » affiché provisoirement sur l'écran principal : "
+                + $"sa place ({ViewModel.Definition.Left}, {ViewModel.Definition.Top}) est sur un écran débranché.");
+        }
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e)
@@ -130,6 +162,15 @@ public partial class WidgetWindow : Window
         _source = HwndSource.FromHwnd(_hwnd);
         _source?.AddHook(WndProc);
 
+        // Dessin par le processeur : une fenêtre transparente dessinée par la carte graphique doit être recopiée
+        // vers la mémoire principale à chaque image, ce qui coûte plus cher qu'un dessin direct pour un petit widget
+        // (mesuré : environ 15 % de processeur en moins, et la carte graphique n'est plus sollicitée, ce qui compte
+        // pendant les jeux). Le rendu est identique.
+        if (_source?.CompositionTarget is { } target)
+        {
+            target.RenderMode = RenderMode.SoftwareOnly;
+        }
+
         // Absent de Alt+Tab et de la barre des tâches.
         var style = NativeMethods.GetExStyle(_hwnd);
         style = SetFlag(style, NativeMethods.WsExToolWindow, true);
@@ -137,16 +178,18 @@ public partial class WidgetWindow : Window
         NativeMethods.SetExStyle(_hwnd, style);
 
         var definition = ViewModel.Definition;
-        if (definition.Left is { } left && definition.Top is { } top && IsOnAnyMonitor(left, top))
+        if (definition.Left is { } left && definition.Top is { } top
+            && ScreenTracking.IsOnScreen(left, top, NativeMethods.MonitorRects()))
         {
             MoveTo(left, top);
         }
         else
         {
-            // Premier affichage : placé juste après, quand la taille réelle du widget est connue.
-            // (Pour une fenêtre transparente, l'événement Loaded survient avant la création de la fenêtre Windows :
-            // on ne peut donc pas s'y fier ici.)
-            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, PlaceOnPrimary);
+            // Placé juste après, quand la taille réelle du widget est connue. (Pour une fenêtre transparente,
+            // l'événement Loaded survient avant la création de la fenêtre Windows : on ne peut pas s'y fier ici.)
+            // Un widget dont l'écran est débranché y est affiché provisoirement, sans perdre sa place.
+            var remember = definition.Left is null;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => PlaceOnPrimary(remember));
         }
 
         ApplyBehavior();
@@ -178,6 +221,8 @@ public partial class WidgetWindow : Window
 
         if (NativeMethods.GetWindowRect(_hwnd, out var rect))
         {
+            // Déplacé à la main : ce nouvel emplacement devient sa place, même s'il était provisoire.
+            IsProvisional = false;
             _host.ReportPosition(ViewModel.Id, rect.Left, rect.Top);
         }
     }
@@ -256,13 +301,6 @@ public partial class WidgetWindow : Window
             0,
             0,
             NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder | NativeMethods.SwpNoActivate);
-
-    private static bool IsOnAnyMonitor(int left, int top)
-    {
-        // Au moins le coin supérieur gauche (et un peu autour) doit être sur un écran branché.
-        var rect = new NativeMethods.Rect { Left = left, Top = top, Right = left + 40, Bottom = top + 40 };
-        return NativeMethods.MonitorFromRect(ref rect, NativeMethods.MonitorDefaultToNull) != IntPtr.Zero;
-    }
 
     private static long SetFlag(long style, long flag, bool enabled) => enabled ? style | flag : style & ~flag;
 

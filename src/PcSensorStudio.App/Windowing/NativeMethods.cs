@@ -161,6 +161,10 @@ internal static partial class NativeMethods
         return GetMonitorInfo(monitor, ref info) ? info.Work : new Rect { Right = 1920, Bottom = 1080 };
     }
 
+    /// <summary>Rectangles complets des écrans connectés, en pixels.</summary>
+    public static IReadOnlyList<PcSensorStudio.Core.Widgets.PixelRect> MonitorRects() =>
+        AllMonitors().Select(m => new PcSensorStudio.Core.Widgets.PixelRect(m.Monitor.Left, m.Monitor.Top, m.Monitor.Right, m.Monitor.Bottom)).ToList();
+
     /// <summary>Tous les écrans connectés : zone complète, zone de travail et écran principal.</summary>
     public static IReadOnlyList<MonitorInfo> AllMonitors()
     {

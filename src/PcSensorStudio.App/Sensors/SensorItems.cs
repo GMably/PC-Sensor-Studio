@@ -14,6 +14,7 @@ public sealed class ReadingItem : ObservableObject
     private string _minimumText = ValueFormatter.Unavailable;
     private string _maximumText = ValueFormatter.Unavailable;
     private string _averageText = ValueFormatter.Unavailable;
+    private (double Value, double Minimum, double Maximum, double Average)? _shown;
 
     public ReadingItem(SensorReading reading, SensorDevice? device)
     {
@@ -75,6 +76,14 @@ public sealed class ReadingItem : ObservableObject
 
     public void Update(SensorReading reading)
     {
+        // La plupart des relevés ne changent pas d'une seconde à l'autre : rien à reformater.
+        var values = (reading.Value, reading.Minimum, reading.Maximum, reading.Average);
+        if (_shown == values)
+        {
+            return;
+        }
+
+        _shown = values;
         var culture = CultureInfo.CurrentCulture;
         ValueText = ValueFormatter.FormatValue(reading.Value, _rawUnit, culture);
         MinimumText = ValueFormatter.FormatValue(reading.Minimum, _rawUnit, culture);

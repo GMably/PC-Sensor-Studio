@@ -70,6 +70,16 @@ public sealed class LayoutViewModel : ObservableObject, IDisposable
         ? "Les widgets sont actuellement masqués : ils n'apparaissent pas sur le plan."
         : string.Empty;
 
+    /// <summary>Widgets dont l'écran est débranché, affichés en attendant sur l'écran principal.</summary>
+    public string ProvisionalNotice => _manager.ProvisionalCount switch
+    {
+        0 => string.Empty,
+        1 => "1 widget attend son écran (débranché) : il est affiché provisoirement sur l'écran principal et "
+            + "retournera à sa place dès que l'écran sera rebranché. Déplacez-le pour lui donner une nouvelle place.",
+        var n => $"{n} widgets attendent leur écran (débranché) : ils sont affichés provisoirement sur l'écran principal "
+            + "et retourneront à leur place dès que l'écran sera rebranché. Déplacez-les pour leur donner une nouvelle place.",
+    };
+
     public ICommand BringAllToPrimaryCommand { get; }
 
     public ICommand RefreshCommand { get; }
@@ -132,13 +142,21 @@ public sealed class LayoutViewModel : ObservableObject, IDisposable
         _refreshTimer.Start();
     }
 
-    private void OnWidgetsChanged(object? sender, EventArgs e) => ScheduleRefresh();
+    private void OnWidgetsChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(ProvisionalNotice));
+        ScheduleRefresh();
+    }
 
     private void OnManagerPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(WidgetManager.IsEditMode))
         {
             OnPropertyChanged(nameof(IsEditMode));
+        }
+        else if (e.PropertyName == nameof(WidgetManager.ProvisionalCount))
+        {
+            OnPropertyChanged(nameof(ProvisionalNotice));
         }
         else if (e.PropertyName == nameof(WidgetManager.AreHidden))
         {

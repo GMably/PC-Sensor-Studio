@@ -29,6 +29,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     private readonly SensorHistory _history = new();
     private readonly DispatcherTimer _saveTimer;
     private readonly DispatcherTimer _clockTimer;
+    private readonly DispatcherTimer _screenTimer;
     private bool _isEditMode;
     private bool _areHidden;
     private bool _disposed;
@@ -43,6 +44,9 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
 
         _saveTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
         _saveTimer.Tick += (_, _) => SaveNow();
+
+        _screenTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1.5) };
+        _screenTimer.Tick += (_, _) => CheckScreens();
 
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
         _clockTimer.Tick += OnClockTick;
@@ -295,6 +299,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
 
         _clockTimer.Stop();
+        _screenTimer.Stop();
         _hub.SnapshotUpdated -= OnSensorsUpdated;
         _hub.PropertyChanged -= OnHubPropertyChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
@@ -475,17 +480,32 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
         _clockTimer.Start();
     }
 
-    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
-    {
-        // Écran débranché ou résolution changée : les widgets hors écran sont ramenés sur l'écran principal.
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
+        // Windows envoie souvent plusieurs notifications pendant qu'un écran s'allume ou s'éteint :
+        // on attend que la disposition des écrans soit stable avant de déplacer quoi que ce soit.
         Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
-            foreach (var window in _windows.Values)
-            {
-                window.EnsureOnScreen();
-            }
+            _screenTimer.Stop();
+            _screenTimer.Start();
         });
+
+    /// <summary>Ramène chaque widget à sa place, ou l'affiche provisoirement sur l'écran principal.</summary>
+    private void CheckScreens()
+    {
+        _screenTimer.Stop();
+        var monitors = Windowing.NativeMethods.MonitorRects();
+        AppLog.Info($"Écrans modifiés : {monitors.Count} écran(s) branché(s).");
+        foreach (var window in _windows.Values.Where(w => w.IsVisible))
+        {
+            window.CheckScreens(monitors);
+        }
+
+        OnPropertyChanged(nameof(ProvisionalCount));
+        WidgetsChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Nombre de widgets affichés provisoirement sur l'écran principal (leur écran est débranché).</summary>
+    public int ProvisionalCount => _windows.Values.Count(w => w.IsVisible && w.IsProvisional);
 
     private void Changed()
     {

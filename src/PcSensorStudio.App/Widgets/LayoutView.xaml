@@ -89,6 +89,11 @@
                      Foreground="{DynamicResource WarningBrush}"
                      Text="{Binding HiddenNotice}"
                      Visibility="{Binding HiddenNotice, Converter={StaticResource TextToVisibility}}" />
+          <TextBlock Margin="0,10,0,0"
+                     Style="{StaticResource BodyText}"
+                     Foreground="{DynamicResource WarningBrush}"
+                     Text="{Binding ProvisionalNotice}"
+                     Visibility="{Binding ProvisionalNotice, Converter={StaticResource TextToVisibility}}" />
         </StackPanel>
       </Border>
 
@@ -113,7 +118,7 @@
             <TextBlock Margin="0,0,16,0"
                        VerticalAlignment="Center"
                        Style="{StaticResource BodyText}"
-                       Text="Un widget introuvable ? Ramenez-les tous sur l'écran principal, sur des emplacements libres. Un widget placé sur un écran débranché y revient aussi automatiquement." />
+                       Text="Un widget introuvable ? Ramenez-les tous sur l'écran principal, sur des emplacements libres. Si un écran est débranché, ses widgets s'affichent d'eux-mêmes sur l'écran principal, puis retournent à leur place quand il est rebranché." />
             <Button Grid.Column="1"
                     Command="{Binding BringAllToPrimaryCommand}"
                     Content="Ramener sur l'écran principal"

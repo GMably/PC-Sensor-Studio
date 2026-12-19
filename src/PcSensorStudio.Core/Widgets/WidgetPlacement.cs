@@ -52,3 +52,64 @@ public static class WidgetPlacement
     private static bool Overlaps(int left, int top, int width, int height, PixelRect other) =>
         left < other.Right + Gap && other.Left < left + width + Gap && top < other.Bottom + Gap && other.Top < top + height + Gap;
 }
+
+/// <summary>Ce qu'il faut faire d'un widget après un changement d'écrans (branchement, résolution, disposition).</summary>
+public enum ScreenAction
+{
+    /// <summary>Rien : le widget est déjà au bon endroit.</summary>
+    Keep,
+
+    /// <summary>L'écran de sa position enregistrée est de nouveau disponible : le widget y retourne.</summary>
+    ReturnToSaved,
+
+    /// <summary>
+    /// Sa position enregistrée n'est sur aucun écran : il est affiché provisoirement sur l'écran principal,
+    /// sans perdre sa position enregistrée.
+    /// </summary>
+    ShowOnPrimary,
+}
+
+/// <summary>Suivi des widgets quand des écrans sont débranchés, rebranchés ou réorganisés.</summary>
+public static class ScreenTracking
+{
+    /// <summary>Partie du widget (en pixels, depuis son coin supérieur gauche) qui doit être sur un écran.</summary>
+    public const int VisibleCorner = 40;
+
+    /// <summary>Indique si le coin supérieur gauche d'un widget posé en (left, top) est sur l'un des écrans.</summary>
+    public static bool IsOnScreen(int left, int top, IReadOnlyCollection<PixelRect> monitors)
+    {
+        ArgumentNullException.ThrowIfNull(monitors);
+        return monitors.Any(m =>
+            left < m.Right && left + VisibleCorner > m.Left && top < m.Bottom && top + VisibleCorner > m.Top);
+    }
+
+    /// <summary>
+    /// Décide du sort d'un widget après un changement d'écrans.
+    /// </summary>
+    /// <param name="savedLeft">Position enregistrée (null : widget encore jamais placé).</param>
+    /// <param name="savedTop">Position enregistrée.</param>
+    /// <param name="current">Position actuelle de la fenêtre (Windows a pu la déplacer).</param>
+    /// <param name="isProvisional">Le widget est déjà affiché provisoirement sur l'écran principal.</param>
+    /// <param name="monitors">Écrans branchés (rectangles complets, en pixels).</param>
+    public static ScreenAction Decide(int? savedLeft, int? savedTop, PixelRect current, bool isProvisional, IReadOnlyCollection<PixelRect> monitors)
+    {
+        ArgumentNullException.ThrowIfNull(monitors);
+        if (monitors.Count == 0)
+        {
+            // Aucun écran connu (veille, changement en cours) : on ne touche à rien.
+            return ScreenAction.Keep;
+        }
+
+        if (savedLeft is { } left && savedTop is { } top)
+        {
+            if (IsOnScreen(left, top, monitors))
+            {
+                return current.Left == left && current.Top == top ? ScreenAction.Keep : ScreenAction.ReturnToSaved;
+            }
+
+            return isProvisional && IsOnScreen(current.Left, current.Top, monitors) ? ScreenAction.Keep : ScreenAction.ShowOnPrimary;
+        }
+
+        return IsOnScreen(current.Left, current.Top, monitors) ? ScreenAction.Keep : ScreenAction.ShowOnPrimary;
+    }
+}

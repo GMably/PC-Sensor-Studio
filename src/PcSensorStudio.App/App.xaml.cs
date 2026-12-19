@@ -88,6 +88,10 @@ public partial class App : Application
         _source.Start();
         _widgets.Start();
 
+        // Le démarrage (lecture des fichiers, création des fenêtres) laisse beaucoup d'objets temporaires.
+        MemoryRelief.Schedule(Dispatcher, TimeSpan.FromSeconds(15));
+        MemoryRelief.SetMaintenance(Dispatcher, enabled: true);
+
         // Sans icône près de l'horloge, l'application ne serait plus accessible : la fenêtre s'ouvre toujours.
         if (!background || _tray is not { IsCreated: true })
         {
@@ -129,6 +133,8 @@ public partial class App : Application
 
         if (_mainWindow is null)
         {
+            // Fenêtre ouverte : l'utilisateur s'en sert, pas de ménage régulier.
+            MemoryRelief.SetMaintenance(Dispatcher, enabled: false);
             _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup);
             _mainWindow = new Shell.MainWindow(_themes) { DataContext = _mainViewModel };
             _mainWindow.Closed += OnMainWindowClosed;
@@ -156,6 +162,9 @@ public partial class App : Application
         {
             return;
         }
+
+        MemoryRelief.Schedule(Dispatcher, TimeSpan.FromSeconds(3));
+        MemoryRelief.SetMaintenance(Dispatcher, enabled: true);
 
         if (_tray is not { IsCreated: true })
         {
