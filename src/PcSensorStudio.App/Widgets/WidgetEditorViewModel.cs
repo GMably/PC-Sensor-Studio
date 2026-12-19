@@ -33,6 +33,9 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     private string? _gaugeError;
     private IReadOnlyList<WidgetItem>? _itemsSource;
     private long _searchLayout = -1;
+    private bool _isCustomColorOpen;
+    private string _lastCustomColor = WidgetAppearance.AccentColors[0];
+    private IReadOnlyList<AccentOption> _otherColors = [];
 
     public WidgetEditorViewModel(WidgetManager manager, SensorHub hub, Guid id, Action close)
     {
@@ -63,6 +66,22 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
         CloseCommand = new RelayCommand(_close);
         AddClockCommand = new RelayCommand(() => Change(d => d with { Items = [WidgetItem.Clock(), .. d.Items] }));
+        ToggleCustomColorCommand = new RelayCommand(() =>
+        {
+            IsCustomColorOpen = !IsCustomColorOpen;
+
+            // À l'ouverture, la couleur du sélecteur est appliquée tout de suite : le widget montre ce qu'on règle.
+            if (IsCustomColorOpen && !IsCustomAccent)
+            {
+                SelectAccent(_lastCustomColor);
+            }
+        });
+        if (IsCustomAccent)
+        {
+            _lastCustomColor = Accent!;
+        }
+
+        RefreshOtherColors();
         DeleteCommand = new RelayCommand(Delete);
 
         _manager.WidgetsChanged += OnWidgetsChanged;
@@ -221,6 +240,43 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
     public string? Accent => Definition.Appearance.Accent;
 
+    /// <summary>L'accent est une couleur libre (ni la couleur des catégories, ni une couleur proposée).</summary>
+    public bool IsCustomAccent => Accent is { } accent
+        && !WidgetAppearance.AccentColors.Contains(accent, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Pastille de la couleur libre actuelle (null si l'accent n'est pas une couleur libre).</summary>
+    public Brush? CustomAccentBrush => IsCustomAccent ? WidgetViewModel.BrushFor(Accent!) : null;
+
+    /// <summary>Couleurs libres utilisées par les autres widgets, pour les réutiliser d'un clic.</summary>
+    public IReadOnlyList<AccentOption> OtherColors
+    {
+        get => _otherColors;
+        private set => SetProperty(ref _otherColors, value);
+    }
+
+    /// <summary>Sélecteur de couleur libre ouvert.</summary>
+    public bool IsCustomColorOpen
+    {
+        get => _isCustomColorOpen;
+        set => SetProperty(ref _isCustomColorOpen, value);
+    }
+
+    public ICommand ToggleCustomColorCommand { get; }
+
+    /// <summary>Couleur du sélecteur : l'accent actuel, ou la dernière couleur libre choisie.</summary>
+    public string CustomColor
+    {
+        get => Accent ?? _lastCustomColor;
+        set
+        {
+            if (ColorMath.TryParseHex(value, out var color) && !string.Equals(color, Accent, StringComparison.OrdinalIgnoreCase))
+            {
+                _lastCustomColor = color;
+                SelectAccent(color);
+            }
+        }
+    }
+
     public IReadOnlyList<FontOption> FontOptions { get; }
 
     public FontOption? SelectedFont
@@ -321,6 +377,31 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     }
 
     internal void SelectAccent(string? color) => ChangeAppearance(a => a with { Accent = color });
+
+    /// <summary>Met à jour les couleurs libres des autres widgets (seulement si la liste a changé).</summary>
+    private void RefreshOtherColors()
+    {
+        var colors = _manager.Widgets
+            .Where(w => w.Id != Id)
+            .Select(w => w.Definition.Appearance.Accent)
+            .OfType<string>()
+            .Where(c => !WidgetAppearance.AccentColors.Contains(c, StringComparer.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(12)
+            .ToList();
+
+        if (!colors.SequenceEqual(OtherColors.Select(o => o.Color!), StringComparer.OrdinalIgnoreCase))
+        {
+            OtherColors = colors.Select(c => new AccentOption(c, $"{c} (utilisée par un autre widget)", WidgetViewModel.BrushFor(c), this)).ToList();
+        }
+        else
+        {
+            foreach (var option in OtherColors)
+            {
+                option.Refresh();
+            }
+        }
+    }
 
     internal void Change(Func<WidgetDefinition, WidgetDefinition> change) => _manager.Update(Id, change);
 
@@ -430,6 +511,11 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         {
             accent.Refresh();
         }
+
+        OnPropertyChanged(nameof(IsCustomAccent));
+        OnPropertyChanged(nameof(CustomAccentBrush));
+        OnPropertyChanged(nameof(CustomColor));
+        RefreshOtherColors();
     }
 
     private void OnSnapshotUpdated(object? sender, EventArgs e)

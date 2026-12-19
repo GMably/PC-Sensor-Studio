@@ -99,5 +99,5 @@ trois widgets (panoramique, jauge, texte), fenêtre principale fermée :
 - [x] Phase 2 : widgets (fenêtres indépendantes, panoramique, jauge, texte),
       icône dans la zone de notification, démarrage automatique en arrière-plan
 - [x] Phase 3 : éditeur de widget, courbes (historique), fiche détaillée, widget personnalisé,
-      apparence par widget (thème, couleur, police, fond, coins), profils (modèles, export, import)
+      apparence par widget (thème, couleur proposée ou libre, police, fond, coins), profils (modèles, export, import)
 - [x] Phase 4 : écrans débranchés et rebranchés, optimisations mesurées (processeur, carte graphique, mémoire)

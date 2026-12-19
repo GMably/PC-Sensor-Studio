@@ -17,6 +17,9 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
     private readonly ThemeManager themes;
     private readonly SettingsService settings;
     private readonly WidgetManager widgets;
+    private bool _isCustomColorOpen;
+    private string _customColor = WidgetAppearance.AccentColors[0];
+    private IReadOnlyList<AppearanceAction> _usedColors = [];
 
     public AppearanceViewModel(ThemeManager themes, SettingsService settings, WidgetManager widgets)
     {
@@ -43,7 +46,45 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
             new AppearanceAction("Sans fond (texte seul)", null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 0, ShowBorder = false }))),
         ];
         ResetCommand = new RelayCommand(() => ApplyToAll(_ => new WidgetAppearance()));
+        ToggleCustomColorCommand = new RelayCommand(() => IsCustomColorOpen = !IsCustomColorOpen);
+        ApplyCustomColorCommand = new RelayCommand(() => ApplyToAll(a => a with { Accent = CustomColor }));
+
+        widgets.WidgetsChanged += OnWidgetsChanged;
+        RefreshUsedColors();
     }
+
+    /// <summary>Couleurs libres déjà utilisées par des widgets, pour les donner à tous d'un clic.</summary>
+    public IReadOnlyList<AppearanceAction> UsedColors
+    {
+        get => _usedColors;
+        private set => SetProperty(ref _usedColors, value);
+    }
+
+    /// <summary>Sélecteur de couleur libre ouvert.</summary>
+    public bool IsCustomColorOpen
+    {
+        get => _isCustomColorOpen;
+        set => SetProperty(ref _isCustomColorOpen, value);
+    }
+
+    /// <summary>Couleur réglée dans le sélecteur, appliquée à tous les widgets par <see cref="ApplyCustomColorCommand"/>.</summary>
+    public string CustomColor
+    {
+        get => _customColor;
+        set
+        {
+            if (ColorMath.TryParseHex(value, out var color) && SetProperty(ref _customColor, color))
+            {
+                OnPropertyChanged(nameof(CustomColorBrush));
+            }
+        }
+    }
+
+    public Brush CustomColorBrush => WidgetViewModel.BrushFor(_customColor) ?? Brushes.Transparent;
+
+    public ICommand ToggleCustomColorCommand { get; }
+
+    public ICommand ApplyCustomColorCommand { get; }
 
     public IReadOnlyList<AppearanceAction> WidgetThemes { get; }
 
@@ -55,7 +96,11 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
 
     public bool HasWidgets => widgets.Widgets.Count > 0;
 
-    public void Dispose() => themes.ThemeChanged -= OnThemeChanged;
+    public void Dispose()
+    {
+        themes.ThemeChanged -= OnThemeChanged;
+        widgets.WidgetsChanged -= OnWidgetsChanged;
+    }
 
     public bool IsDark
     {
@@ -86,6 +131,30 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
         foreach (var widget in widgets.Widgets.ToList())
         {
             widgets.Update(widget.Id, d => d with { Appearance = change(d.Appearance) });
+        }
+    }
+
+    private void OnWidgetsChanged(object? sender, EventArgs e)
+    {
+        RefreshUsedColors();
+        OnPropertyChanged(nameof(HasWidgets));
+    }
+
+    private void RefreshUsedColors()
+    {
+        var colors = widgets.Widgets
+            .Select(w => w.Definition.Appearance.Accent)
+            .OfType<string>()
+            .Where(c => !WidgetAppearance.AccentColors.Contains(c, StringComparer.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(12)
+            .ToList();
+
+        if (!colors.SequenceEqual(UsedColors.Select(u => u.Title), StringComparer.OrdinalIgnoreCase))
+        {
+            UsedColors = colors
+                .Select(c => new AppearanceAction(c, WidgetViewModel.BrushFor(c), new RelayCommand(() => ApplyToAll(a => a with { Accent = c }))))
+                .ToList();
         }
     }
 

@@ -4,9 +4,43 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:PcSensorStudio.App.Appearance"
+             xmlns:presentation="clr-namespace:PcSensorStudio.App.Presentation"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:AppearanceViewModel}">
   <UserControl.Resources>
+    <DataTemplate x:Key="AppearanceSwatch" DataType="{x:Type local:AppearanceAction}">
+      <Button Margin="0,0,8,0" AutomationProperties.Name="{Binding Title, StringFormat='Couleur {0} pour tous les widgets'}" Command="{Binding Command}" Cursor="Hand" ToolTip="{Binding Title}">
+        <Button.Template>
+          <ControlTemplate TargetType="Button">
+            <Grid Width="30" Height="30" Background="Transparent">
+              <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
+              <Ellipse x:Name="Swatch" Width="22" Height="22" Fill="{Binding Brush}" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding Brush}" Value="{x:Null}">
+                <Setter TargetName="Swatch" Property="Fill">
+                  <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Offset="0" Color="#5B8CFF" />
+                      <GradientStop Offset="0.35" Color="#A78BFA" />
+                      <GradientStop Offset="0.65" Color="#38C8E0" />
+                      <GradientStop Offset="1" Color="#3FCF7A" />
+                    </LinearGradientBrush>
+                  </Setter.Value>
+                </Setter>
+              </DataTrigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Button.Template>
+      </Button>
+    </DataTemplate>
     <DataTemplate x:Key="AppearanceChip" DataType="{x:Type local:AppearanceAction}">
       <Button Margin="0,0,6,6" Command="{Binding Command}" Content="{Binding Title}" Style="{StaticResource SubtleButton}" />
     </DataTemplate>
@@ -95,48 +129,79 @@
           </ItemsControl>
 
           <TextBlock Margin="0,10,0,6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Couleur d'accent" />
-          <ItemsControl ItemsSource="{Binding Accents}" Focusable="False">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="{x:Type local:AppearanceAction}">
-                <Button Margin="0,0,8,0" AutomationProperties.Name="{Binding Title, StringFormat='Couleur {0} pour tous les widgets'}" Command="{Binding Command}" Cursor="Hand" ToolTip="{Binding Title}">
-                  <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                      <Grid Width="30" Height="30" Background="Transparent">
-                        <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
-                        <Ellipse x:Name="Swatch" Width="22" Height="22" Fill="{Binding Brush}" />
-                      </Grid>
-                      <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Brush}" Value="{x:Null}">
-                          <Setter TargetName="Swatch" Property="Fill">
-                            <Setter.Value>
-                              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Offset="0" Color="#5B8CFF" />
-                                <GradientStop Offset="0.35" Color="#A78BFA" />
-                                <GradientStop Offset="0.65" Color="#38C8E0" />
-                                <GradientStop Offset="1" Color="#3FCF7A" />
-                              </LinearGradientBrush>
-                            </Setter.Value>
-                          </Setter>
-                        </DataTrigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                          <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                          <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                          <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
-                        </Trigger>
-                      </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                  </Button.Template>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <WrapPanel>
+            <ItemsControl Focusable="False" ItemTemplate="{StaticResource AppearanceSwatch}" ItemsSource="{Binding Accents}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <ItemsControl Focusable="False" ItemTemplate="{StaticResource AppearanceSwatch}" ItemsSource="{Binding UsedColors}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <Button AutomationProperties.Name="Couleur personnalisée pour tous les widgets"
+                    Command="{Binding ToggleCustomColorCommand}"
+                    Cursor="Hand"
+                    ToolTip="Couleur personnalisée : choisissez n'importe quelle couleur">
+              <Button.Template>
+                <ControlTemplate TargetType="Button">
+                  <Grid Width="30" Height="30" Background="Transparent">
+                    <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
+                    <Ellipse Width="22" Height="22">
+                      <Ellipse.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                          <GradientStop Offset="0" Color="#FF5A5A" />
+                          <GradientStop Offset="0.25" Color="#FFD25A" />
+                          <GradientStop Offset="0.5" Color="#5AE68C" />
+                          <GradientStop Offset="0.75" Color="#5A9BFF" />
+                          <GradientStop Offset="1" Color="#D25AFF" />
+                        </LinearGradientBrush>
+                      </Ellipse.Fill>
+                    </Ellipse>
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="11"
+                               Foreground="White"
+                               Text="&#xE710;" />
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsCustomColorOpen}" Value="True">
+                      <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                      <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                      <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+          </WrapPanel>
+          <Border Margin="0,10,0,0"
+                  Padding="14"
+                  HorizontalAlignment="Left"
+                  Background="{DynamicResource InputBrush}"
+                  CornerRadius="12"
+                  Visibility="{Binding IsCustomColorOpen, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+              <presentation:ColorPicker Width="360" SelectedColor="{Binding CustomColor, Mode=TwoWay}" />
+              <Button Margin="0,14,0,0"
+                      HorizontalAlignment="Left"
+                      AutomationProperties.Name="Appliquer cette couleur à tous les widgets"
+                      Command="{Binding ApplyCustomColorCommand}"
+                      Content="Appliquer à tous les widgets"
+                      Style="{StaticResource AccentButton}" />
+            </StackPanel>
+          </Border>
 
           <TextBlock Margin="0,10,0,6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Fond" />
           <ItemsControl ItemsSource="{Binding Backgrounds}" Focusable="False" ItemTemplate="{StaticResource AppearanceChip}">
