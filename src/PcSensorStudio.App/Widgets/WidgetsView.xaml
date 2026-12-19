@@ -6,7 +6,15 @@
              xmlns:local="clr-namespace:PcSensorStudio.App.Widgets"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:WidgetsViewModel}">
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+  <Grid>
+  <ContentControl Content="{Binding Editor}" Focusable="False" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
+    <ContentControl.ContentTemplate>
+      <DataTemplate DataType="{x:Type local:WidgetEditorViewModel}">
+        <local:WidgetEditorView />
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
     <StackPanel MaxWidth="980" HorizontalAlignment="Left">
 
       <!-- Mode édition et masquage -->
@@ -37,12 +45,12 @@
       <ItemsControl ItemsSource="{Binding Catalog}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <UniformGrid Rows="1" />
+            <UniformGrid Columns="3" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type local:CatalogEntry}">
-            <Border Margin="0,0,12,0" Padding="18" Style="{StaticResource GlassCard}">
+            <Border Margin="0,0,12,12" Padding="18" Style="{StaticResource GlassCard}">
               <DockPanel>
                 <Button Margin="0,14,0,0"
                         HorizontalAlignment="Left"
@@ -98,6 +106,7 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Margin="0,2,14,0"
                                VerticalAlignment="Top"
@@ -147,6 +156,17 @@
                               IsChecked="{Binding IsVisible, Mode=TwoWay}"
                               Style="{StaticResource SwitchToggle}" />
                     <Button Grid.Column="3"
+                            Margin="4,-4,0,0"
+                            VerticalAlignment="Top"
+                            AutomationProperties.Name="{Binding Name, StringFormat='Modifier {0}'}"
+                            Command="{Binding EditCommand}"
+                            Style="{StaticResource SubtleButton}">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE70F;" />
+                        <TextBlock Text="Modifier" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="4"
                             Margin="4,-2,0,0"
                             VerticalAlignment="Top"
                             AutomationProperties.Name="{Binding Name, StringFormat='Options de {0}'}"
@@ -170,7 +190,8 @@
       <TextBlock Margin="2,0,0,24"
                  Style="{StaticResource BodyText}"
                  Foreground="{DynamicResource TextTertiaryBrush}"
-                 Text="Pour ajouter un capteur précis à un widget : section Capteurs, bouton « + » au bout de la ligne du capteur." />
+                 Text="Pour choisir les capteurs, les couleurs ou la police d'un widget : bouton « Modifier ». Depuis la section Capteurs, le bouton « + » au bout d'une ligne ajoute aussi ce capteur à un widget." />
     </StackPanel>
   </ScrollViewer>
+  </Grid>
 </UserControl>

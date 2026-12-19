@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Services;
+using PcSensorStudio.Core.History;
 using PcSensorStudio.Core.Widgets;
 using PcSensorStudio.Storage;
 
@@ -25,6 +26,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     private readonly SensorHub _hub;
     private readonly SettingsService _settings;
     private readonly Dictionary<Guid, WidgetWindow> _windows = [];
+    private readonly SensorHistory _history = new();
     private readonly DispatcherTimer _saveTimer;
     private readonly DispatcherTimer _clockTimer;
     private bool _isEditMode;
@@ -151,16 +153,57 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
 
         var updated = change(widget.Definition).Normalize();
+        if (updated.Kind != widget.Definition.Kind)
+        {
+            // Nouveau type : nouveau modèle et nouvelle fenêtre, au même endroit de la liste.
+            var index = Widgets.IndexOf(widget);
+            CloseWindow(id);
+            Widgets[index] = CreateViewModel(updated);
+            SyncWindows();
+            Changed();
+            return;
+        }
+
         widget.ApplyDefinition(updated);
         if (_windows.TryGetValue(id, out var window))
         {
             window.ApplyBehavior();
         }
 
-        widget.Refresh(_hub.Snapshot, _hub.Status);
+        RefreshWidget(widget);
         SyncWindows();
         Changed();
     }
+
+    /// <summary>
+    /// Remplace tous les widgets (application d'un profil). Les widgets sans position sont placés automatiquement
+    /// sur l'écran principal, sans se recouvrir.
+    /// </summary>
+    public void ReplaceAll(IEnumerable<WidgetDefinition> definitions)
+    {
+        foreach (var id in _windows.Keys.ToList())
+        {
+            CloseWindow(id);
+        }
+
+        Widgets.Clear();
+        foreach (var definition in definitions)
+        {
+            Widgets.Add(CreateViewModel(definition.Normalize()));
+        }
+
+        AppLog.Info($"Disposition remplacée : {Widgets.Count} widget(s).");
+        if (_areHidden)
+        {
+            AreHidden = false;
+        }
+
+        SyncWindows();
+        Changed();
+    }
+
+    /// <summary>Copie des définitions actuelles (enregistrement d'un profil).</summary>
+    public IReadOnlyList<WidgetDefinition> Snapshot() => Widgets.Select(w => w.Definition).ToList();
 
     public void Remove(Guid id)
     {
@@ -287,7 +330,8 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
 
     IReadOnlyList<Windowing.NativeMethods.Rect> IWidgetHost.OccupiedBounds(Guid except) =>
         VisibleBounds()
-            .Where(w => w.Widget.Id != except && (_replaced is null || _replaced.Contains(w.Widget.Id)))
+            .Where(w => w.Widget.Id != except
+                && (_replaced is null ? w.Widget.Definition.Left is not null : _replaced.Contains(w.Widget.Id)))
             .Select(w => w.Bounds)
             .ToList();
 
@@ -297,10 +341,13 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
         {
             WidgetKind.Panoramic => new PanoramicWidgetViewModel(definition),
             WidgetKind.Gauge => new GaugeWidgetViewModel(definition),
+            WidgetKind.Graph => new GraphWidgetViewModel(definition),
+            WidgetKind.Detailed => new DetailedWidgetViewModel(definition),
+            WidgetKind.Custom => new CustomWidgetViewModel(definition),
             _ => new TextWidgetViewModel(definition),
         };
         widget.IsEditMode = _isEditMode;
-        widget.Refresh(_hub.Snapshot, _hub.Status);
+        RefreshWidget(widget);
         return widget;
     }
 
@@ -323,7 +370,7 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
             }
             else if (shouldShow && window is { IsVisible: false })
             {
-                widget.Refresh(_hub.Snapshot, _hub.Status);
+                RefreshWidget(widget);
                 widget.Tick(DateTime.Now);
                 window.Show();
                 window.ApplyBehavior();
@@ -342,7 +389,7 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
         var window = new WidgetWindow(widget, this);
         try
         {
-            widget.Refresh(_hub.Snapshot, _hub.Status);
+            RefreshWidget(widget);
             widget.Tick(DateTime.Now);
             window.Show();
             _windows[widget.Id] = window;
@@ -374,13 +421,36 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
 
     private void RefreshVisible()
     {
-        foreach (var widget in Widgets)
+        var visible = Widgets.Where(w => _windows.TryGetValue(w.Id, out var window) && window.IsVisible).ToList();
+        foreach (var widget in visible)
         {
-            if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible)
-            {
-                widget.Refresh(_hub.Snapshot, _hub.Status);
-            }
+            widget.Refresh(_hub.Snapshot, _hub.Status);
         }
+
+        // Historique : seulement les capteurs affichés en courbe, et seulement quand HWiNFO fournit des valeurs
+        // à jour (des valeurs figées ne sont pas enregistrées).
+        var now = DateTime.UtcNow;
+        if (_hub.Status.IsLive && _hub.Snapshot is { } snapshot)
+        {
+            foreach (var widget in visible)
+            {
+                widget.RequestHistory(_history);
+            }
+
+            _history.Record(snapshot, now);
+        }
+
+        foreach (var widget in visible)
+        {
+            widget.UpdateGraphs(_history, now);
+        }
+    }
+
+    /// <summary>Met à jour les valeurs et les courbes d'un widget.</summary>
+    private void RefreshWidget(WidgetViewModel widget)
+    {
+        widget.Refresh(_hub.Snapshot, _hub.Status);
+        widget.UpdateGraphs(_history, DateTime.UtcNow);
     }
 
     private void OnClockTick(object? sender, EventArgs e)

@@ -23,7 +23,7 @@
     et de Alt+Tab. La taille suit le contenu ; l'échelle agrandit l'ensemble sans le déformer.
     La marge laisse la place au contour du mode édition.
   -->
-  <Grid x:Name="Root" Margin="6">
+  <Grid x:Name="Root" Margin="6" w:WidgetThemeScope.Theme="{Binding Theme}">
     <Grid.LayoutTransform>
       <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />
     </Grid.LayoutTransform>
@@ -34,8 +34,8 @@
     <Grid Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}">
       <Rectangle Margin="-3"
                  IsHitTestVisible="False"
-                 RadiusX="20"
-                 RadiusY="20"
+                 RadiusX="{Binding EditRadius}"
+                 RadiusY="{Binding EditRadius}"
                  Stroke="{DynamicResource WidgetEditBrush}"
                  StrokeDashArray="4 3"
                  StrokeThickness="1.5" />

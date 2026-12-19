@@ -113,3 +113,28 @@ public class WidgetPresetsOnCaptureTests
         Assert.StartsWith("dGPU [#0]", item.DeviceHint);
     }
 }
+
+/// <summary>Profils prêts à l'emploi composés à partir de la capture réelle.</summary>
+public class ProfileTemplatesOnCaptureTests
+{
+    [Fact]
+    public void Ready_made_profiles_use_only_sensors_that_exist()
+    {
+        var data = Fixture.LoadCapture();
+        var header = HwinfoHeader.Read(data);
+        var (devices, readings) = new HwinfoParser().Parse(data, header);
+        var snapshot = new SensorSnapshot(devices, readings, 1, new SourceInfo("HWiNFO", "2.1", null, DateTimeOffset.UnixEpoch, TimeSpan.Zero));
+
+        var templates = Core.Profiles.ProfileTemplates.Create(snapshot);
+
+        var items = templates.SelectMany(t => t.Widgets).SelectMany(w => w.Items).Where(i => i.Kind == WidgetItemKind.Sensor).ToList();
+        Assert.NotEmpty(items);
+        Assert.All(items, item => Assert.NotNull(WidgetItemFactory.Resolve(snapshot, item)));
+
+        var complete = templates.Single(t => t.Name == "Monitoring complet");
+        Assert.Equal(
+            [WidgetKind.Panoramic, WidgetKind.Graph, WidgetKind.Detailed, WidgetKind.Detailed],
+            complete.Widgets.Select(w => w.Kind));
+        Assert.Equal(4, complete.Widgets[3].Items.Count);
+    }
+}

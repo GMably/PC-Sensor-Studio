@@ -12,6 +12,9 @@ public static class WidgetMenu
     /// <summary>Action d'ouverture de la fenêtre principale (fournie par l'application).</summary>
     public static Action? OpenMainWindow { get; set; }
 
+    /// <summary>Ouvre l'éditeur d'un widget dans la fenêtre principale (défini par l'application).</summary>
+    public static Action<Guid>? EditWidget { get; set; }
+
     public static ContextMenu Create(WidgetManager manager, Guid id)
     {
         var menu = new ContextMenu();
@@ -24,6 +27,11 @@ public static class WidgetMenu
         void Update(Func<WidgetDefinition, WidgetDefinition> change) => manager.Update(id, change);
 
         menu.Items.Add(Header(definition.Name));
+        if (EditWidget is { } edit)
+        {
+            menu.Items.Add(Item("Modifier ce widget…", "\uE790", () => edit(id), toolTip: "Capteurs, couleurs, police, fond, taille"));
+        }
+
         menu.Items.Add(Item("Mode édition", "\uE70F", () => manager.IsEditMode = !manager.IsEditMode, manager.IsEditMode));
         menu.Items.Add(Item("Verrouiller la position", "\uE72E", () => Update(d => d with { IsLocked = !d.IsLocked }), definition.IsLocked));
         menu.Items.Add(new Separator());

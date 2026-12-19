@@ -28,6 +28,9 @@ public sealed record AppSettings
     /// <summary>Le message « l'application continue en arrière-plan » a déjà été montré.</summary>
     public bool BackgroundHintShown { get; init; }
 
+    /// <summary>Fichier du dernier profil appliqué ou enregistré (nom du fichier dans le dossier des profils).</summary>
+    public string? ActiveProfile { get; init; }
+
     /// <summary>Ramène chaque valeur dans un intervalle valide (fichier modifié à la main, ancienne version…).</summary>
     public AppSettings Normalize() => this with
     {

@@ -6,6 +6,11 @@
              xmlns:local="clr-namespace:PcSensorStudio.App.Appearance"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:AppearanceViewModel}">
+  <UserControl.Resources>
+    <DataTemplate x:Key="AppearanceChip" DataType="{x:Type local:AppearanceAction}">
+      <Button Margin="0,0,6,6" Command="{Binding Command}" Content="{Binding Title}" Style="{StaticResource SubtleButton}" />
+    </DataTemplate>
+  </UserControl.Resources>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel MaxWidth="760" HorizontalAlignment="Left">
       <Border Padding="20" Style="{StaticResource GlassCard}">
@@ -69,10 +74,85 @@
 
       <Border Margin="0,14,0,24" Padding="20" Style="{StaticResource GlassCard}">
         <StackPanel>
-          <TextBlock Style="{StaticResource SectionTitleText}" Text="Apparence des widgets" />
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Apparence de tous les widgets" />
           <TextBlock Margin="0,6,0,0"
                      Style="{StaticResource BodyText}"
-                     Text="Couleurs, polices, transparence, bordures et arrondis de chaque widget : disponible en phase 3, avec l'éditeur de widgets." />
+                     Text="Chaque bouton s'applique d'un coup à tous vos widgets. Pour régler un widget en particulier (police, arrondi, taille…) : section Widgets, bouton « Modifier »."
+                     TextWrapping="Wrap" />
+          <TextBlock Margin="0,8,0,0"
+                     Style="{StaticResource BodyText}"
+                     Foreground="{DynamicResource WarningBrush}"
+                     Text="Aucun widget pour l'instant."
+                     Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+
+          <TextBlock Margin="0,16,0,6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Thème des widgets" />
+          <ItemsControl ItemsSource="{Binding WidgetThemes}" Focusable="False" ItemTemplate="{StaticResource AppearanceChip}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+
+          <TextBlock Margin="0,10,0,6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Couleur d'accent" />
+          <ItemsControl ItemsSource="{Binding Accents}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:AppearanceAction}">
+                <Button Margin="0,0,8,0" AutomationProperties.Name="{Binding Title, StringFormat='Couleur {0} pour tous les widgets'}" Command="{Binding Command}" Cursor="Hand" ToolTip="{Binding Title}">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Grid Width="30" Height="30" Background="Transparent">
+                        <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
+                        <Ellipse x:Name="Swatch" Width="22" Height="22" Fill="{Binding Brush}" />
+                      </Grid>
+                      <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Brush}" Value="{x:Null}">
+                          <Setter TargetName="Swatch" Property="Fill">
+                            <Setter.Value>
+                              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Offset="0" Color="#5B8CFF" />
+                                <GradientStop Offset="0.35" Color="#A78BFA" />
+                                <GradientStop Offset="0.65" Color="#38C8E0" />
+                                <GradientStop Offset="1" Color="#3FCF7A" />
+                              </LinearGradientBrush>
+                            </Setter.Value>
+                          </Setter>
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                          <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                          <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Margin="0,10,0,6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Fond" />
+          <ItemsControl ItemsSource="{Binding Backgrounds}" Focusable="False" ItemTemplate="{StaticResource AppearanceChip}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+
+          <Button Margin="0,12,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Remettre l'apparence par défaut" Command="{Binding ResetCommand}" Style="{StaticResource SubtleButton}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE777;" />
+              <TextBlock Text="Remettre l'apparence par défaut" />
+            </StackPanel>
+          </Button>
         </StackPanel>
       </Border>
     </StackPanel>

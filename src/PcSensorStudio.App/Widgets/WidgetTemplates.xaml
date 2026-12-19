@@ -10,17 +10,34 @@
     <ResourceDictionary Source="/Themes/Converters.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <!-- Carte de verre commune à tous les widgets -->
-  <Style x:Key="WidgetGlass" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource WidgetBackgroundBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="18" />
-    <Setter Property="SnapsToDevicePixels" Value="True" />
+  <!--
+    Carte de verre commune à tous les widgets. Son contexte est le widget : densité du fond, arrondi, liseré
+    et police viennent de l'apparence choisie dans l'éditeur.
+  -->
+  <Style x:Key="WidgetCard" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="TextElement.FontFamily" Value="{Binding WidgetFont}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid SnapsToDevicePixels="True">
+            <Border Background="{DynamicResource WidgetBackgroundBrush}" CornerRadius="{Binding Corner}" Opacity="{Binding BackgroundOpacity}" />
+            <Border BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="{Binding BorderThickness}" CornerRadius="{Binding Corner}" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Petite légende de courbe : haut et bas de l'échelle -->
+  <Style x:Key="WidgetScaleText" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
   </Style>
 
   <Style x:Key="WidgetValueText" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -74,13 +91,12 @@
 
   <!-- Barre panoramique -->
   <DataTemplate DataType="{x:Type w:PanoramicWidgetViewModel}">
-    <Border Style="{StaticResource WidgetGlass}" Padding="20,12">
+    <ContentControl Style="{StaticResource WidgetCard}" Padding="20,12">
       <StackPanel Orientation="Horizontal">
         <StackPanel Margin="0,0,20,0"
                     VerticalAlignment="Center"
                     Visibility="{Binding Clock, Converter={StaticResource NullToVisibility}}">
-          <TextBlock FontFamily="{StaticResource DisplayFont}"
-                     FontSize="28"
+          <TextBlock FontSize="28"
                      FontWeight="SemiBold"
                      Typography.NumeralAlignment="Tabular"
                      Foreground="{DynamicResource TextPrimaryBrush}"
@@ -125,12 +141,12 @@
           <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
-    </Border>
+    </ContentControl>
   </DataTemplate>
 
   <!-- Valeurs texte -->
   <DataTemplate DataType="{x:Type w:TextWidgetViewModel}">
-    <Border MinWidth="190" Style="{StaticResource WidgetGlass}" Padding="16,10">
+    <ContentControl MinWidth="190" Style="{StaticResource WidgetCard}" Padding="16,10">
       <StackPanel>
         <ItemsControl ItemsSource="{Binding Values}" Focusable="False">
           <ItemsControl.ItemTemplate>
@@ -165,12 +181,12 @@
           <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
-    </Border>
+    </ContentControl>
   </DataTemplate>
 
   <!-- Jauge circulaire -->
   <DataTemplate DataType="{x:Type w:GaugeWidgetViewModel}">
-    <Border Width="178" Style="{StaticResource WidgetGlass}" Padding="14,14,14,12">
+    <ContentControl Width="178" Style="{StaticResource WidgetCard}" Padding="14,14,14,12">
       <StackPanel>
         <Grid Width="146" Height="146" ToolTip="{Binding Value.ToolTip}" Background="Transparent">
           <w:GaugeArc Fraction="{Binding Fraction}"
@@ -217,6 +233,175 @@
           <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
-    </Border>
+    </ContentControl>
+  </DataTemplate>
+
+  <!-- Courbe d'un capteur avec son échelle (courbes, widget personnalisé) -->
+  <DataTemplate x:Key="WidgetGraphRow" DataType="{x:Type w:WidgetValue}">
+    <Grid Margin="0,4" Background="Transparent" ToolTip="{Binding ToolTip}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Bottom" Orientation="Horizontal">
+        <Ellipse Width="6" Height="6" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{Binding Accent}" />
+        <TextBlock MaxWidth="170" Style="{StaticResource WidgetLabelText}" FontSize="12" Text="{Binding Label}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <TextBlock FontSize="18" Style="{StaticResource WidgetValueText}" Text="{Binding ValueText}" />
+        <TextBlock Style="{StaticResource WidgetUnitText}" Text="{Binding UnitText}" />
+      </StackPanel>
+      <Grid Grid.Row="1" Grid.ColumnSpan="2" Height="58" Margin="0,6,0,0">
+        <w:SparkGraph Margin="0,0,46,0"
+                      GridBrush="{DynamicResource DividerBrush}"
+                      Samples="{Binding GraphPoints}"
+                      Stroke="{Binding Accent}"
+                      StrokeThickness="1.6" />
+        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,0,0" Style="{StaticResource WidgetScaleText}" Text="{Binding GraphTopText}" />
+        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,-3" Style="{StaticResource WidgetScaleText}" Text="{Binding GraphBottomText}" />
+      </Grid>
+    </Grid>
+  </DataTemplate>
+
+  <!-- Statistiques de HWiNFO : minimum, moyenne, maximum -->
+  <DataTemplate x:Key="WidgetStats" DataType="{x:Type w:WidgetValue}">
+    <UniformGrid Columns="3">
+      <StackPanel>
+        <TextBlock Style="{StaticResource WidgetScaleText}" Text="Min." />
+        <TextBlock FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding MinimumText}" />
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Style="{StaticResource WidgetScaleText}" Text="Moy." />
+        <TextBlock FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding AverageText}" />
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Style="{StaticResource WidgetScaleText}" Text="Max." />
+        <TextBlock FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding MaximumText}" />
+      </StackPanel>
+    </UniformGrid>
+  </DataTemplate>
+
+  <!-- Courbes -->
+  <DataTemplate DataType="{x:Type w:GraphWidgetViewModel}">
+    <ContentControl Width="300" Style="{StaticResource WidgetCard}" Padding="16,10,16,10">
+      <StackPanel>
+        <Grid Margin="0,0,0,2">
+          <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,60,0" />
+          <TextBlock HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding HistoryText}" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Values}" Focusable="False" ItemTemplate="{StaticResource WidgetGraphRow}" />
+        <TextBlock Margin="0,4"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
+                   TextWrapping="Wrap"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        <Border Margin="0,6,0,2" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
+          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        </Border>
+      </StackPanel>
+    </ContentControl>
+  </DataTemplate>
+
+  <!-- Fiche détaillée -->
+  <DataTemplate DataType="{x:Type w:DetailedWidgetViewModel}">
+    <ContentControl Width="280" Style="{StaticResource WidgetCard}" Padding="16,12,16,12">
+      <StackPanel>
+        <TextBlock Margin="0,0,0,4" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        <ItemsControl ItemsSource="{Binding Values}" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type w:WidgetValue}">
+              <Border Margin="0,6,0,0" Padding="0,8,0,0" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Background="Transparent" ToolTip="{Binding ToolTip}">
+                <StackPanel>
+                  <Grid>
+                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                      <Ellipse Width="6" Height="6" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{Binding Accent}" />
+                      <TextBlock MaxWidth="140" Style="{StaticResource WidgetLabelText}" FontSize="12" Text="{Binding Label}" />
+                    </StackPanel>
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                      <TextBlock FontSize="22" Style="{StaticResource WidgetValueText}" Text="{Binding ValueText}" />
+                      <TextBlock Style="{StaticResource WidgetUnitText}" Text="{Binding UnitText}" />
+                    </StackPanel>
+                  </Grid>
+                  <w:SparkGraph Height="26" Margin="0,4,0,4" Samples="{Binding GraphPoints}" Stroke="{Binding Accent}" StrokeThickness="1.4" />
+                  <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource WidgetStats}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Margin="0,4"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
+                   TextWrapping="Wrap"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        <Border Margin="0,8,0,0" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
+          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        </Border>
+      </StackPanel>
+    </ContentControl>
+  </DataTemplate>
+
+  <!-- Widget personnalisé : affichage choisi pour chaque capteur -->
+  <DataTemplate x:Key="WidgetCustomValue" DataType="{x:Type w:WidgetValue}">
+    <Grid Margin="0,3" Background="Transparent" ToolTip="{Binding ToolTip}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="70" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,16,0" VerticalAlignment="Center" Orientation="Horizontal">
+        <Ellipse Width="6" Height="6" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{Binding Accent}" />
+        <TextBlock MaxWidth="160" Style="{StaticResource WidgetLabelText}" FontSize="12.5" FontWeight="Normal" Text="{Binding Label}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <TextBlock FontSize="19" Style="{StaticResource WidgetValueText}" Text="{Binding ValueText}" />
+        <TextBlock Style="{StaticResource WidgetUnitText}" Text="{Binding UnitText}" />
+      </StackPanel>
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="WidgetCustomBar" DataType="{x:Type w:WidgetValue}">
+    <StackPanel Margin="0,3,0,5">
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource WidgetCustomValue}" />
+      <Grid Height="5" Margin="13,2,0,0" ClipToBounds="True">
+        <Border CornerRadius="2.5" Background="{DynamicResource WidgetTrackBrush}" />
+        <Border CornerRadius="2.5" Background="{Binding Accent}" RenderTransformOrigin="0,0.5">
+          <Border.RenderTransform>
+            <ScaleTransform ScaleX="{Binding Fraction}" />
+          </Border.RenderTransform>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </DataTemplate>
+
+  <w:CustomItemTemplateSelector x:Key="CustomItemTemplates"
+                                BarTemplate="{StaticResource WidgetCustomBar}"
+                                GraphTemplate="{StaticResource WidgetGraphRow}"
+                                ValueTemplate="{StaticResource WidgetCustomValue}" />
+
+  <DataTemplate DataType="{x:Type w:CustomWidgetViewModel}">
+    <ContentControl Width="260" Style="{StaticResource WidgetCard}" Padding="16,10,16,10">
+      <StackPanel>
+        <StackPanel Margin="0,0,0,6" Orientation="Horizontal" Visibility="{Binding Clock, Converter={StaticResource NullToVisibility}}">
+          <TextBlock FontSize="24" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Clock.Time}" />
+          <TextBlock Margin="10,0,0,4" VerticalAlignment="Bottom" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Clock.Date}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Values}" Focusable="False" ItemTemplateSelector="{StaticResource CustomItemTemplates}" />
+        <TextBlock Margin="0,4"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
+                   TextWrapping="Wrap"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        <Border Margin="0,6,0,2" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
+          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        </Border>
+      </StackPanel>
+    </ContentControl>
   </DataTemplate>
 </ResourceDictionary>

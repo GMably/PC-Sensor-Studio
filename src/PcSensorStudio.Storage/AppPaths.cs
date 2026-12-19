@@ -20,4 +20,7 @@ public static class AppPaths
 
     /// <summary>Fichier des widgets.</summary>
     public static string WidgetsFile { get; } = Path.Combine(ConfigurationDirectory, "widgets.json");
+
+    /// <summary>Dossier des profils (un fichier JSON par profil).</summary>
+    public static string ProfilesDirectory { get; } = Path.Combine(ConfigurationDirectory, "profiles");
 }

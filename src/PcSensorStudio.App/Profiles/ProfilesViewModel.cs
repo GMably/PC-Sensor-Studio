@@ -1,0 +1,408 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Input;
+using Microsoft.Win32;
+using PcSensorStudio.App.Infrastructure;
+using PcSensorStudio.App.Services;
+using PcSensorStudio.App.Widgets;
+using PcSensorStudio.Core.Configuration;
+using PcSensorStudio.Core.Profiles;
+using PcSensorStudio.Storage;
+
+namespace PcSensorStudio.App.Profiles;
+
+/// <summary>
+/// Section « Profils » : enregistrer la disposition actuelle, appliquer un profil (personnel ou prêt à l'emploi),
+/// exporter et importer des profils pour les partager entre plusieurs PC.
+/// </summary>
+public sealed class ProfilesViewModel : ObservableObject, IDisposable
+{
+    private const string FileFilter = "Profil PC Sensor Studio (*.json)|*.json";
+
+    private readonly WidgetManager _widgets;
+    private readonly SensorHub _hub;
+    private readonly ThemeManager _themes;
+    private readonly SettingsService _settings;
+    private readonly JsonProfileStore _store;
+    private string _newProfileName = string.Empty;
+    private bool _includeTheme = true;
+    private string? _message;
+    private bool _messageIsError;
+    private bool _templatesFromLiveData;
+
+    public ProfilesViewModel(WidgetManager widgets, SensorHub hub, ThemeManager themes, SettingsService settings, JsonProfileStore store)
+    {
+        _widgets = widgets;
+        _hub = hub;
+        _themes = themes;
+        _settings = settings;
+        _store = store;
+
+        SaveCommand = new RelayCommand(Save);
+        ImportCommand = new RelayCommand(Import);
+        OpenFolderCommand = new RelayCommand(OpenFolder);
+
+        _hub.SnapshotUpdated += OnSnapshotUpdated;
+        _widgets.WidgetsChanged += OnWidgetsChanged;
+        RebuildTemplates();
+        Reload();
+    }
+
+    public ObservableCollection<ProfileEntry> Profiles { get; } = [];
+
+    public ObservableCollection<TemplateEntry> Templates { get; } = [];
+
+    public bool HasProfiles => Profiles.Count > 0;
+
+    public string CurrentSummary => string.Create(
+        CultureInfo.CurrentCulture,
+        $"Disposition actuelle : {WidgetCountText(_widgets.Widgets.Count)}, thème {(_themes.Current == AppTheme.Light ? "clair" : "sombre")}.");
+
+    public string NewProfileName
+    {
+        get => _newProfileName;
+        set => SetProperty(ref _newProfileName, value ?? string.Empty);
+    }
+
+    /// <summary>Enregistrer aussi le thème de l'application dans le profil.</summary>
+    public bool IncludeTheme
+    {
+        get => _includeTheme;
+        set => SetProperty(ref _includeTheme, value);
+    }
+
+    public string? Message
+    {
+        get => _message;
+        private set => SetProperty(ref _message, value);
+    }
+
+    public bool MessageIsError
+    {
+        get => _messageIsError;
+        private set => SetProperty(ref _messageIsError, value);
+    }
+
+    public ICommand SaveCommand { get; }
+
+    public ICommand ImportCommand { get; }
+
+    public ICommand OpenFolderCommand { get; }
+
+    public void Dispose()
+    {
+        _hub.SnapshotUpdated -= OnSnapshotUpdated;
+        _widgets.WidgetsChanged -= OnWidgetsChanged;
+    }
+
+    internal static string WidgetCountText(int count) => count switch
+    {
+        0 => "aucun widget",
+        1 => "1 widget",
+        _ => string.Create(CultureInfo.CurrentCulture, $"{count} widgets"),
+    };
+
+    internal void Apply(WidgetProfile profile, string? fileName)
+    {
+        var answer = MessageBox.Show(
+            $"Appliquer le profil « {profile.Name} » ?\n\nVos widgets actuels seront remplacés par ceux du profil ({WidgetCountText(profile.Widgets.Count)}). " +
+            "Pour les garder, enregistrez-les d'abord comme profil.",
+            "PC Sensor Studio",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Question,
+            MessageBoxResult.Cancel);
+        if (answer != MessageBoxResult.OK)
+        {
+            return;
+        }
+
+        _widgets.ReplaceAll(profile.InstantiateWidgets());
+        if (profile.Theme is { } theme && theme != _themes.Current)
+        {
+            _themes.Apply(theme);
+            _settings.Update(s => s with { Theme = theme });
+        }
+
+        _settings.Update(s => s with { ActiveProfile = fileName });
+        AppLog.Info($"Profil appliqué : {profile.Name}.");
+        Show($"Profil « {profile.Name} » appliqué.");
+        Reload();
+    }
+
+    internal void Overwrite(StoredProfile stored)
+    {
+        var answer = MessageBox.Show(
+            $"Remplacer le contenu du profil « {stored.Profile.Name} » par la disposition actuelle ({WidgetCountText(_widgets.Widgets.Count)}) ?",
+            "PC Sensor Studio",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Question,
+            MessageBoxResult.Cancel);
+        if (answer != MessageBoxResult.OK)
+        {
+            return;
+        }
+
+        Try(() =>
+        {
+            var profile = stored.Profile with
+            {
+                UpdatedAt = DateTimeOffset.Now,
+                Theme = stored.Profile.Theme is null ? null : _themes.Current,
+                Widgets = _widgets.Snapshot(),
+            };
+            _store.Save(profile, stored.FilePath);
+            _settings.Update(s => s with { ActiveProfile = stored.FileName });
+            Show($"Profil « {profile.Name} » mis à jour.");
+        });
+        Reload();
+    }
+
+    internal void Export(WidgetProfile profile)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Exporter le profil",
+            Filter = FileFilter,
+            FileName = SafeFileName(profile.Name) + ".json",
+            AddExtension = true,
+            OverwritePrompt = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dialog.ShowDialog(Application.Current.MainWindow) == true)
+        {
+            Try(() =>
+            {
+                JsonProfileStore.Export(profile, dialog.FileName);
+                Show($"Profil exporté : {dialog.FileName}");
+            });
+        }
+    }
+
+    internal void Delete(StoredProfile stored)
+    {
+        var answer = MessageBox.Show(
+            $"Supprimer le profil « {stored.Profile.Name} » ? Vos widgets actuels ne sont pas modifiés.",
+            "PC Sensor Studio",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Warning,
+            MessageBoxResult.Cancel);
+        if (answer != MessageBoxResult.OK)
+        {
+            return;
+        }
+
+        Try(() =>
+        {
+            _store.Delete(stored);
+            if (string.Equals(_settings.Current.ActiveProfile, stored.FileName, StringComparison.OrdinalIgnoreCase))
+            {
+                _settings.Update(s => s with { ActiveProfile = null });
+            }
+
+            Show($"Profil « {stored.Profile.Name} » supprimé.");
+        });
+        Reload();
+    }
+
+    private static string SafeFileName(string name)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var safe = new string(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim();
+        return safe.Length == 0 ? "profil" : safe;
+    }
+
+    private void Save()
+    {
+        var name = Core.Widgets.WidgetDefinition.CleanText(_newProfileName);
+        if (name is null)
+        {
+            Show("Donnez un nom au profil (par exemple « Jeux » ou « Travail »).", isError: true);
+            return;
+        }
+
+        Try(() =>
+        {
+            var now = DateTimeOffset.Now;
+            var stored = _store.Save(new WidgetProfile
+            {
+                Name = name,
+                CreatedAt = now,
+                UpdatedAt = now,
+                Theme = _includeTheme ? _themes.Current : null,
+                Widgets = _widgets.Snapshot(),
+            });
+            _settings.Update(s => s with { ActiveProfile = stored.FileName });
+            NewProfileName = string.Empty;
+            Show($"Profil « {name} » enregistré ({WidgetCountText(stored.Profile.Widgets.Count)}).");
+        });
+        Reload();
+    }
+
+    private void Import()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Importer un profil",
+            Filter = FileFilter,
+            CheckFileExists = true,
+            Multiselect = false,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dialog.ShowDialog(Application.Current.MainWindow) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var stored = _store.Import(dialog.FileName);
+            Show($"Profil « {stored.Profile.Name} » importé ({WidgetCountText(stored.Profile.Widgets.Count)}). Cliquez sur « Appliquer » pour l'utiliser.");
+        }
+        catch (ProfileImportException ex)
+        {
+            Show($"Import impossible : {ex.Message}", isError: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Show($"Import impossible : {ex.Message}", isError: true);
+        }
+
+        Reload();
+    }
+
+    private void OpenFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(_store.Directory);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_store.Directory) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            Show($"Ouverture du dossier impossible : {ex.Message}", isError: true);
+        }
+    }
+
+    private void Reload()
+    {
+        var active = _settings.Current.ActiveProfile;
+        Profiles.Clear();
+        foreach (var stored in _store.List())
+        {
+            Profiles.Add(new ProfileEntry(stored, this, string.Equals(stored.FileName, active, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        foreach (var problem in _store.LastListProblems)
+        {
+            AppLog.Error($"Profil ignoré : {problem}");
+        }
+
+        OnPropertyChanged(nameof(HasProfiles));
+        OnPropertyChanged(nameof(CurrentSummary));
+    }
+
+    private void RebuildTemplates()
+    {
+        _templatesFromLiveData = _hub.Snapshot is not null;
+        Templates.Clear();
+        foreach (var profile in ProfileTemplates.Create(_hub.Snapshot))
+        {
+            Templates.Add(new TemplateEntry(profile, this));
+        }
+    }
+
+    private void OnSnapshotUpdated(object? sender, EventArgs e)
+    {
+        // Les profils prêts à l'emploi sont composés d'après les capteurs détectés : on les recompose
+        // dès que HWiNFO fournit ses premières données.
+        if (!_templatesFromLiveData && _hub.Snapshot is not null)
+        {
+            RebuildTemplates();
+        }
+    }
+
+    private void OnWidgetsChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(CurrentSummary));
+
+    private void Show(string message, bool isError = false)
+    {
+        MessageIsError = isError;
+        Message = message;
+    }
+
+    private void Try(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Error("Opération sur un profil impossible.", ex);
+            Show($"Opération impossible : {ex.Message}", isError: true);
+        }
+    }
+}
+
+/// <summary>Profil enregistré, dans la liste.</summary>
+public sealed class ProfileEntry
+{
+    public ProfileEntry(StoredProfile stored, ProfilesViewModel owner, bool isActive)
+    {
+        Stored = stored;
+        IsActive = isActive;
+        ApplyCommand = new RelayCommand(() => owner.Apply(stored.Profile, stored.FileName));
+        OverwriteCommand = new RelayCommand(() => owner.Overwrite(stored));
+        ExportCommand = new RelayCommand(() => owner.Export(stored.Profile));
+        DeleteCommand = new RelayCommand(() => owner.Delete(stored));
+    }
+
+    public StoredProfile Stored { get; }
+
+    public string Name => Stored.Profile.Name;
+
+    public bool IsActive { get; }
+
+    public string Summary
+    {
+        get
+        {
+            var profile = Stored.Profile;
+            var parts = new List<string> { ProfilesViewModel.WidgetCountText(profile.Widgets.Count) };
+            if (profile.Theme is { } theme)
+            {
+                parts.Add(theme == AppTheme.Light ? "thème clair" : "thème sombre");
+            }
+
+            if (profile.UpdatedAt != default)
+            {
+                parts.Add(string.Create(CultureInfo.CurrentCulture, $"modifié le {profile.UpdatedAt.LocalDateTime:d MMMM yyyy à HH:mm}"));
+            }
+
+            return string.Join(" · ", parts);
+        }
+    }
+
+    public ICommand ApplyCommand { get; }
+
+    public ICommand OverwriteCommand { get; }
+
+    public ICommand ExportCommand { get; }
+
+    public ICommand DeleteCommand { get; }
+}
+
+/// <summary>Profil prêt à l'emploi.</summary>
+public sealed class TemplateEntry(WidgetProfile profile, ProfilesViewModel owner)
+{
+    public string Name => profile.Name;
+
+    public string Description => profile.Description ?? string.Empty;
+
+    public string Summary => ProfilesViewModel.WidgetCountText(profile.Widgets.Count);
+
+    public ICommand ApplyCommand { get; } = new RelayCommand(() => owner.Apply(profile, null));
+
+    public ICommand ExportCommand { get; } = new RelayCommand(() => owner.Export(profile));
+}

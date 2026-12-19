@@ -37,7 +37,12 @@ les paramètres de compilation communs dans `Directory.Build.props`.
 ## Fichiers de l'application
 
 - Paramètres : `%APPDATA%\PC Sensor Studio\settings.json`
-- Widgets : `%APPDATA%\PC Sensor Studio\widgets.json` (position en pixels de l'écran, taille, capteurs affichés)
+- Widgets : `%APPDATA%\PC Sensor Studio\widgets.json` (position en pixels de l'écran, taille, capteurs affichés, apparence)
+- Profils : un fichier JSON par profil dans `%APPDATA%\PC Sensor Studio\profiles`
+  (format `pc-sensor-studio-profile`, version de schéma 1 ; c'est aussi le format des fichiers exportés)
+- Historique des courbes : en mémoire uniquement (3 600 mesures au plus par capteur affiché, soit une heure
+  à la cadence par défaut). HWiNFO ne partage que la valeur actuelle, le minimum, le maximum et la moyenne :
+  les courbes se remplissent à partir du lancement de l'application.
 - Démarrage avec Windows : valeur « PC Sensor Studio » dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
   lancée avec `--background` (sans fenêtre, seulement les widgets et l'icône près de l'horloge)
 - Journal : `%LOCALAPPDATA%\PC Sensor Studio\logs\app.log`
@@ -49,5 +54,6 @@ les paramètres de compilation communs dans `Directory.Build.props`.
       reconnexion automatique, fenêtre principale (thèmes sombre et clair), section Capteurs en temps réel
 - [x] Phase 2 : widgets (fenêtres indépendantes, panoramique, jauge, texte),
       icône dans la zone de notification, démarrage automatique en arrière-plan
-- [ ] Phase 3 : éditeur, graphiques, apparence des widgets, profils
+- [x] Phase 3 : éditeur de widget, courbes (historique), fiche détaillée, widget personnalisé,
+      apparence par widget (thème, couleur, police, fond, coins), profils (modèles, export, import)
 - [ ] Phase 4 : multi-écrans avancé, optimisations (mémoire, rendu)

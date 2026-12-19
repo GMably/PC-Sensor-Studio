@@ -79,6 +79,7 @@ public partial class App : Application
 
         _widgets = new WidgetManager(new JsonWidgetStore(AppPaths.WidgetsFile), _hub, _settings);
         WidgetMenu.OpenMainWindow = ShowMainWindow;
+        WidgetMenu.EditWidget = ShowWidgetEditor;
 
         CreateTrayIcon();
         _instance.ListenForShowRequests(Dispatcher, ShowMainWindow);
@@ -109,6 +110,13 @@ public partial class App : Application
         }
 
         base.OnExit(e);
+    }
+
+    /// <summary>Affiche la fenêtre principale sur l'éditeur d'un widget.</summary>
+    private void ShowWidgetEditor(Guid id)
+    {
+        ShowMainWindow();
+        _mainViewModel?.OpenEditor(id);
     }
 
     /// <summary>Affiche la fenêtre principale (la crée si elle a été fermée).</summary>

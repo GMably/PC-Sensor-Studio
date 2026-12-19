@@ -1,0 +1,713 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Windows.Input;
+using System.Windows.Media;
+using PcSensorStudio.App.Infrastructure;
+using PcSensorStudio.App.Presentation;
+using PcSensorStudio.App.Services;
+using PcSensorStudio.Core.Formatting;
+using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Core.Widgets;
+
+namespace PcSensorStudio.App.Widgets;
+
+/// <summary>
+/// Éditeur d'un widget : chaque réglage s'applique immédiatement au widget du bureau et à l'aperçu,
+/// et il est enregistré automatiquement.
+/// </summary>
+public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
+{
+    private const int MaxSearchResults = 40;
+
+    /// <summary>Polices proposées (seules celles installées sur ce PC sont affichées).</summary>
+    private static readonly string[] FontCandidates =
+        ["Segoe UI", "Bahnschrift", "Cascadia Mono", "Consolas", "Calibri", "Arial", "Verdana", "Trebuchet MS", "Georgia"];
+
+    private readonly WidgetManager _manager;
+    private readonly SensorHub _hub;
+    private readonly Action _close;
+    private string _name;
+    private string _searchText = string.Empty;
+    private string _gaugeMinimumText;
+    private string _gaugeMaximumText;
+    private string? _gaugeError;
+    private IReadOnlyList<WidgetItem>? _itemsSource;
+    private long _searchLayout = -1;
+
+    public WidgetEditorViewModel(WidgetManager manager, SensorHub hub, Guid id, Action close)
+    {
+        _manager = manager;
+        _hub = hub;
+        _close = close;
+        Id = id;
+
+        var definition = Definition;
+        _name = definition.Name;
+        _gaugeMinimumText = FormatNumber(definition.GaugeMinimum);
+        _gaugeMaximumText = FormatNumber(definition.GaugeMaximum);
+
+        Kinds = WidgetKinds.All;
+        Durations = WidgetDefinition.HistoryDurations.Select(s => new DurationOption(s, WidgetViewModel.DurationText(s))).ToList();
+        Accents =
+        [
+            new AccentOption(null, "Couleur de chaque catégorie", null, this),
+            .. WidgetAppearance.AccentColors.Select(c => new AccentOption(c, c, WidgetViewModel.BrushFor(c), this)),
+        ];
+
+        var installed = Fonts.SystemFontFamilies.Select(f => f.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        FontOptions =
+        [
+            new FontOption(null, "Segoe UI Variable (par défaut)"),
+            .. FontCandidates.Where(installed.Contains).Select(f => new FontOption(f, f)),
+        ];
+
+        CloseCommand = new RelayCommand(_close);
+        AddClockCommand = new RelayCommand(() => Change(d => d with { Items = [WidgetItem.Clock(), .. d.Items] }));
+        DeleteCommand = new RelayCommand(Delete);
+
+        _manager.WidgetsChanged += OnWidgetsChanged;
+        _hub.SnapshotUpdated += OnSnapshotUpdated;
+        RebuildItems();
+        RefreshSearch();
+    }
+
+    public Guid Id { get; }
+
+    /// <summary>Le widget lui-même, affiché en aperçu (même contenu que sur le bureau).</summary>
+    public WidgetViewModel? Preview => _manager.Find(Id);
+
+    public ICommand CloseCommand { get; }
+
+    public ICommand AddClockCommand { get; }
+
+    public ICommand DeleteCommand { get; }
+
+    // ---- Général ----
+
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            // Le texte saisi est gardé tel quel (espaces compris) ; le widget reçoit la version nettoyée.
+            if (SetProperty(ref _name, value))
+            {
+                Change(d => d with { Name = value });
+            }
+        }
+    }
+
+    public IReadOnlyList<WidgetKindInfo> Kinds { get; }
+
+    public WidgetKindInfo SelectedKind
+    {
+        get => WidgetKinds.For(Definition.Kind);
+        set
+        {
+            if (value is not null && value.Kind != Definition.Kind)
+            {
+                Change(d => d with
+                {
+                    Kind = value.Kind,
+                    Items = value.Kind is WidgetKind.Panoramic or WidgetKind.Custom
+                        ? d.Items
+                        : d.Items.Where(i => i.Kind == WidgetItemKind.Sensor).ToList(),
+                });
+            }
+        }
+    }
+
+    // ---- Capteurs ----
+
+    public ObservableCollection<EditorItem> Items { get; } = [];
+
+    public bool HasItems => Items.Count > 0;
+
+    public bool CanAddClock => Definition.Kind is WidgetKind.Panoramic or WidgetKind.Custom
+        && Definition.Items.All(i => i.Kind != WidgetItemKind.Clock);
+
+    public bool IsCustom => Definition.Kind == WidgetKind.Custom;
+
+    /// <summary>Seul le premier capteur est affiché par une jauge.</summary>
+    public bool IsGauge => Definition.Kind == WidgetKind.Gauge;
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (SetProperty(ref _searchText, value ?? string.Empty))
+            {
+                RefreshSearch();
+            }
+        }
+    }
+
+    public ObservableCollection<SensorChoice> SearchResults { get; } = [];
+
+    public string SearchSummary { get; private set; } = string.Empty;
+
+    // ---- Jauge ----
+
+    public string GaugeMinimumText
+    {
+        get => _gaugeMinimumText;
+        set
+        {
+            if (SetProperty(ref _gaugeMinimumText, value))
+            {
+                ApplyGaugeRange();
+            }
+        }
+    }
+
+    public string GaugeMaximumText
+    {
+        get => _gaugeMaximumText;
+        set
+        {
+            if (SetProperty(ref _gaugeMaximumText, value))
+            {
+                ApplyGaugeRange();
+            }
+        }
+    }
+
+    public string? GaugeError
+    {
+        get => _gaugeError;
+        private set => SetProperty(ref _gaugeError, value);
+    }
+
+    // ---- Courbes ----
+
+    public bool UsesHistory => Definition.Kind is WidgetKind.Graph or WidgetKind.Detailed or WidgetKind.Custom;
+
+    public IReadOnlyList<DurationOption> Durations { get; }
+
+    public DurationOption? SelectedDuration
+    {
+        get => Durations.FirstOrDefault(d => d.Seconds == Definition.HistorySeconds);
+        set
+        {
+            if (value is not null)
+            {
+                Change(d => d with { HistorySeconds = value.Seconds });
+            }
+        }
+    }
+
+    // ---- Apparence ----
+
+    public bool ThemeAuto
+    {
+        get => Definition.Appearance.Theme == WidgetTheme.Auto;
+        set => SetTheme(value, WidgetTheme.Auto);
+    }
+
+    public bool ThemeDark
+    {
+        get => Definition.Appearance.Theme == WidgetTheme.Dark;
+        set => SetTheme(value, WidgetTheme.Dark);
+    }
+
+    public bool ThemeLight
+    {
+        get => Definition.Appearance.Theme == WidgetTheme.Light;
+        set => SetTheme(value, WidgetTheme.Light);
+    }
+
+    public IReadOnlyList<AccentOption> Accents { get; }
+
+    public string? Accent => Definition.Appearance.Accent;
+
+    public IReadOnlyList<FontOption> FontOptions { get; }
+
+    public FontOption? SelectedFont
+    {
+        get => FontOptions.FirstOrDefault(f => string.Equals(f.Name, Definition.Appearance.FontFamily, StringComparison.OrdinalIgnoreCase))
+            ?? FontOptions[0];
+        set
+        {
+            if (value is not null)
+            {
+                ChangeAppearance(a => a with { FontFamily = value.Name });
+            }
+        }
+    }
+
+    public double BackgroundOpacity
+    {
+        get => Definition.Appearance.BackgroundOpacity;
+        set => ChangeAppearance(a => a with { BackgroundOpacity = value });
+    }
+
+    public double CornerRadius
+    {
+        get => Definition.Appearance.CornerRadius;
+        set => ChangeAppearance(a => a with { CornerRadius = value });
+    }
+
+    public bool ShowBorder
+    {
+        get => Definition.Appearance.ShowBorder;
+        set => ChangeAppearance(a => a with { ShowBorder = value });
+    }
+
+    public double WidgetOpacity
+    {
+        get => Definition.Opacity;
+        set => Change(d => d with { Opacity = value });
+    }
+
+    public double Scale
+    {
+        get => Definition.Scale;
+        set => Change(d => d with { Scale = value });
+    }
+
+    public string ScaleText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Scale * 100:0} %");
+
+    public string OpacityText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Opacity * 100:0} %");
+
+    public string BackgroundText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Appearance.BackgroundOpacity * 100:0} %");
+
+    public string CornerText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Appearance.CornerRadius:0} px");
+
+    // ---- Comportement ----
+
+    public bool LayerDesktop
+    {
+        get => Definition.Layer == WidgetLayer.Desktop;
+        set => SetLayer(value, WidgetLayer.Desktop);
+    }
+
+    public bool LayerNormal
+    {
+        get => Definition.Layer == WidgetLayer.Normal;
+        set => SetLayer(value, WidgetLayer.Normal);
+    }
+
+    public bool LayerTopmost
+    {
+        get => Definition.Layer == WidgetLayer.Topmost;
+        set => SetLayer(value, WidgetLayer.Topmost);
+    }
+
+    public bool IsLocked
+    {
+        get => Definition.IsLocked;
+        set => Change(d => d with { IsLocked = value });
+    }
+
+    public bool ClickThrough
+    {
+        get => Definition.ClickThrough;
+        set => Change(d => d with { ClickThrough = value });
+    }
+
+    public bool IsVisible
+    {
+        get => Definition.IsVisible;
+        set => Change(d => d with { IsVisible = value });
+    }
+
+    private WidgetDefinition Definition => Preview?.Definition ?? new WidgetDefinition();
+
+    public void Dispose()
+    {
+        _manager.WidgetsChanged -= OnWidgetsChanged;
+        _hub.SnapshotUpdated -= OnSnapshotUpdated;
+    }
+
+    internal void SelectAccent(string? color) => ChangeAppearance(a => a with { Accent = color });
+
+    internal void Change(Func<WidgetDefinition, WidgetDefinition> change) => _manager.Update(Id, change);
+
+    private static string FormatNumber(double? value) =>
+        value is { } number ? number.ToString("0.###", CultureInfo.CurrentCulture) : string.Empty;
+
+    private static bool TryParse(string text, out double? value)
+    {
+        value = null;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return true;
+        }
+
+        var normalized = text.Trim().Replace('.', ',');
+        var culture = CultureInfo.CurrentCulture;
+        if (culture.NumberFormat.NumberDecimalSeparator == ".")
+        {
+            normalized = text.Trim().Replace(',', '.');
+        }
+
+        if (double.TryParse(normalized, NumberStyles.Float, culture, out var number) && double.IsFinite(number))
+        {
+            value = number;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void ChangeAppearance(Func<WidgetAppearance, WidgetAppearance> change) =>
+        Change(d => d with { Appearance = change(d.Appearance) });
+
+    private void SetTheme(bool selected, WidgetTheme theme)
+    {
+        if (selected)
+        {
+            ChangeAppearance(a => a with { Theme = theme });
+        }
+    }
+
+    private void SetLayer(bool selected, WidgetLayer layer)
+    {
+        if (selected)
+        {
+            Change(d => d with { Layer = layer });
+        }
+    }
+
+    private void ApplyGaugeRange()
+    {
+        if (!TryParse(_gaugeMinimumText, out var minimum) || !TryParse(_gaugeMaximumText, out var maximum))
+        {
+            GaugeError = "Saisissez un nombre (par exemple 30 ou 92,5), ou laissez vide pour une échelle automatique.";
+            return;
+        }
+
+        if (minimum is { } low && maximum is { } high && high <= low)
+        {
+            GaugeError = "Le maximum doit être plus grand que le minimum.";
+            return;
+        }
+
+        GaugeError = null;
+        Change(d => d with { GaugeMinimum = minimum, GaugeMaximum = maximum });
+    }
+
+    private void Delete()
+    {
+        var result = System.Windows.MessageBox.Show(
+            $"Supprimer le widget « {Definition.Name} » ? Cette action est définitive.",
+            "PC Sensor Studio",
+            System.Windows.MessageBoxButton.OKCancel,
+            System.Windows.MessageBoxImage.Warning,
+            System.Windows.MessageBoxResult.Cancel);
+        if (result == System.Windows.MessageBoxResult.OK)
+        {
+            _manager.Remove(Id);
+        }
+    }
+
+    private void OnWidgetsChanged(object? sender, EventArgs e)
+    {
+        if (Preview is null)
+        {
+            // Widget supprimé (depuis son menu, par exemple) : l'éditeur se ferme.
+            _close();
+            return;
+        }
+
+        RebuildItems();
+
+        // Tout sauf les champs de saisie, pour ne pas déplacer le curseur pendant la frappe.
+        foreach (var property in new[]
+        {
+            nameof(Preview), nameof(SelectedKind), nameof(CanAddClock), nameof(IsCustom), nameof(IsGauge), nameof(UsesHistory),
+            nameof(SelectedDuration), nameof(ThemeAuto), nameof(ThemeDark), nameof(ThemeLight), nameof(Accent), nameof(SelectedFont),
+            nameof(BackgroundOpacity), nameof(CornerRadius), nameof(ShowBorder), nameof(WidgetOpacity), nameof(Scale), nameof(ScaleText),
+            nameof(OpacityText), nameof(BackgroundText), nameof(CornerText), nameof(LayerDesktop), nameof(LayerNormal), nameof(LayerTopmost),
+            nameof(IsLocked), nameof(ClickThrough), nameof(IsVisible),
+        })
+        {
+            OnPropertyChanged(property);
+        }
+
+        foreach (var accent in Accents)
+        {
+            accent.Refresh();
+        }
+    }
+
+    private void OnSnapshotUpdated(object? sender, EventArgs e)
+    {
+        foreach (var item in Items)
+        {
+            item.RefreshSource(_hub.Snapshot);
+        }
+
+        if (_hub.Snapshot is { } snapshot && snapshot.LayoutVersion != _searchLayout)
+        {
+            RefreshSearch();
+        }
+    }
+
+    private void RebuildItems()
+    {
+        var items = Definition.Items;
+        if (ReferenceEquals(items, _itemsSource))
+        {
+            return;
+        }
+
+        _itemsSource = items;
+
+        // Même liste de capteurs (seul un libellé ou un affichage a changé) : mise à jour sur place, pour ne pas
+        // recréer le champ en cours de saisie.
+        if (Items.Count == items.Count && Items.Select(e => (e.Item.Kind, e.Item.Sensor)).SequenceEqual(items.Select(i => (i.Kind, i.Sensor))))
+        {
+            for (var i = 0; i < items.Count; i++)
+            {
+                Items[i].Sync(items[i]);
+            }
+
+            return;
+        }
+
+        Items.Clear();
+        for (var i = 0; i < items.Count; i++)
+        {
+            Items.Add(new EditorItem(this, items[i], i, items.Count, _hub.Snapshot));
+        }
+
+        OnPropertyChanged(nameof(HasItems));
+    }
+
+    private void RefreshSearch()
+    {
+        SearchResults.Clear();
+        var snapshot = _hub.Snapshot;
+        _searchLayout = snapshot?.LayoutVersion ?? -1;
+        if (snapshot is null)
+        {
+            SearchSummary = "Les capteurs apparaîtront ici dès que HWiNFO partagera ses données.";
+            OnPropertyChanged(nameof(SearchSummary));
+            return;
+        }
+
+        var terms = _searchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var matches = snapshot.Readings
+            .Where(r => r.Type != SensorReadingType.None)
+            .Select(r => (Reading: r, Device: r.DeviceIndex >= 0 && r.DeviceIndex < snapshot.Devices.Count ? snapshot.Devices[r.DeviceIndex].Name : string.Empty))
+            .Where(m => terms.All(t =>
+                m.Reading.Label.Contains(t, StringComparison.CurrentCultureIgnoreCase)
+                || m.Reading.OriginalLabel.Contains(t, StringComparison.CurrentCultureIgnoreCase)
+                || m.Device.Contains(t, StringComparison.CurrentCultureIgnoreCase)
+                || Palette.NameOf(m.Reading.Category).Contains(t, StringComparison.CurrentCultureIgnoreCase)))
+            .ToList();
+
+        foreach (var (reading, device) in matches.Take(MaxSearchResults))
+        {
+            var captured = reading;
+            SearchResults.Add(new SensorChoice(
+                reading.Label,
+                $"{device} · {ValueFormatter.FormatValue(reading.Value, reading.Unit, CultureInfo.CurrentCulture)} {ValueFormatter.FormatUnit(reading.Unit)}".TrimEnd(),
+                Palette.ForCategory(reading.Category),
+                new RelayCommand(() => AddReading(captured))));
+        }
+
+        SearchSummary = matches.Count switch
+        {
+            0 => "Aucun capteur ne correspond à cette recherche.",
+            > MaxSearchResults => string.Create(CultureInfo.CurrentCulture, $"{matches.Count} capteurs : les {MaxSearchResults} premiers sont affichés, précisez la recherche."),
+            1 => "1 capteur.",
+            var n => string.Create(CultureInfo.CurrentCulture, $"{n} capteurs."),
+        };
+        OnPropertyChanged(nameof(SearchSummary));
+    }
+
+    private void AddReading(SensorReading reading)
+    {
+        if (_hub.Snapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        var item = WidgetItemFactory.FromReading(snapshot, reading);
+        if (Definition.Kind == WidgetKind.Custom)
+        {
+            item = item with { Display = reading.Unit is "%" or "°C" ? WidgetItemDisplay.Bar : WidgetItemDisplay.Value };
+        }
+
+        Change(d => d with { Items = [.. d.Items, item] });
+    }
+}
+
+/// <summary>Élément du widget dans l'éditeur : libellé, affichage, ordre.</summary>
+public sealed class EditorItem : ObservableObject
+{
+    private readonly WidgetEditorViewModel _editor;
+    private readonly int _index;
+    private string _label;
+    private string _source = string.Empty;
+
+    public EditorItem(WidgetEditorViewModel editor, WidgetItem item, int index, int count, SensorSnapshot? snapshot)
+    {
+        _editor = editor;
+        _index = index;
+        Item = item;
+        _label = item.Label ?? string.Empty;
+        CanMoveUp = index > 0;
+        CanMoveDown = index < count - 1;
+        MoveUpCommand = new RelayCommand(() => Move(-1));
+        MoveDownCommand = new RelayCommand(() => Move(1));
+        RemoveCommand = new RelayCommand(() => _editor.Change(d => d with { Items = d.Items.Where((_, i) => i != _index).ToList() }));
+        RefreshSource(snapshot);
+    }
+
+    public WidgetItem Item { get; private set; }
+
+    public bool IsClock => Item.Kind == WidgetItemKind.Clock;
+
+    public bool IsSensor => !IsClock;
+
+    public string Title => IsClock ? "Heure et date" : Item.LabelHint ?? "Capteur";
+
+    /// <summary>Composant et valeur actuelle, ou explication si le capteur est introuvable.</summary>
+    public string Source
+    {
+        get => _source;
+        private set => SetProperty(ref _source, value);
+    }
+
+    /// <summary>Libellé affiché dans le widget (vide : nom du capteur dans HWiNFO).</summary>
+    public string Label
+    {
+        get => _label;
+        set
+        {
+            if (SetProperty(ref _label, value ?? string.Empty))
+            {
+                var label = WidgetDefinition.CleanText(value);
+                UpdateItem(i => i with { Label = label });
+            }
+        }
+    }
+
+    public IReadOnlyList<DisplayOption> Displays { get; } =
+    [
+        new(WidgetItemDisplay.Value, "Valeur"),
+        new(WidgetItemDisplay.Bar, "Barre"),
+        new(WidgetItemDisplay.Graph, "Courbe"),
+    ];
+
+    public DisplayOption SelectedDisplay
+    {
+        get => Displays.First(d => d.Display == Item.Display);
+        set
+        {
+            if (value is not null && value.Display != Item.Display)
+            {
+                UpdateItem(i => i with { Display = value.Display });
+            }
+        }
+    }
+
+    public bool CanMoveUp { get; }
+
+    public bool CanMoveDown { get; }
+
+    public ICommand MoveUpCommand { get; }
+
+    public ICommand MoveDownCommand { get; }
+
+    public ICommand RemoveCommand { get; }
+
+    /// <summary>Reprend l'élément enregistré (libellé nettoyé, affichage), sans toucher au texte en cours de saisie.</summary>
+    public void Sync(WidgetItem item)
+    {
+        Item = item;
+        OnPropertyChanged(nameof(SelectedDisplay));
+    }
+
+    public void RefreshSource(SensorSnapshot? snapshot)
+    {
+        if (IsClock)
+        {
+            Source = "Horloge de Windows";
+            return;
+        }
+
+        if (snapshot is null)
+        {
+            Source = "En attente des données de HWiNFO.";
+            return;
+        }
+
+        if (WidgetItemFactory.Resolve(snapshot, Item) is not { } reading)
+        {
+            Source = $"Introuvable dans HWiNFO ({Item.DeviceHint ?? "composant inconnu"}) : la valeur s'affiche « — ».";
+            return;
+        }
+
+        var device = reading.DeviceIndex >= 0 && reading.DeviceIndex < snapshot.Devices.Count ? snapshot.Devices[reading.DeviceIndex].Name : string.Empty;
+        var culture = CultureInfo.CurrentCulture;
+        Source = $"{device} · {ValueFormatter.FormatValue(reading.Value, reading.Unit, culture)} {ValueFormatter.FormatUnit(reading.Unit)}".TrimEnd();
+    }
+
+    private void Move(int offset) => _editor.Change(d =>
+    {
+        var items = d.Items.ToList();
+        var target = _index + offset;
+        if (target < 0 || target >= items.Count)
+        {
+            return d;
+        }
+
+        (items[_index], items[target]) = (items[target], items[_index]);
+        return d with { Items = items };
+    });
+
+    private void UpdateItem(Func<WidgetItem, WidgetItem> change) => _editor.Change(d => d with
+    {
+        Items = d.Items.Select((item, i) => i == _index ? change(item) : item).ToList(),
+    });
+}
+
+/// <summary>Durée proposée pour les courbes.</summary>
+public sealed record DurationOption(int Seconds, string Title);
+
+/// <summary>Affichage proposé pour un capteur d'un widget personnalisé.</summary>
+public sealed record DisplayOption(WidgetItemDisplay Display, string Title);
+
+/// <summary>Police proposée (null : police par défaut).</summary>
+public sealed record FontOption(string? Name, string Title)
+{
+    public FontFamily Family => Name is null ? WidgetViewModel.DefaultFont : new FontFamily(Name);
+}
+
+/// <summary>Capteur trouvé par la recherche de l'éditeur.</summary>
+public sealed record SensorChoice(string Title, string Detail, Brush Accent, ICommand AddCommand);
+
+/// <summary>Pastille de couleur d'accent.</summary>
+public sealed class AccentOption : ObservableObject
+{
+    private readonly WidgetEditorViewModel _editor;
+
+    public AccentOption(string? color, string title, Brush? brush, WidgetEditorViewModel editor)
+    {
+        Color = color;
+        Title = title;
+        Brush = brush;
+        _editor = editor;
+        SelectCommand = new RelayCommand(() => _editor.SelectAccent(Color));
+    }
+
+    public string? Color { get; }
+
+    public string Title { get; }
+
+    /// <summary>Couleur de la pastille (null : pastille « automatique » multicolore).</summary>
+    public Brush? Brush { get; }
+
+    public bool IsAutomatic => Color is null;
+
+    public bool IsSelected => string.Equals(_editor.Accent, Color, StringComparison.OrdinalIgnoreCase);
+
+    public ICommand SelectCommand { get; }
+
+    public void Refresh() => OnPropertyChanged(nameof(IsSelected));
+}

@@ -3,6 +3,7 @@ using System.Windows.Media;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Presentation;
 using PcSensorStudio.Core.Formatting;
+using PcSensorStudio.Core.History;
 using PcSensorStudio.Core.Sensors;
 using PcSensorStudio.Core.Widgets;
 
@@ -23,7 +24,14 @@ public sealed class WidgetValue : ObservableObject
     private bool _showBar;
     private bool _isAvailable;
     private Brush _accent = Palette.ForCategory(SensorCategory.Other);
+    private Brush? _accentOverride;
     private string _toolTip;
+    private string _minimumText = ValueFormatter.Unavailable;
+    private string _averageText = ValueFormatter.Unavailable;
+    private string _maximumText = ValueFormatter.Unavailable;
+    private double[]? _graphPoints;
+    private string _graphTopText = string.Empty;
+    private string _graphBottomText = string.Empty;
 
     public WidgetValue(WidgetItem item)
     {
@@ -33,6 +41,18 @@ public sealed class WidgetValue : ObservableObject
     }
 
     public WidgetItem Item { get; }
+
+    /// <summary>Barre de remplissage dans un widget personnalisé.</summary>
+    public bool IsBarDisplay => Item.Display == WidgetItemDisplay.Bar;
+
+    /// <summary>Courbe dans un widget personnalisé.</summary>
+    public bool IsGraphDisplay => Item.Display == WidgetItemDisplay.Graph;
+
+    /// <summary>
+    /// Toujours afficher une barre, quelle que soit l'unité (widget personnalisé). Sinon, barre seulement quand
+    /// l'échelle est évidente (pourcentages, températures).
+    /// </summary>
+    public bool ForceBar { get; init; }
 
     /// <summary>Relevé trouvé lors de la dernière mise à jour (null s'il est introuvable).</summary>
     public SensorReading? Reading { get; private set; }
@@ -87,6 +107,101 @@ public sealed class WidgetValue : ObservableObject
         private set => SetProperty(ref _toolTip, value);
     }
 
+    /// <summary>Minimum relevé par HWiNFO (depuis son lancement ou sa dernière remise à zéro).</summary>
+    public string MinimumText
+    {
+        get => _minimumText;
+        private set => SetProperty(ref _minimumText, value);
+    }
+
+    /// <summary>Moyenne calculée par HWiNFO.</summary>
+    public string AverageText
+    {
+        get => _averageText;
+        private set => SetProperty(ref _averageText, value);
+    }
+
+    /// <summary>Maximum relevé par HWiNFO.</summary>
+    public string MaximumText
+    {
+        get => _maximumText;
+        private set => SetProperty(ref _maximumText, value);
+    }
+
+    /// <summary>Points de la courbe, entre 0 (bas) et 1 (haut) ; NaN : pas de mesure (trou dans la courbe).</summary>
+    public double[]? GraphPoints
+    {
+        get => _graphPoints;
+        private set => SetProperty(ref _graphPoints, value);
+    }
+
+    /// <summary>Valeur du haut de l'échelle de la courbe.</summary>
+    public string GraphTopText
+    {
+        get => _graphTopText;
+        private set => SetProperty(ref _graphTopText, value);
+    }
+
+    /// <summary>Valeur du bas de l'échelle de la courbe.</summary>
+    public string GraphBottomText
+    {
+        get => _graphBottomText;
+        private set => SetProperty(ref _graphBottomText, value);
+    }
+
+    /// <summary>Couleur d'accent imposée par l'apparence du widget (null : couleur de la catégorie).</summary>
+    public void SetAccentOverride(Brush? accent)
+    {
+        _accentOverride = accent;
+        if (accent is not null)
+        {
+            Accent = accent;
+        }
+        else if (Reading is { } reading)
+        {
+            Accent = Palette.ForCategory(reading.Category);
+        }
+    }
+
+    /// <summary>Demande l'enregistrement de l'historique de ce capteur (s'il a été trouvé).</summary>
+    public void RequestHistory(SensorHistory history)
+    {
+        if (_resolvedKey is { } key)
+        {
+            history.Request(key);
+        }
+    }
+
+    /// <summary>Recalcule la courbe sur la durée choisie, à partir de l'historique enregistré par l'application.</summary>
+    public void UpdateGraph(SensorHistory history, DateTime now, TimeSpan duration, int points)
+    {
+        var series = _resolvedKey is { } key ? history.Get(key) : null;
+        var from = now - duration;
+        if (series?.Range(from) is not { } range || Reading is not { } reading)
+        {
+            GraphPoints = null;
+            GraphTopText = string.Empty;
+            GraphBottomText = string.Empty;
+            return;
+        }
+
+        var (minimum, maximum) = GraphScale.For(reading.Unit, range.Minimum, range.Maximum);
+        var values = series.Resample(from, now, points);
+        var span = maximum - minimum;
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (!double.IsNaN(values[i]))
+            {
+                values[i] = Math.Clamp((values[i] - minimum) / span, 0, 1);
+            }
+        }
+
+        GraphPoints = values;
+        var culture = CultureInfo.CurrentCulture;
+        GraphTopText = FormatScale(maximum, reading.Unit, culture);
+        GraphBottomText = FormatScale(minimum, reading.Unit, culture);
+    }
+
     /// <summary>Met à jour la valeur. <paramref name="unavailableReason"/> non vide : données HWiNFO indisponibles.</summary>
     public void Update(SensorSnapshot? snapshot, string? unavailableReason)
     {
@@ -101,7 +216,7 @@ public sealed class WidgetValue : ObservableObject
         }
 
         Label = Item.Label ?? reading.Label;
-        Accent = Palette.ForCategory(reading.Category);
+        Accent = _accentOverride ?? Palette.ForCategory(reading.Category);
 
         if (unavailableReason is not null)
         {
@@ -115,9 +230,15 @@ public sealed class WidgetValue : ObservableObject
         UnitText = ValueFormatter.FormatUnit(unit);
         IsAvailable = double.IsFinite(reading.Value);
 
-        // Barre de remplissage : seulement quand l'échelle est évidente (0 à 100 % ou 0 à 100 °C).
-        ShowBar = reading.Unit is "%" or "°C";
-        Fraction = ShowBar ? GaugeRange.Fraction(reading.Value, 0, 100) : 0;
+        // Barre de remplissage : seulement quand l'échelle est évidente (0 à 100 % ou 0 à 100 °C),
+        // sauf si le widget la demande (échelle alors déterminée comme pour une jauge).
+        ShowBar = ForceBar || reading.Unit is "%" or "°C";
+        var (barMinimum, barMaximum) = reading.Unit is "%" or "°C" ? (0.0, 100.0) : GaugeRange.For(reading);
+        Fraction = ShowBar ? GaugeRange.Fraction(reading.Value, barMinimum, barMaximum) : 0;
+
+        MinimumText = FormatHumanized(reading.Minimum, reading.Unit, culture);
+        AverageText = FormatHumanized(reading.Average, reading.Unit, culture);
+        MaximumText = FormatHumanized(reading.Maximum, reading.Unit, culture);
 
         ToolTip = string.Create(
             culture,
@@ -136,9 +257,30 @@ public sealed class WidgetValue : ObservableObject
         return _resolvedKey is { } key && snapshot.TryGetReading(key, out var reading) ? reading : null;
     }
 
+    private static string FormatHumanized(double value, string unit, CultureInfo culture)
+    {
+        var (converted, convertedUnit) = ValueFormatter.Humanize(value, unit);
+        var text = ValueFormatter.FormatValue(converted, convertedUnit, culture);
+        var unitText = ValueFormatter.FormatUnit(convertedUnit);
+        return unitText.Length == 0 || text == ValueFormatter.Unavailable ? text : $"{text} {unitText}";
+    }
+
+    private static string FormatScale(double value, string unit, CultureInfo culture)
+    {
+        var (converted, convertedUnit) = ValueFormatter.Humanize(value, unit);
+        var text = Math.Abs(converted - Math.Round(converted)) < 1e-9
+            ? converted.ToString("N0", culture)
+            : ValueFormatter.FormatValue(converted, convertedUnit, culture);
+        var unitText = ValueFormatter.FormatUnit(convertedUnit);
+        return unitText.Length == 0 ? text : $"{text} {unitText}";
+    }
+
     private void SetUnavailable(string reason)
     {
         ValueText = ValueFormatter.Unavailable;
+        MinimumText = ValueFormatter.Unavailable;
+        AverageText = ValueFormatter.Unavailable;
+        MaximumText = ValueFormatter.Unavailable;
         UnitText = string.Empty;
         IsAvailable = false;
         Fraction = 0;

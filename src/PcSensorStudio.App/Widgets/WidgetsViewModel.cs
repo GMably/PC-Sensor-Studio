@@ -17,30 +17,16 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 {
     private readonly WidgetManager _manager;
     private readonly SensorHub _hub;
+    private WidgetEditorViewModel? _editor;
 
     public WidgetsViewModel(WidgetManager manager, SensorHub hub)
     {
         _manager = manager;
         _hub = hub;
 
-        Catalog =
-        [
-            new CatalogEntry(
-                "Barre panoramique",
-                "L'heure et les mesures essentielles côte à côte : processeur, carte graphique, mémoire, réseau.",
-                "\uE7F4",
-                new RelayCommand(() => _manager.Add(WidgetFactory.CreatePanoramic(_hub.Snapshot)))),
-            new CatalogEntry(
-                "Jauge",
-                "Un capteur en grand, sur un arc de 270° (utilisation du processeur au départ).",
-                "\uEC48",
-                new RelayCommand(() => _manager.Add(WidgetFactory.CreateGauge(_hub.Snapshot)))),
-            new CatalogEntry(
-                "Valeurs texte",
-                "Quelques valeurs sobres, empilées (températures du processeur et de la carte graphique au départ).",
-                "\uE8D2",
-                new RelayCommand(() => _manager.Add(WidgetFactory.CreateText(_hub.Snapshot)))),
-        ];
+        Catalog = WidgetKinds.All
+            .Select(k => new CatalogEntry(k.Title, k.Description, k.Glyph, new RelayCommand(() => _manager.Add(WidgetFactory.Create(k.Kind, _hub.Snapshot)))))
+            .ToList();
 
         _manager.PropertyChanged += OnManagerPropertyChanged;
         _manager.Widgets.CollectionChanged += OnWidgetsCollectionChanged;
@@ -48,6 +34,34 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<CatalogEntry> Catalog { get; }
+
+    /// <summary>Éditeur ouvert (null : la liste des widgets est affichée).</summary>
+    public WidgetEditorViewModel? Editor
+    {
+        get => _editor;
+        private set
+        {
+            var previous = _editor;
+            if (SetProperty(ref _editor, value))
+            {
+                previous?.Dispose();
+                OnPropertyChanged(nameof(IsEditing));
+            }
+        }
+    }
+
+    public bool IsEditing => _editor is not null;
+
+    /// <summary>Ouvre l'éditeur d'un widget.</summary>
+    public void Edit(Guid id)
+    {
+        if (_manager.Find(id) is not null)
+        {
+            Editor = new WidgetEditorViewModel(_manager, _hub, id, CloseEditor);
+        }
+    }
+
+    public void CloseEditor() => Editor = null;
 
     public ObservableCollection<WidgetEntry> Entries { get; } = [];
 
@@ -74,6 +88,7 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        Editor = null;
         _manager.PropertyChanged -= OnManagerPropertyChanged;
         _manager.Widgets.CollectionChanged -= OnWidgetsCollectionChanged;
         foreach (var entry in Entries)
@@ -92,7 +107,7 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
         Entries.Clear();
         foreach (var widget in _manager.Widgets)
         {
-            Entries.Add(new WidgetEntry(widget, _manager));
+            Entries.Add(new WidgetEntry(widget, _manager, Edit));
         }
 
         OnPropertyChanged(nameof(HasWidgets));
@@ -119,10 +134,11 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
     private readonly WidgetManager _manager;
     private IReadOnlyList<WidgetItem>? _itemsSource;
 
-    public WidgetEntry(WidgetViewModel widget, WidgetManager manager)
+    public WidgetEntry(WidgetViewModel widget, WidgetManager manager, Action<Guid> edit)
     {
         Widget = widget;
         _manager = manager;
+        EditCommand = new RelayCommand(() => edit(widget.Id));
         Widget.PropertyChanged += OnWidgetPropertyChanged;
         RefreshItems();
     }
@@ -131,24 +147,16 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
 
     public string Name => Widget.Name;
 
-    public string Glyph => Widget.Definition.Kind switch
-    {
-        WidgetKind.Panoramic => "\uE7F4",
-        WidgetKind.Gauge => "\uEC48",
-        _ => "\uE8D2",
-    };
+    public ICommand EditCommand { get; }
+
+    public string Glyph => WidgetKinds.For(Widget.Definition.Kind).Glyph;
 
     public string Summary
     {
         get
         {
             var definition = Widget.Definition;
-            var kind = definition.Kind switch
-            {
-                WidgetKind.Panoramic => "Barre panoramique",
-                WidgetKind.Gauge => "Jauge",
-                _ => "Valeurs texte",
-            };
+            var kind = WidgetKinds.For(definition.Kind).Title;
             var layer = definition.Layer switch
             {
                 WidgetLayer.Topmost => "toujours au premier plan",

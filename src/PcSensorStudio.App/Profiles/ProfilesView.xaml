@@ -1,0 +1,176 @@
+<UserControl x:Class="PcSensorStudio.App.Profiles.ProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PcSensorStudio.App.Profiles"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:ProfilesViewModel}">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <!--
+      Colonne de largeur fixe (au plus 980 px, alignée à gauche) : les cartes sont mesurées et affichées
+      à la même largeur, donc leurs textes ne sont jamais coupés.
+    -->
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="980" />
+        <ColumnDefinition Width="0" />
+      </Grid.ColumnDefinitions>
+    <StackPanel Margin="0,0,0,24">
+
+      <!-- Enregistrer la disposition actuelle -->
+      <Border Padding="20,16,20,18" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Enregistrer la disposition actuelle" />
+          <TextBlock Margin="0,6,0,0" Style="{StaticResource BodyText}" Text="{Binding CurrentSummary}" />
+          <TextBlock Margin="0,2,0,0"
+                     Style="{StaticResource BodyText}"
+                     Foreground="{DynamicResource TextTertiaryBrush}"
+                     Text="Un profil garde tous les widgets : position, taille, capteurs, apparence et comportement."
+                     TextWrapping="Wrap" />
+          <Grid Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="360" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="NameBox"
+                     AutomationProperties.Name="Nom du nouveau profil"
+                     KeyDown="OnNameKeyDown"
+                     Style="{StaticResource SearchBox}"
+                     Tag="Nom du profil : Jeux, Travail…"
+                     Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Grid.Column="1" Margin="10,0,0,0" AutomationProperties.Name="Enregistrer comme profil" Command="{Binding SaveCommand}" Style="{StaticResource AccentButton}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE74E;" />
+                <TextBlock Text="Enregistrer comme profil" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <CheckBox Margin="0,12,0,0" Content="Enregistrer aussi le thème de l'application (sombre ou clair)" IsChecked="{Binding IncludeTheme, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Message -->
+      <Border Margin="0,12,0,0" Padding="14,10" CornerRadius="10" Background="{DynamicResource InputBrush}" Visibility="{Binding Message, Converter={StaticResource TextToVisibility}}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" FontSize="13">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                <Setter Property="Text" Value="&#xE73E;" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                    <Setter Property="Text" Value="&#xE7BA;" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock MaxWidth="900" VerticalAlignment="Center" Style="{StaticResource BodyText}" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Message}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Mes profils -->
+      <Grid Margin="2,22,0,10">
+        <TextBlock Style="{StaticResource SectionTitleText}" Text="Mes profils" />
+        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+          <Button AutomationProperties.Name="Importer un profil" Command="{Binding ImportCommand}" Style="{StaticResource SubtleButton}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE8B5;" />
+              <TextBlock Text="Importer un profil…" />
+            </StackPanel>
+          </Button>
+          <Button Margin="8,0,0,0" AutomationProperties.Name="Ouvrir le dossier des profils" Command="{Binding OpenFolderCommand}" Style="{StaticResource SubtleButton}" ToolTip="Dossier où sont rangés vos profils">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE838;" />
+              <TextBlock Text="Ouvrir le dossier" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Border Padding="6" Style="{StaticResource GlassCard}">
+        <Grid>
+          <TextBlock Margin="14,16"
+                     Style="{StaticResource BodyText}"
+                     Text="Aucun profil enregistré. Donnez un nom à votre disposition ci-dessus, ou partez d'un profil prêt à l'emploi ci-dessous."
+                     TextWrapping="Wrap"
+                     Visibility="{Binding HasProfiles, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+          <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False" Visibility="{Binding HasProfiles, Converter={StaticResource BoolToVisibility}}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:ProfileEntry}">
+                <Border x:Name="Row" Padding="14,12" CornerRadius="10" Background="Transparent">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Margin="0,2,14,0" VerticalAlignment="Top" Style="{StaticResource IconText}" Foreground="{DynamicResource AccentBlueBrush}" Text="&#xE8F1;" />
+                    <StackPanel Grid.Column="1">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Name}" />
+                        <Border Margin="8,0,0,0" Padding="7,1" VerticalAlignment="Center" CornerRadius="8" Background="{DynamicResource SelectionBrush}" Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                          <TextBlock FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" Text="Dernier utilisé" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding Summary}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                      <Button AutomationProperties.Name="{Binding Name, StringFormat='Appliquer {0}'}" Command="{Binding ApplyCommand}" Content="Appliquer" Style="{StaticResource AccentButton}" />
+                      <Button Margin="6,0,0,0" AutomationProperties.Name="{Binding Name, StringFormat='Mettre à jour {0}'}" Command="{Binding OverwriteCommand}" Content="Mettre à jour" Style="{StaticResource SubtleButton}" ToolTip="Remplacer le contenu du profil par la disposition actuelle" />
+                      <Button Margin="6,0,0,0" AutomationProperties.Name="{Binding Name, StringFormat='Exporter {0}'}" Command="{Binding ExportCommand}" Content="&#xEDE1;" Style="{StaticResource IconButton}" ToolTip="Exporter vers un fichier" />
+                      <Button Margin="2,0,0,0" AutomationProperties.Name="{Binding Name, StringFormat='Supprimer {0}'}" Command="{Binding DeleteCommand}" Content="&#xE74D;" Style="{StaticResource IconButton}" ToolTip="Supprimer le profil" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                  <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}" />
+                  </Trigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+
+      <!-- Profils prêts à l'emploi -->
+      <TextBlock Margin="2,22,0,4" Style="{StaticResource SectionTitleText}" Text="Profils prêts à l'emploi" />
+      <TextBlock Margin="2,0,0,10"
+                 Style="{StaticResource BodyText}"
+                 Foreground="{DynamicResource TextTertiaryBrush}"
+                 Text="Composés d'après les capteurs que HWiNFO détecte sur ce PC : un capteur absent est simplement omis."
+                 TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding Templates}" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="3" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type local:TemplateEntry}">
+            <Border Margin="0,0,12,12" Padding="18" Style="{StaticResource GlassCard}">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Name}" />
+                <TextBlock Grid.Row="1" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding Summary}" />
+                <TextBlock Grid.Row="2" Margin="0,8,0,0" Style="{StaticResource BodyText}" Text="{Binding Description}" />
+                <StackPanel Grid.Row="3" Margin="0,14,0,0" Orientation="Horizontal">
+                  <Button AutomationProperties.Name="{Binding Name, StringFormat='Appliquer le profil {0}'}" Command="{Binding ApplyCommand}" Content="Appliquer" Style="{StaticResource AccentButton}" />
+                  <Button Margin="6,0,0,0" AutomationProperties.Name="{Binding Name, StringFormat='Exporter le profil {0}'}" Command="{Binding ExportCommand}" Content="&#xEDE1;" Style="{StaticResource IconButton}" ToolTip="Exporter vers un fichier" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

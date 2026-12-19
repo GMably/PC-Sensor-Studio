@@ -67,6 +67,74 @@ public static class WidgetFactory
         return new WidgetDefinition { Kind = WidgetKind.Text, Name = "Températures", Items = items };
     }
 
+    /// <summary>Courbes de l'utilisation du processeur et de la carte graphique.</summary>
+    public static WidgetDefinition CreateGraph(SensorSnapshot? snapshot, params SensorPreset[] presets) => new()
+    {
+        Kind = WidgetKind.Graph,
+        Name = "Courbes",
+        Items = Items(snapshot, presets.Length > 0 ? presets : [SensorPreset.CpuUsage, SensorPreset.GpuUsage]),
+    };
+
+    /// <summary>Fiche détaillée du processeur : utilisation, température, puissance.</summary>
+    public static WidgetDefinition CreateDetailed(SensorSnapshot? snapshot, string name = "Processeur", params SensorPreset[] presets) => new()
+    {
+        Kind = WidgetKind.Detailed,
+        Name = name,
+        Items = Items(snapshot, presets.Length > 0 ? presets : [SensorPreset.CpuUsage, SensorPreset.CpuTemperature, SensorPreset.CpuPower]),
+    };
+
+    /// <summary>Widget personnalisé : un exemple de chaque affichage, à modifier dans l'éditeur.</summary>
+    public static WidgetDefinition CreateCustom(SensorSnapshot? snapshot)
+    {
+        var items = new List<WidgetItem>();
+        if (snapshot is not null)
+        {
+            Add(SensorPreset.CpuUsage, WidgetItemDisplay.Graph);
+            Add(SensorPreset.CpuTemperature, WidgetItemDisplay.Bar);
+            Add(SensorPreset.GpuTemperature, WidgetItemDisplay.Bar);
+            Add(SensorPreset.RamUsed, WidgetItemDisplay.Value);
+        }
+
+        return new WidgetDefinition { Kind = WidgetKind.Custom, Name = "Personnalisé", Items = items };
+
+        void Add(SensorPreset preset, WidgetItemDisplay display)
+        {
+            if (SensorPresets.CreateItem(snapshot!, preset) is { } item)
+            {
+                items.Add(item with { Display = display });
+            }
+        }
+    }
+
+    /// <summary>Widget d'un type donné, avec ses capteurs par défaut.</summary>
+    public static WidgetDefinition Create(WidgetKind kind, SensorSnapshot? snapshot) => kind switch
+    {
+        WidgetKind.Panoramic => CreatePanoramic(snapshot),
+        WidgetKind.Gauge => CreateGauge(snapshot),
+        WidgetKind.Graph => CreateGraph(snapshot),
+        WidgetKind.Detailed => CreateDetailed(snapshot),
+        WidgetKind.Custom => CreateCustom(snapshot),
+        _ => CreateText(snapshot),
+    };
+
+    /// <summary>Éléments correspondant aux capteurs classiques trouvés (les absents sont omis).</summary>
+    public static List<WidgetItem> Items(SensorSnapshot? snapshot, IEnumerable<SensorPreset> presets)
+    {
+        var items = new List<WidgetItem>();
+        if (snapshot is not null)
+        {
+            foreach (var preset in presets)
+            {
+                if (SensorPresets.CreateItem(snapshot, preset) is { } item)
+                {
+                    items.Add(item);
+                }
+            }
+        }
+
+        return items;
+    }
+
     /// <summary>Widget créé depuis un relevé choisi par l'utilisateur.</summary>
     public static WidgetDefinition CreateForReading(SensorSnapshot snapshot, SensorReading reading, WidgetKind kind)
     {
@@ -75,7 +143,9 @@ public static class WidgetFactory
         {
             Kind = kind,
             Name = reading.Label,
-            Items = kind == WidgetKind.Panoramic ? [WidgetItem.Clock(), item] : [item],
+            Items = kind == WidgetKind.Panoramic ? [WidgetItem.Clock(), item]
+                : kind == WidgetKind.Custom ? [item with { Display = WidgetItemDisplay.Graph }]
+                : [item],
         };
     }
 }

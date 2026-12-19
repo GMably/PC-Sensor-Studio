@@ -1,11 +1,13 @@
 using PcSensorStudio.App.Appearance;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Presentation;
+using PcSensorStudio.App.Profiles;
 using PcSensorStudio.App.Sensors;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Settings;
 using PcSensorStudio.App.Widgets;
 using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Storage;
 
 namespace PcSensorStudio.App.Shell;
 
@@ -28,7 +30,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         [
             new NavigationItem(
                 "Widgets",
-                "Catalogue des widgets à placer sur le bureau.",
+                "Catalogue, liste et éditeur des widgets du bureau.",
                 "\uE71D",
                 new WidgetsViewModel(widgets, hub)),
 
@@ -45,17 +47,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             new NavigationItem(
                 "Apparence",
-                "Thème de l'application.",
+                "Thème de l'application et apparence des widgets.",
                 "\uE790",
-                new AppearanceViewModel(themes, settings)),
+                new AppearanceViewModel(themes, settings, widgets)),
             new NavigationItem(
                 "Profils",
-                "Sauvegarde et chargement de dispositions complètes.",
+                "Sauvegarde, chargement et partage de dispositions complètes.",
                 "\uE8F1",
-                new UpcomingSectionViewModel(
-                    "Phase 3",
-                    "Un profil enregistre les widgets, leur position, leur taille, leurs capteurs et leur apparence.",
-                    ["Profils prêts à l'emploi : Minimaliste, Monitoring complet, Gaming, Bureau, Températures", "Profils personnalisés", "Export et import"])),
+                new ProfilesViewModel(widgets, hub, themes, settings, new JsonProfileStore(AppPaths.ProfilesDirectory))),
             new NavigationItem(
                 "Paramètres",
                 "Connexion à HWiNFO, actualisation et démarrage.",
@@ -89,6 +88,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<NavigationItem> Navigation { get; }
+
+    /// <summary>Affiche la section Widgets avec l'éditeur du widget demandé.</summary>
+    public void OpenEditor(Guid id)
+    {
+        SelectedNavigation = Navigation[0];
+        (Navigation[0].Page as WidgetsViewModel)?.Edit(id);
+    }
 
     public NavigationItem SelectedNavigation
     {

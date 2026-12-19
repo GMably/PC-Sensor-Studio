@@ -11,6 +11,39 @@ public enum WidgetKind
 
     /// <summary>Affichage minimaliste d'une ou plusieurs valeurs.</summary>
     Text,
+
+    /// <summary>Courbes : évolution de chaque capteur sur une durée choisie.</summary>
+    Graph,
+
+    /// <summary>Fiche détaillée : valeur actuelle, minimum, moyenne et maximum, avec une petite courbe.</summary>
+    Detailed,
+
+    /// <summary>Widget libre : chaque capteur choisit son affichage (valeur, barre ou courbe).</summary>
+    Custom,
+}
+
+/// <summary>Affichage d'un capteur dans un widget personnalisé.</summary>
+public enum WidgetItemDisplay
+{
+    /// <summary>Valeur en chiffres.</summary>
+    Value,
+
+    /// <summary>Valeur avec une barre de remplissage.</summary>
+    Bar,
+
+    /// <summary>Valeur avec sa courbe.</summary>
+    Graph,
+}
+
+/// <summary>Thème d'un widget.</summary>
+public enum WidgetTheme
+{
+    /// <summary>Le même thème que l'application.</summary>
+    Auto,
+
+    Dark,
+
+    Light,
 }
 
 /// <summary>Position du widget par rapport aux autres fenêtres.</summary>
@@ -58,6 +91,9 @@ public sealed record WidgetItem
     /// <summary>Libellé d'origine du relevé, mémorisé pour la même raison.</summary>
     public string? LabelHint { get; init; }
 
+    /// <summary>Affichage du capteur (widgets personnalisés seulement).</summary>
+    public WidgetItemDisplay Display { get; init; }
+
     public static WidgetItem Clock() => new() { Kind = WidgetItemKind.Clock };
 }
 
@@ -68,6 +104,15 @@ public sealed record WidgetDefinition
 {
     public const double MinScale = 0.5;
     public const double MaxScale = 3.0;
+
+    /// <summary>Durées proposées pour les courbes, en secondes.</summary>
+    public static readonly IReadOnlyList<int> HistoryDurations = [60, 300, 900, 3600];
+
+    /// <summary>Nombre maximal d'éléments dans un widget.</summary>
+    public const int MaxItems = 32;
+
+    /// <summary>Longueur maximale d'un nom ou d'un libellé.</summary>
+    public const int MaxTextLength = 80;
 
     public Guid Id { get; init; } = Guid.NewGuid();
 
@@ -110,14 +155,97 @@ public sealed record WidgetDefinition
     /// <summary>Maximum de la jauge. Vide : déterminé selon l'unité et les valeurs observées.</summary>
     public double? GaugeMaximum { get; init; }
 
+    /// <summary>Durée affichée par les courbes, en secondes.</summary>
+    public int HistorySeconds { get; init; } = 300;
+
+    /// <summary>Couleurs, police, fond, arrondi.</summary>
+    public WidgetAppearance Appearance { get; init; } = new();
+
     /// <summary>Ramène chaque valeur dans un intervalle valide.</summary>
     public WidgetDefinition Normalize() => this with
     {
         Kind = Enum.IsDefined(Kind) ? Kind : WidgetKind.Text,
         Layer = Enum.IsDefined(Layer) ? Layer : WidgetLayer.Desktop,
-        Name = string.IsNullOrWhiteSpace(Name) ? "Widget" : Name.Trim(),
+        Name = CleanText(Name) ?? "Widget",
         Scale = double.IsFinite(Scale) ? Math.Clamp(Math.Round(Scale, 2), MinScale, MaxScale) : 1.0,
         Opacity = double.IsFinite(Opacity) ? Math.Clamp(Opacity, 0.2, 1.0) : 1.0,
-        Items = Items?.Where(i => i is not null).ToList() ?? [],
+        Items = Items?.Where(i => i is not null).Take(MaxItems).Select(NormalizeItem).ToList() ?? [],
+        GaugeMinimum = GaugeMinimum is { } min && double.IsFinite(min) ? min : null,
+        GaugeMaximum = GaugeMaximum is { } max && double.IsFinite(max) && (GaugeMinimum is not { } low || max > low) ? max : null,
+        HistorySeconds = HistoryDurations.Contains(HistorySeconds) ? HistorySeconds : 300,
+        Appearance = (Appearance ?? new WidgetAppearance()).Normalize(),
     };
+
+    /// <summary>Texte nettoyé : sans caractères de contrôle, sans espaces autour, longueur limitée. Vide : null.</summary>
+    public static string? CleanText(string? text) => CleanText(text, MaxTextLength);
+
+    /// <summary>Texte nettoyé, limité à <paramref name="maxLength"/> caractères. Vide : null.</summary>
+    public static string? CleanText(string? text, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var cleaned = new string(text.Where(c => !char.IsControl(c)).ToArray()).Trim();
+        if (cleaned.Length > maxLength)
+        {
+            cleaned = cleaned[..maxLength].TrimEnd();
+        }
+
+        return cleaned.Length == 0 ? null : cleaned;
+    }
+
+    private static WidgetItem NormalizeItem(WidgetItem item) => item with
+    {
+        Kind = Enum.IsDefined(item.Kind) ? item.Kind : WidgetItemKind.Sensor,
+        Display = Enum.IsDefined(item.Display) ? item.Display : WidgetItemDisplay.Value,
+        Label = CleanText(item.Label),
+        Sensor = item.Sensor is { Length: <= 64 } ? item.Sensor : null,
+        DeviceHint = CleanText(item.DeviceHint),
+        LabelHint = CleanText(item.LabelHint),
+    };
+}
+
+/// <summary>
+/// Apparence d'un widget. Les valeurs par défaut donnent le style « verre » de l'application.
+/// </summary>
+public sealed record WidgetAppearance
+{
+    public const double DefaultCornerRadius = 18;
+    public const double MaxCornerRadius = 32;
+
+    /// <summary>Couleurs d'accent proposées : cyan, bleu, violet, vert, orange, rose.</summary>
+    public static readonly IReadOnlyList<string> AccentColors = ["#4FD1E8", "#5B8CFF", "#A78BFA", "#3FCF7A", "#F5A340", "#EC6AAE"];
+
+    /// <summary>Thème du widget (le même que l'application par défaut).</summary>
+    public WidgetTheme Theme { get; init; }
+
+    /// <summary>Couleur d'accent au format « #RRVVBB ». Vide : couleur de la catégorie de chaque capteur.</summary>
+    public string? Accent { get; init; }
+
+    /// <summary>Police des valeurs. Vide : police de l'application.</summary>
+    public string? FontFamily { get; init; }
+
+    /// <summary>Densité du fond de verre (0 : aucun fond, seulement le texte ; 1 : fond normal).</summary>
+    public double BackgroundOpacity { get; init; } = 1.0;
+
+    /// <summary>Arrondi des coins, en pixels.</summary>
+    public double CornerRadius { get; init; } = DefaultCornerRadius;
+
+    /// <summary>Fin liseré autour du widget.</summary>
+    public bool ShowBorder { get; init; } = true;
+
+    public WidgetAppearance Normalize() => this with
+    {
+        Theme = Enum.IsDefined(Theme) ? Theme : WidgetTheme.Auto,
+        Accent = IsColor(Accent) ? Accent!.ToUpperInvariant() : null,
+        FontFamily = WidgetDefinition.CleanText(FontFamily),
+        BackgroundOpacity = double.IsFinite(BackgroundOpacity) ? Math.Clamp(Math.Round(BackgroundOpacity, 2), 0, 1) : 1.0,
+        CornerRadius = double.IsFinite(CornerRadius) ? Math.Clamp(Math.Round(CornerRadius), 0, MaxCornerRadius) : DefaultCornerRadius,
+    };
+
+    /// <summary>Vrai pour une couleur « #RRVVBB ».</summary>
+    public static bool IsColor(string? text) =>
+        text is { Length: 7 } && text[0] == '#' && text.AsSpan(1).ContainsAnyExcept("0123456789ABCDEFabcdef") is false;
 }

@@ -8,6 +8,7 @@
         xmlns:settings="clr-namespace:PcSensorStudio.App.Settings"
         xmlns:appearance="clr-namespace:PcSensorStudio.App.Appearance"
         xmlns:widgets="clr-namespace:PcSensorStudio.App.Widgets"
+        xmlns:profiles="clr-namespace:PcSensorStudio.App.Profiles"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=shell:MainViewModel}"
         Title="PC Sensor Studio"
@@ -48,6 +49,9 @@
     </DataTemplate>
     <DataTemplate DataType="{x:Type widgets:WidgetsViewModel}">
       <widgets:WidgetsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type profiles:ProfilesViewModel}">
+      <profiles:ProfilesView />
     </DataTemplate>
     <DataTemplate DataType="{x:Type widgets:LayoutViewModel}">
       <widgets:LayoutView />

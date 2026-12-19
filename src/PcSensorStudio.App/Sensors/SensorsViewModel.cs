@@ -63,12 +63,19 @@ public sealed class SensorsViewModel : ObservableObject, IDisposable
         {
             new("Nouvelle jauge", "\uEC48", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Gauge))),
             new("Nouveau widget texte", "\uE8D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Text))),
+            new("Nouvelle courbe", "\uE9D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Graph))),
         };
 
         foreach (var widget in _widgets.Widgets.Where(w => w.Definition.Kind != WidgetKind.Gauge))
         {
             var id = widget.Id;
-            actions.Add(new($"Ajouter à « {widget.Name} »", "\uE710", () => _widgets.AddItem(id, WidgetItemFactory.FromReading(snapshot, reading))));
+            var widgetItem = WidgetItemFactory.FromReading(snapshot, reading);
+            if (widget.Definition.Kind == WidgetKind.Custom)
+            {
+                widgetItem = widgetItem with { Display = reading.Unit is "%" or "°C" ? WidgetItemDisplay.Bar : WidgetItemDisplay.Value };
+            }
+
+            actions.Add(new($"Ajouter à « {widget.Name} »", "\uE710", () => _widgets.AddItem(id, widgetItem)));
         }
 
         return actions;
