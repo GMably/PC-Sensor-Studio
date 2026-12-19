@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Windows.Data;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Services;
+using PcSensorStudio.App.Widgets;
 using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Core.Widgets;
 
 namespace PcSensorStudio.App.Sensors;
 
@@ -15,9 +17,10 @@ namespace PcSensorStudio.App.Sensors;
 /// Quand seules les valeurs changent (cas normal, chaque seconde), les lignes existantes sont mises à jour
 /// en place. Les listes ne sont reconstruites que si la structure change (composant ajouté, renommé…).
 /// </remarks>
-public sealed class SensorsViewModel : ObservableObject
+public sealed class SensorsViewModel : ObservableObject, IDisposable
 {
     private readonly SensorHub _hub;
+    private readonly WidgetManager _widgets;
     private List<ReadingItem> _items = [];
     private ListCollectionView _view = new(new List<ReadingItem>());
     private long _layoutVersion = -1;
@@ -31,20 +34,54 @@ public sealed class SensorsViewModel : ObservableObject
     private string _summary = string.Empty;
     private string _visibleSummary = string.Empty;
 
-    public SensorsViewModel(SensorHub hub)
+    public SensorsViewModel(SensorHub hub, WidgetManager widgets)
     {
         _hub = hub;
-        _hub.SnapshotUpdated += (_, _) => OnSnapshot();
-        _hub.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(SensorHub.Status))
-            {
-                UpdateStatus();
-            }
-        };
+        _widgets = widgets;
+        _hub.SnapshotUpdated += OnSnapshotUpdated;
+        _hub.PropertyChanged += OnHubPropertyChanged;
 
         OnSnapshot();
         UpdateStatus();
+    }
+
+    public void Dispose()
+    {
+        _hub.SnapshotUpdated -= OnSnapshotUpdated;
+        _hub.PropertyChanged -= OnHubPropertyChanged;
+    }
+
+    /// <summary>Actions « ajouter à un widget » proposées pour un relevé (menu de la ligne).</summary>
+    public IReadOnlyList<WidgetAction> WidgetActionsFor(ReadingItem item)
+    {
+        if (_hub.Snapshot is not { } snapshot || !snapshot.TryGetReading(item.Key, out var reading))
+        {
+            return [];
+        }
+
+        var actions = new List<WidgetAction>
+        {
+            new("Nouvelle jauge", "\uEC48", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Gauge))),
+            new("Nouveau widget texte", "\uE8D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Text))),
+        };
+
+        foreach (var widget in _widgets.Widgets.Where(w => w.Definition.Kind != WidgetKind.Gauge))
+        {
+            var id = widget.Id;
+            actions.Add(new($"Ajouter à « {widget.Name} »", "\uE710", () => _widgets.AddItem(id, WidgetItemFactory.FromReading(snapshot, reading))));
+        }
+
+        return actions;
+    }
+
+    private void OnSnapshotUpdated(object? sender, EventArgs e) => OnSnapshot();
+
+    private void OnHubPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SensorHub.Status))
+        {
+            UpdateStatus();
+        }
     }
 
     public ObservableCollection<DeviceItem> Devices { get; } = [];
@@ -252,3 +289,6 @@ public sealed class SensorsViewModel : ObservableObject
         OnPropertyChanged(nameof(State));
     }
 }
+
+/// <summary>Action proposée dans le menu d'un relevé.</summary>
+public sealed record WidgetAction(string Title, string Glyph, Action Execute);

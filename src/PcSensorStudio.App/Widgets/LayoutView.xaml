@@ -1,0 +1,126 @@
+<UserControl x:Class="PcSensorStudio.App.Widgets.LayoutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PcSensorStudio.App.Widgets"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:LayoutViewModel}">
+  <UserControl.Resources>
+    <Style x:Key="MapItem" TargetType="ContentPresenter">
+      <Setter Property="Canvas.Left" Value="{Binding X}" />
+      <Setter Property="Canvas.Top" Value="{Binding Y}" />
+    </Style>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+      <Border Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Style="{StaticResource SectionTitleText}" Text="Vos écrans" />
+              <TextBlock Margin="0,4,0,0"
+                         Style="{StaticResource BodyText}"
+                         Text="Emplacement des widgets affichés, tel que Windows organise vos écrans." />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="Actualiser le plan"
+                    Command="{Binding RefreshCommand}"
+                    Content="&#xE72C;"
+                    Style="{StaticResource IconButton}"
+                    ToolTip="Actualiser le plan" />
+          </Grid>
+
+          <Grid Width="{Binding Width}" Height="{Binding Height}" Margin="0,18,0,0" HorizontalAlignment="Left">
+            <!-- Écrans -->
+            <ItemsControl ItemsSource="{Binding Monitors}" ItemContainerStyle="{StaticResource MapItem}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <Canvas />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type local:MapBox}">
+                  <Border Width="{Binding Width}"
+                          Height="{Binding Height}"
+                          Padding="10,8"
+                          CornerRadius="8"
+                          Background="{DynamicResource InputBrush}"
+                          BorderBrush="{DynamicResource InputBorderBrush}"
+                          BorderThickness="1.5">
+                    <StackPanel>
+                      <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Label}" />
+                      <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding Detail}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Widgets -->
+            <ItemsControl ItemsSource="{Binding WidgetBoxes}" ItemContainerStyle="{StaticResource MapItem}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <Canvas />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type local:MapBox}">
+                  <Border Width="{Binding Width}"
+                          Height="{Binding Height}"
+                          CornerRadius="3"
+                          Background="{DynamicResource SelectionBrush}"
+                          BorderBrush="{DynamicResource AccentBlueBrush}"
+                          BorderThickness="1"
+                          ToolTip="{Binding Label}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+
+          <TextBlock Margin="0,10,0,0"
+                     Style="{StaticResource BodyText}"
+                     Foreground="{DynamicResource WarningBrush}"
+                     Text="{Binding HiddenNotice}"
+                     Visibility="{Binding HiddenNotice, Converter={StaticResource TextToVisibility}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Margin="0,14,0,24" Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Organiser les widgets" />
+          <CheckBox Margin="0,14,0,0"
+                    Content="Mode édition"
+                    IsChecked="{Binding IsEditMode, Mode=TwoWay}"
+                    Style="{StaticResource SwitchToggle}" />
+          <TextBlock Margin="50,4,0,0"
+                     Style="{StaticResource BodyText}"
+                     Text="Les widgets passent au premier plan, entourés d'un contour : faites-les glisser à la souris, y compris d'un écran à l'autre. Un widget verrouillé ne bouge pas." />
+
+          <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
+
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Margin="0,0,16,0"
+                       VerticalAlignment="Center"
+                       Style="{StaticResource BodyText}"
+                       Text="Un widget introuvable ? Ramenez-les tous sur l'écran principal, sur des emplacements libres. Un widget placé sur un écran débranché y revient aussi automatiquement." />
+            <Button Grid.Column="1"
+                    Command="{Binding BringAllToPrimaryCommand}"
+                    Content="Ramener sur l'écran principal"
+                    Style="{StaticResource SubtleButton}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

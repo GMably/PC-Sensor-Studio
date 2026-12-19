@@ -107,6 +107,41 @@
         </StackPanel>
       </Border>
 
+      <!-- Démarrage et arrière-plan -->
+      <Border Margin="0,14,0,0" Padding="20" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Démarrage et arrière-plan" />
+          <CheckBox Margin="0,14,0,0"
+                    Content="Lancer PC Sensor Studio au démarrage de Windows"
+                    IsChecked="{Binding LaunchAtStartup, Mode=TwoWay}"
+                    Style="{StaticResource SwitchToggle}" />
+          <TextBlock Margin="50,4,0,0"
+                     Style="{StaticResource BodyText}"
+                     Text="L'application démarre en arrière-plan, sans fenêtre : seuls vos widgets et l'icône près de l'horloge apparaissent. Aucun droit administrateur n'est nécessaire." />
+          <Border Margin="50,10,0,0"
+                  Padding="12,8"
+                  CornerRadius="8"
+                  Background="{DynamicResource WarningBackgroundBrush}"
+                  Visibility="{Binding StartupBlockedByWindows, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{StaticResource BodyText}"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Text="Le lancement automatique a été désactivé dans les Paramètres Windows (Applications &gt; Démarrage). Activez l'interrupteur ci-dessus pour l'autoriser de nouveau." />
+          </Border>
+
+          <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
+
+          <TextBlock Style="{StaticResource BodyText}">
+            Fermer cette fenêtre ne quitte pas l'application : elle reste disponible grâce à l'icône près de l'horloge
+            (cliquez dessus pour rouvrir cette fenêtre). Pour l'arrêter complètement : clic droit sur l'icône, puis « Quitter ».
+          </TextBlock>
+          <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyText}" Foreground="{DynamicResource TextTertiaryBrush}">
+            Vous ne voyez pas l'icône ? Windows range souvent les nouvelles icônes derrière la petite flèche « ^ » près de
+            l'horloge. Pour l'afficher en permanence : Paramètres Windows › Personnalisation › Barre des tâches ›
+            Autres icônes de la barre d'état système, puis activez PC Sensor Studio.
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
       <!-- Aide -->
       <Border Margin="0,14,0,0" Padding="20" Style="{StaticResource GlassCard}">
         <StackPanel>

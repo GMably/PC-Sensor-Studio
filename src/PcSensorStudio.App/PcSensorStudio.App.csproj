@@ -11,7 +11,14 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Requis par le générateur de [LibraryImport] (appels DWM). Aucun bloc unsafe n'est écrit à la main. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Icône générée par tools/New-AppIcon.ps1. -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Aussi intégrée comme ressource WPF : icône de la zone de notification et des fenêtres. -->
+    <Resource Include="Assets\AppIcon.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PcSensorStudio.Core\PcSensorStudio.Core.csproj" />

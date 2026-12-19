@@ -11,17 +11,21 @@ namespace PcSensorStudio.App.Settings;
 /// <summary>
 /// Section « Paramètres » : état de la connexion HWiNFO, diagnostic et fréquence d'actualisation.
 /// </summary>
-public sealed class SettingsViewModel : ObservableObject
+public sealed class SettingsViewModel : ObservableObject, IDisposable
 {
     private static readonly int[] IntervalChoicesMs = [500, 1000, 2000, 5000];
 
     private readonly SensorHub _hub;
     private readonly SettingsService _settings;
+    private readonly StartupRegistration _startup;
+    private StartupState _startupState;
 
-    public SettingsViewModel(SensorHub hub, SettingsService settings)
+    public SettingsViewModel(SensorHub hub, SettingsService settings, StartupRegistration startup)
     {
         _hub = hub;
         _settings = settings;
+        _startup = startup;
+        _startupState = startup.State;
 
         IntervalOptions = IntervalChoicesMs
             .Select(ms => new IntervalOption(ms, ms == settings.Current.RefreshIntervalMs, OnIntervalSelected))
@@ -30,9 +34,33 @@ public sealed class SettingsViewModel : ObservableObject
         OpenSettingsFolderCommand = new RelayCommand(() => OpenFolder(Path.GetDirectoryName(_settings.FilePath)));
         OpenLogFolderCommand = new RelayCommand(() => OpenFolder(Path.GetDirectoryName(AppLog.FilePath)));
 
-        _hub.PropertyChanged += (_, _) => Refresh();
+        _hub.PropertyChanged += OnHubPropertyChanged;
         Refresh();
     }
+
+    /// <summary>Lancement automatique au démarrage de Windows (en arrière-plan).</summary>
+    public bool LaunchAtStartup
+    {
+        get => _startupState == StartupState.Enabled;
+        set
+        {
+            if (value != LaunchAtStartup)
+            {
+                _startup.SetEnabled(value);
+            }
+
+            _startupState = _startup.State;
+            OnPropertyChanged(nameof(LaunchAtStartup));
+            OnPropertyChanged(nameof(StartupBlockedByWindows));
+        }
+    }
+
+    /// <summary>Inscrit, mais désactivé dans les Paramètres Windows (Applications de démarrage).</summary>
+    public bool StartupBlockedByWindows => _startupState == StartupState.DisabledByWindows;
+
+    public void Dispose() => _hub.PropertyChanged -= OnHubPropertyChanged;
+
+    private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Refresh();
 
     public IReadOnlyList<IntervalOption> IntervalOptions { get; }
 

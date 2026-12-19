@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:p="clr-namespace:PcSensorStudio.App.Presentation">
+  <!--
+    Convertisseurs communs. Dictionnaire séparé, inclus par App.xaml et par les dictionnaires qui en ont besoin
+    (les modèles des widgets), car un dictionnaire inclus ne voit pas les ressources déclarées à côté de lui.
+  -->
+  <p:CategoryBrushConverter x:Key="CategoryBrush" />
+  <p:StateBrushConverter x:Key="StateBrush" />
+  <p:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+  <p:NullToVisibilityConverter x:Key="NullToVisibility" />
+  <p:TextToVisibilityConverter x:Key="TextToVisibility" />
+</ResourceDictionary>

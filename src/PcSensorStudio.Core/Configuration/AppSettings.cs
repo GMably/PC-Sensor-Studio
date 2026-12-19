@@ -22,6 +22,12 @@ public sealed record AppSettings
     /// <summary>Intervalle de lecture des capteurs, en millisecondes.</summary>
     public int RefreshIntervalMs { get; init; } = DefaultRefreshIntervalMs;
 
+    /// <summary>Tous les widgets sont masqués temporairement.</summary>
+    public bool WidgetsHidden { get; init; }
+
+    /// <summary>Le message « l'application continue en arrière-plan » a déjà été montré.</summary>
+    public bool BackgroundHintShown { get; init; }
+
     /// <summary>Ramène chaque valeur dans un intervalle valide (fichier modifié à la main, ancienne version…).</summary>
     public AppSettings Normalize() => this with
     {

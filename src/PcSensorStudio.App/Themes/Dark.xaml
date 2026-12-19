@@ -49,4 +49,16 @@
     <GradientStop Color="#6B97FF" Offset="0.5" />
     <GradientStop Color="#A78BFA" Offset="1" />
   </LinearGradientBrush>
+
+  <!-- Menus contextuels (presque opaques : ils s'affichent au-dessus de n'importe quel contenu) -->
+  <SolidColorBrush x:Key="MenuBrush" Color="#F7141B2B" />
+  <SolidColorBrush x:Key="SwitchOffBrush" Color="#33FFFFFF" />
+
+  <!-- Widgets du bureau : verre sombre assez dense pour rester lisible sur n'importe quel fond d'écran -->
+  <LinearGradientBrush x:Key="WidgetBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#D4131B2C" Offset="0" />
+    <GradientStop Color="#CC0A0F1C" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="WidgetTrackBrush" Color="#1CFFFFFF" />
+  <SolidColorBrush x:Key="WidgetEditBrush" Color="#4FD1E8" />
 </ResourceDictionary>

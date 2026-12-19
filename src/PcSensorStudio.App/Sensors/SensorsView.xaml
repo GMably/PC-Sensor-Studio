@@ -148,6 +148,7 @@
                 <ColumnDefinition Width="86" />
                 <ColumnDefinition Width="86" />
                 <ColumnDefinition Width="86" />
+                <ColumnDefinition Width="40" />
               </Grid.ColumnDefinitions>
               <TextBlock Grid.Column="1" Style="{StaticResource ColumnHeaderText}" Text="CAPTEUR" />
               <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="VALEUR" />
@@ -180,7 +181,7 @@
               </ListBox.GroupStyle>
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type local:ReadingItem}">
-                  <Grid Height="32" Background="Transparent" ToolTip="{Binding Details}">
+                  <Grid Height="32" Background="Transparent" ToolTip="{Binding Details}" MouseRightButtonUp="OnRowRightClick">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="18" />
                       <ColumnDefinition Width="*" />
@@ -188,6 +189,7 @@
                       <ColumnDefinition Width="86" />
                       <ColumnDefinition Width="86" />
                       <ColumnDefinition Width="86" />
+                      <ColumnDefinition Width="40" />
                     </Grid.ColumnDefinitions>
                     <Ellipse Width="6"
                              Height="6"
@@ -215,8 +217,24 @@
                     <TextBlock Grid.Column="3" Style="{StaticResource NumberText}" Text="{Binding MinimumText}" />
                     <TextBlock Grid.Column="4" Style="{StaticResource NumberText}" Text="{Binding MaximumText}" />
                     <TextBlock Grid.Column="5" Style="{StaticResource NumberText}" Text="{Binding AverageText}" />
+                    <Button x:Name="AddButton"
+                            Grid.Column="6"
+                            HorizontalAlignment="Right"
+                            AutomationProperties.Name="{Binding Label, StringFormat='Ajouter {0} à un widget'}"
+                            Click="OnAddToWidgetClick"
+                            Content="&#xE710;"
+                            Opacity="0"
+                            Style="{StaticResource IconButton}"
+                            ToolTip="Ajouter à un widget" />
                   </Grid>
-                </DataTemplate>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                      <Setter TargetName="AddButton" Property="Opacity" Value="1" />
+                    </DataTrigger>
+                    <Trigger SourceName="AddButton" Property="IsKeyboardFocused" Value="True">
+                      <Setter TargetName="AddButton" Property="Opacity" Value="1" />
+                    </Trigger>
+                  </DataTemplate.Triggers>                </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
           </Grid>

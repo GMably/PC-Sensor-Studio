@@ -1,0 +1,79 @@
+using System.Windows;
+using System.Windows.Controls;
+using PcSensorStudio.Core.Widgets;
+
+namespace PcSensorStudio.App.Widgets;
+
+/// <summary>
+/// Menu des options d'un widget : clic droit sur le widget, ou bouton « … » dans la section Widgets.
+/// </summary>
+public static class WidgetMenu
+{
+    /// <summary>Action d'ouverture de la fenêtre principale (fournie par l'application).</summary>
+    public static Action? OpenMainWindow { get; set; }
+
+    public static ContextMenu Create(WidgetManager manager, Guid id)
+    {
+        var menu = new ContextMenu();
+        if (manager.Find(id) is not { } widget)
+        {
+            return menu;
+        }
+
+        var definition = widget.Definition;
+        void Update(Func<WidgetDefinition, WidgetDefinition> change) => manager.Update(id, change);
+
+        menu.Items.Add(Header(definition.Name));
+        menu.Items.Add(Item("Mode édition", "\uE70F", () => manager.IsEditMode = !manager.IsEditMode, manager.IsEditMode));
+        menu.Items.Add(Item("Verrouiller la position", "\uE72E", () => Update(d => d with { IsLocked = !d.IsLocked }), definition.IsLocked));
+        menu.Items.Add(new Separator());
+
+        menu.Items.Add(Header("Position par rapport aux fenêtres"));
+        menu.Items.Add(Item("Sur le bureau (sous les fenêtres)", "\uE7F4", () => Update(d => d with { Layer = WidgetLayer.Desktop }), definition.Layer == WidgetLayer.Desktop));
+        menu.Items.Add(Item("Normale", "\uE737", () => Update(d => d with { Layer = WidgetLayer.Normal }), definition.Layer == WidgetLayer.Normal));
+        menu.Items.Add(Item("Toujours au premier plan", "\uE718", () => Update(d => d with { Layer = WidgetLayer.Topmost }), definition.Layer == WidgetLayer.Topmost));
+        menu.Items.Add(new Separator());
+
+        menu.Items.Add(Item(
+            "Laisser passer les clics",
+            "\uE8B0",
+            () => Update(d => d with { ClickThrough = !d.ClickThrough }),
+            definition.ClickThrough,
+            "Les clics traversent le widget. Pour le modifier ensuite : mode édition ou section Widgets."));
+        menu.Items.Add(Item("Taille d'origine (100 %)", "\uE9A6", () => Update(d => d with { Scale = 1.0 }), isEnabled: Math.Abs(definition.Scale - 1.0) > 0.001));
+        menu.Items.Add(Item("Masquer ce widget", "\uED1A", () => Update(d => d with { IsVisible = false })));
+        menu.Items.Add(Item("Supprimer ce widget", "\uE74D", () => Confirm(manager, widget)));
+
+        if (OpenMainWindow is { } open)
+        {
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item("Ouvrir PC Sensor Studio", "\uE80F", open));
+        }
+
+        return menu;
+    }
+
+    private static void Confirm(WidgetManager manager, WidgetViewModel widget)
+    {
+        var answer = MessageBox.Show(
+            $"Supprimer le widget « {widget.Name} » ?\n\nPour le cacher seulement, utilisez plutôt « Masquer ce widget ».",
+            "PC Sensor Studio",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Question,
+            MessageBoxResult.Cancel);
+        if (answer == MessageBoxResult.OK)
+        {
+            manager.Remove(widget.Id);
+        }
+    }
+
+    private static MenuItem Header(string text) =>
+        new() { Header = text, Style = (Style)Application.Current.FindResource("MenuHeaderItem") };
+
+    private static MenuItem Item(string header, string glyph, Action action, bool isChecked = false, string? toolTip = null, bool isEnabled = true)
+    {
+        var item = new MenuItem { Header = header, Icon = glyph, IsChecked = isChecked, IsEnabled = isEnabled, ToolTip = toolTip };
+        item.Click += (_, _) => action();
+        return item;
+    }
+}

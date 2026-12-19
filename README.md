@@ -29,6 +29,7 @@ dotnet run --project src/PcSensorStudio.App
 | `src/PcSensorStudio.App` | Application WPF : fenêtre principale, widgets, éditeur, thèmes, intégration Windows. |
 | `tests/*` | Tests xUnit. Les tests HWiNFO s'appuient sur une capture réelle de la mémoire partagée. |
 | `tools/Capture-HwinfoSnapshot.ps1` | Capture la mémoire partagée de HWiNFO (lecture seule, numéros de série des disques masqués). |
+| `tools/New-AppIcon.ps1` | Génère l'icône de l'application (`Assets/AppIcon.ico`), à lancer avec PowerShell 7 (`pwsh`). |
 
 Les versions des paquets NuGet sont centralisées dans `Directory.Packages.props`,
 les paramètres de compilation communs dans `Directory.Build.props`.
@@ -36,6 +37,9 @@ les paramètres de compilation communs dans `Directory.Build.props`.
 ## Fichiers de l'application
 
 - Paramètres : `%APPDATA%\PC Sensor Studio\settings.json`
+- Widgets : `%APPDATA%\PC Sensor Studio\widgets.json` (position en pixels de l'écran, taille, capteurs affichés)
+- Démarrage avec Windows : valeur « PC Sensor Studio » dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
+  lancée avec `--background` (sans fenêtre, seulement les widgets et l'icône près de l'horloge)
 - Journal : `%LOCALAPPDATA%\PC Sensor Studio\logs\app.log`
 
 ## Avancement
@@ -43,6 +47,7 @@ les paramètres de compilation communs dans `Directory.Build.props`.
 - [x] Phase 0 : structure de la solution
 - [x] Phase 1 : lecture HWiNFO (interface 2), détection et catégorisation des capteurs,
       reconnexion automatique, fenêtre principale (thèmes sombre et clair), section Capteurs en temps réel
-- [ ] Phase 2 : widgets (fenêtres indépendantes, panoramique, jauge, texte)
+- [x] Phase 2 : widgets (fenêtres indépendantes, panoramique, jauge, texte),
+      icône dans la zone de notification, démarrage automatique en arrière-plan
 - [ ] Phase 3 : éditeur, graphiques, apparence des widgets, profils
-- [ ] Phase 4 : zone de notification, démarrage automatique, multi-écrans, optimisations
+- [ ] Phase 4 : multi-écrans avancé, optimisations (mémoire, rendu)

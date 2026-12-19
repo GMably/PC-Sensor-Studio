@@ -4,6 +4,7 @@ using PcSensorStudio.App.Presentation;
 using PcSensorStudio.App.Sensors;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Settings;
+using PcSensorStudio.App.Widgets;
 using PcSensorStudio.Core.Sensors;
 
 namespace PcSensorStudio.App.Shell;
@@ -14,12 +15,12 @@ public sealed record NavigationItem(string Title, string Subtitle, string Glyph,
 /// <summary>
 /// Fenêtre principale : navigation entre les six sections et état de la connexion.
 /// </summary>
-public sealed class MainViewModel : ObservableObject
+public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly SensorHub _hub;
     private NavigationItem _selected;
 
-    public MainViewModel(SensorHub hub, SettingsService settings, ThemeManager themes)
+    public MainViewModel(SensorHub hub, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup)
     {
         _hub = hub;
 
@@ -29,23 +30,19 @@ public sealed class MainViewModel : ObservableObject
                 "Widgets",
                 "Catalogue des widgets à placer sur le bureau.",
                 "\uE71D",
-                new UpcomingSectionViewModel(
-                    "Phase 2",
-                    "Les widgets seront des fenêtres indépendantes, sans bordure, posées directement sur le bureau.",
-                    ["Widget panoramique (barre de plusieurs capteurs)", "Jauge circulaire", "Valeur texte minimaliste", "Graphique, widget détaillé et widget personnalisé en phase 3"])),
+                new WidgetsViewModel(widgets, hub)),
+
             new NavigationItem(
                 "Capteurs",
                 "Toutes les mesures partagées par HWiNFO, en temps réel.",
                 "\uE9D9",
-                new SensorsViewModel(hub)),
+                new SensorsViewModel(hub, widgets)),
             new NavigationItem(
                 "Disposition",
-                "Organisation des widgets sur vos écrans.",
+                "Emplacement des widgets sur vos écrans.",
                 "\uE7F4",
-                new UpcomingSectionViewModel(
-                    "Phases 2 et 3",
-                    "Mode édition pour déplacer et redimensionner les widgets sans risque de les bouger par accident.",
-                    ["Déplacement et redimensionnement à la souris", "Verrouillage de position", "Plusieurs écrans", "Masquer temporairement tous les widgets"])),
+                new LayoutViewModel(widgets)),
+
             new NavigationItem(
                 "Apparence",
                 "Thème de l'application.",
@@ -61,21 +58,34 @@ public sealed class MainViewModel : ObservableObject
                     ["Profils prêts à l'emploi : Minimaliste, Monitoring complet, Gaming, Bureau, Températures", "Profils personnalisés", "Export et import"])),
             new NavigationItem(
                 "Paramètres",
-                "Connexion à HWiNFO et actualisation.",
+                "Connexion à HWiNFO, actualisation et démarrage.",
                 "\uE713",
-                new SettingsViewModel(hub, settings)),
+                new SettingsViewModel(hub, settings, startup)),
         ];
 
-        _selected = Navigation[1];
-        _hub.PropertyChanged += (_, e) =>
+        // Sans widget, on commence par le catalogue ; sinon par la liste des capteurs.
+        _selected = widgets.Widgets.Count == 0 ? Navigation[0] : Navigation[1];
+        _hub.PropertyChanged += OnHubPropertyChanged;
+    }
+
+    /// <summary>Libère les sections (abonnements aux mises à jour) quand la fenêtre est fermée.</summary>
+    public void Dispose()
+    {
+        _hub.PropertyChanged -= OnHubPropertyChanged;
+        foreach (var item in Navigation)
         {
-            if (e.PropertyName is nameof(SensorHub.Status) or nameof(SensorHub.Snapshot))
-            {
-                OnPropertyChanged(nameof(ConnectionState));
-                OnPropertyChanged(nameof(ConnectionText));
-                OnPropertyChanged(nameof(ConnectionDetail));
-            }
-        };
+            (item.Page as IDisposable)?.Dispose();
+        }
+    }
+
+    private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(SensorHub.Status) or nameof(SensorHub.Snapshot))
+        {
+            OnPropertyChanged(nameof(ConnectionState));
+            OnPropertyChanged(nameof(ConnectionText));
+            OnPropertyChanged(nameof(ConnectionDetail));
+        }
     }
 
     public IReadOnlyList<NavigationItem> Navigation { get; }

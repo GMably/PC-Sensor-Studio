@@ -1,20 +1,20 @@
-﻿<Application x:Class="PcSensorStudio.App.App"
+<Application x:Class="PcSensorStudio.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:p="clr-namespace:PcSensorStudio.App.Presentation"
-             ShutdownMode="OnMainWindowClose">
+             ShutdownMode="OnExplicitShutdown">
+  <!--
+    L'application ne s'arrête pas quand la fenêtre principale est fermée : elle continue en arrière-plan
+    (widgets et icône près de l'horloge). On la quitte depuis le menu de l'icône.
+  -->
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <!-- Position 0 réservée au thème : remplacée par ThemeManager (Dark.xaml ou Light.xaml). -->
         <ResourceDictionary Source="Themes/Dark.xaml" />
+        <ResourceDictionary Source="Themes/Converters.xaml" />
         <ResourceDictionary Source="Themes/Controls.xaml" />
+        <ResourceDictionary Source="Widgets/WidgetTemplates.xaml" />
       </ResourceDictionary.MergedDictionaries>
-
-      <p:CategoryBrushConverter x:Key="CategoryBrush" />
-      <p:StateBrushConverter x:Key="StateBrush" />
-      <p:BoolToVisibilityConverter x:Key="BoolToVisibility" />
-      <p:TextToVisibilityConverter x:Key="TextToVisibility" />
     </ResourceDictionary>
   </Application.Resources>
 </Application>

@@ -1,0 +1,233 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace PcSensorStudio.App.Windowing;
+
+/// <summary>
+/// Appels Windows (user32, shell32) utilisés par la zone de notification et les fenêtres de widgets.
+/// </summary>
+/// <remarks>Constantes et structures reprises de <c>WinUser.h</c> et <c>shellapi.h</c> (SDK Windows 10.0.26100).</remarks>
+internal static partial class NativeMethods
+{
+    public const int GwlExStyle = -20;
+    public const long WsExTransparent = 0x00000020;
+    public const long WsExToolWindow = 0x00000080;
+    public const long WsExAppWindow = 0x00040000;
+    public const long WsExNoActivate = 0x08000000;
+
+    public const int WmWindowPosChanging = 0x0046;
+    public const int WmContextMenu = 0x007B;
+    public const int WmMouseActivate = 0x0021;
+    public const int WmApp = 0x8000;
+    public const int MaNoActivate = 3;
+
+    public const uint SwpNoSize = 0x0001;
+    public const uint SwpNoMove = 0x0002;
+    public const uint SwpNoZOrder = 0x0004;
+    public const uint SwpNoActivate = 0x0010;
+    public const uint SwpNoOwnerZOrder = 0x0200;
+
+    public static readonly IntPtr HwndTop = IntPtr.Zero;
+    public static readonly IntPtr HwndBottom = new(1);
+    public static readonly IntPtr HwndTopmost = new(-1);
+    public static readonly IntPtr HwndNoTopmost = new(-2);
+
+    public const uint MonitorDefaultToNull = 0;
+    public const uint MonitorDefaultToNearest = 2;
+    public const uint MonitorDefaultToPrimary = 1;
+    public const uint MonitorInfoPrimary = 1;
+
+    public const int SmCxSmIcon = 49;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Point
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Rect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+
+        public readonly int Width => Right - Left;
+
+        public readonly int Height => Bottom - Top;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WindowPos
+    {
+        public IntPtr Hwnd;
+        public IntPtr HwndInsertAfter;
+        public int X;
+        public int Y;
+        public int Cx;
+        public int Cy;
+        public uint Flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MonitorInfo
+    {
+        public int Size;
+        public Rect Monitor;
+        public Rect Work;
+        public uint Flags;
+    }
+
+    public delegate bool MonitorEnumProc(IntPtr monitor, IntPtr hdc, ref Rect rect, IntPtr data);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    public static partial IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
+
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    public static partial IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetWindowRect(IntPtr hwnd, out Rect rect);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetCursorPos(out Point point);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetForegroundWindow(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool AllowSetForegroundWindow(int processId);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr MonitorFromRect(ref Rect rect, uint flags);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr MonitorFromPoint(Point point, uint flags);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc callback, IntPtr data);
+
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial uint RegisterWindowMessage(string name);
+
+    [LibraryImport("user32.dll")]
+    public static partial uint GetDpiForSystem();
+
+    [LibraryImport("user32.dll")]
+    public static partial int GetSystemMetricsForDpi(int index, uint dpi);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr CreateIconFromResourceEx(
+        [In] byte[] data,
+        uint size,
+        [MarshalAs(UnmanagedType.Bool)] bool icon,
+        uint version,
+        int width,
+        int height,
+        uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DestroyIcon(IntPtr icon);
+
+    [LibraryImport("shell32.dll", EntryPoint = "Shell_NotifyIconW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool ShellNotifyIcon(uint message, ref NotifyIconData data);
+
+    public static long GetExStyle(IntPtr hwnd) => GetWindowLongPtr(hwnd, GwlExStyle).ToInt64();
+
+    public static void SetExStyle(IntPtr hwnd, long style) => SetWindowLongPtr(hwnd, GwlExStyle, new IntPtr(style));
+
+    /// <summary>Zone de travail (écran sans la barre des tâches) de l'écran principal, en pixels.</summary>
+    public static Rect PrimaryWorkArea()
+    {
+        var monitor = MonitorFromPoint(default, MonitorDefaultToPrimary);
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        return GetMonitorInfo(monitor, ref info) ? info.Work : new Rect { Right = 1920, Bottom = 1080 };
+    }
+
+    /// <summary>Tous les écrans connectés : zone complète, zone de travail et écran principal.</summary>
+    public static IReadOnlyList<MonitorInfo> AllMonitors()
+    {
+        var monitors = new List<MonitorInfo>();
+        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr handle, IntPtr _, ref Rect _, IntPtr _) =>
+        {
+            var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+            if (GetMonitorInfo(handle, ref info))
+            {
+                monitors.Add(info);
+            }
+
+            return true;
+        }, IntPtr.Zero);
+        return monitors;
+    }
+}
+
+/// <summary>Texte UTF-16 de longueur fixe (128 caractères), sans code unsafe.</summary>
+[InlineArray(128)]
+internal struct FixedText128
+{
+    private ushort _element;
+}
+
+/// <summary>Texte UTF-16 de longueur fixe (256 caractères).</summary>
+[InlineArray(256)]
+internal struct FixedText256
+{
+    private ushort _element;
+}
+
+/// <summary>Texte UTF-16 de longueur fixe (64 caractères).</summary>
+[InlineArray(64)]
+internal struct FixedText64
+{
+    private ushort _element;
+}
+
+/// <summary>Structure <c>NOTIFYICONDATAW</c> de <c>shellapi.h</c>.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct NotifyIconData
+{
+    public int Size;
+    public IntPtr Hwnd;
+    public uint Id;
+    public uint Flags;
+    public uint CallbackMessage;
+    public IntPtr Icon;
+    public FixedText128 Tip;
+    public uint State;
+    public uint StateMask;
+    public FixedText256 Info;
+    public uint TimeoutOrVersion;
+    public FixedText64 InfoTitle;
+    public uint InfoFlags;
+    public Guid Item;
+    public IntPtr BalloonIcon;
+
+    /// <summary>Copie un texte dans un champ de longueur fixe, tronqué si nécessaire, terminé par un zéro.</summary>
+    public static void Write(Span<ushort> target, string text)
+    {
+        target.Clear();
+        var length = Math.Min(text.Length, target.Length - 1);
+        for (var i = 0; i < length; i++)
+        {
+            target[i] = text[i];
+        }
+    }
+}

@@ -1,0 +1,426 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using PcSensorStudio.App.Infrastructure;
+using PcSensorStudio.App.Services;
+using PcSensorStudio.Core.Widgets;
+using PcSensorStudio.Storage;
+
+namespace PcSensorStudio.App.Widgets;
+
+/// <summary>
+/// Gère tous les widgets : création, fenêtres, mise à jour des valeurs, mode édition, masquage et enregistrement.
+/// </summary>
+/// <remarks>
+/// <para>Les valeurs ne sont mises à jour que pour les widgets affichés : masquer les widgets supprime leur coût.</para>
+/// <para>L'enregistrement est regroupé (une demi-seconde après la dernière modification) pour ne pas écrire
+/// le fichier à chaque pixel pendant un déplacement.</para>
+/// </remarks>
+public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
+{
+    private readonly JsonWidgetStore _store;
+    private readonly SensorHub _hub;
+    private readonly SettingsService _settings;
+    private readonly Dictionary<Guid, WidgetWindow> _windows = [];
+    private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _clockTimer;
+    private bool _isEditMode;
+    private bool _areHidden;
+    private bool _disposed;
+    private HashSet<Guid>? _replaced;
+
+    public WidgetManager(JsonWidgetStore store, SensorHub hub, SettingsService settings)
+    {
+        _store = store;
+        _hub = hub;
+        _settings = settings;
+        _areHidden = settings.Current.WidgetsHidden;
+
+        _saveTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
+        _saveTimer.Tick += (_, _) => SaveNow();
+
+        _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
+        _clockTimer.Tick += OnClockTick;
+
+        _hub.SnapshotUpdated += OnSensorsUpdated;
+        _hub.PropertyChanged += OnHubPropertyChanged;
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+    }
+
+    /// <summary>Tous les widgets, dans l'ordre de création.</summary>
+    public ObservableCollection<WidgetViewModel> Widgets { get; } = [];
+
+    /// <summary>Un widget a changé (position, réglages, capteurs) ou la liste a changé.</summary>
+    public event EventHandler? WidgetsChanged;
+
+    /// <summary>Mode édition : déplacement et redimensionnement à la souris, widgets temporairement au premier plan.</summary>
+    public bool IsEditMode
+    {
+        get => _isEditMode;
+        set
+        {
+            if (!SetProperty(ref _isEditMode, value))
+            {
+                return;
+            }
+
+            if (value && _areHidden)
+            {
+                AreHidden = false;
+            }
+
+            foreach (var widget in Widgets)
+            {
+                widget.IsEditMode = value;
+            }
+
+            foreach (var window in _windows.Values)
+            {
+                window.ApplyBehavior();
+            }
+
+            AppLog.Info(value ? "Mode édition activé." : "Mode édition désactivé.");
+        }
+    }
+
+    /// <summary>Tous les widgets sont masqués temporairement (ils réapparaissent au même endroit).</summary>
+    public bool AreHidden
+    {
+        get => _areHidden;
+        set
+        {
+            if (!SetProperty(ref _areHidden, value))
+            {
+                return;
+            }
+
+            if (value && _isEditMode)
+            {
+                IsEditMode = false;
+            }
+
+            _settings.Update(s => s with { WidgetsHidden = value });
+            SyncWindows();
+        }
+    }
+
+    /// <summary>Charge les widgets enregistrés et ouvre leurs fenêtres.</summary>
+    public void Start()
+    {
+        foreach (var definition in _store.Load())
+        {
+            Widgets.Add(CreateViewModel(definition));
+        }
+
+        if (_store.LastLoadProblem is { } problem)
+        {
+            AppLog.Error(problem);
+        }
+
+        AppLog.Info($"{Widgets.Count} widget(s) chargé(s).");
+        SyncWindows();
+        ScheduleClock();
+    }
+
+    public WidgetViewModel? Find(Guid id) => Widgets.FirstOrDefault(w => w.Id == id);
+
+    /// <summary>Ajoute un widget et l'affiche.</summary>
+    public void Add(WidgetDefinition definition)
+    {
+        var widget = CreateViewModel(definition.Normalize());
+        Widgets.Add(widget);
+        AppLog.Info($"Widget ajouté : {widget.Name} ({widget.Definition.Kind}).");
+        if (_areHidden)
+        {
+            AreHidden = false;
+        }
+
+        SyncWindows();
+        Changed();
+    }
+
+    /// <summary>Modifie un widget (réglages, capteurs) et applique le changement immédiatement.</summary>
+    public void Update(Guid id, Func<WidgetDefinition, WidgetDefinition> change)
+    {
+        if (Find(id) is not { } widget)
+        {
+            return;
+        }
+
+        var updated = change(widget.Definition).Normalize();
+        widget.ApplyDefinition(updated);
+        if (_windows.TryGetValue(id, out var window))
+        {
+            window.ApplyBehavior();
+        }
+
+        widget.Refresh(_hub.Snapshot, _hub.Status);
+        SyncWindows();
+        Changed();
+    }
+
+    public void Remove(Guid id)
+    {
+        if (Find(id) is not { } widget)
+        {
+            return;
+        }
+
+        Widgets.Remove(widget);
+        CloseWindow(id);
+        AppLog.Info($"Widget supprimé : {widget.Name}.");
+        Changed();
+    }
+
+    /// <summary>Ajoute un capteur à la fin d'un widget.</summary>
+    public void AddItem(Guid id, WidgetItem item) =>
+        Update(id, d => d with { Items = [.. d.Items, item] });
+
+    /// <summary>Retire un élément (capteur ou horloge) d'un widget.</summary>
+    public void RemoveItem(Guid id, WidgetItem item) =>
+        Update(id, d => d with { Items = d.Items.Where(i => !ReferenceEquals(i, item)).ToList() });
+
+    /// <summary>Ramène tous les widgets affichés sur l'écran principal, en cascade.</summary>
+    public void BringAllToPrimary()
+    {
+        // Replacés un par un : seuls les widgets déjà replacés comptent comme emplacements occupés.
+        _replaced = [];
+        try
+        {
+            foreach (var widget in Widgets)
+            {
+                if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible)
+                {
+                    window.PlaceOnPrimary();
+                    _replaced.Add(widget.Id);
+                }
+            }
+        }
+        finally
+        {
+            _replaced = null;
+        }
+    }
+
+    /// <summary>Position et taille actuelles des fenêtres affichées, en pixels de l'écran.</summary>
+    internal IReadOnlyList<(WidgetViewModel Widget, Windowing.NativeMethods.Rect Bounds)> VisibleBounds()
+    {
+        var result = new List<(WidgetViewModel, Windowing.NativeMethods.Rect)>();
+        foreach (var widget in Widgets)
+        {
+            if (_windows.TryGetValue(widget.Id, out var window)
+                && window.IsVisible
+                && new System.Windows.Interop.WindowInteropHelper(window).Handle is var handle
+                && handle != IntPtr.Zero
+                && Windowing.NativeMethods.GetWindowRect(handle, out var rect))
+            {
+                result.Add((widget, rect));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Enregistre immédiatement (fermeture de l'application, fin de session Windows).</summary>
+    public void SaveNow()
+    {
+        _saveTimer.Stop();
+        try
+        {
+            _store.Save(Widgets.Select(w => w.Definition));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Error("Enregistrement des widgets impossible.", ex);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        if (_saveTimer.IsEnabled)
+        {
+            SaveNow();
+        }
+
+        _clockTimer.Stop();
+        _hub.SnapshotUpdated -= OnSensorsUpdated;
+        _hub.PropertyChanged -= OnHubPropertyChanged;
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        foreach (var id in _windows.Keys.ToList())
+        {
+            CloseWindow(id);
+        }
+    }
+
+    void IWidgetHost.ReportPosition(Guid id, int left, int top)
+    {
+        if (Find(id) is { } widget && (widget.Definition.Left != left || widget.Definition.Top != top))
+        {
+            widget.ApplyDefinition(widget.Definition with { Left = left, Top = top });
+            Changed();
+        }
+    }
+
+    void IWidgetHost.ReportScale(Guid id, double scale)
+    {
+        if (Find(id) is { } widget)
+        {
+            var updated = (widget.Definition with { Scale = scale }).Normalize();
+            if (Math.Abs(updated.Scale - widget.Definition.Scale) > 0.001)
+            {
+                widget.ApplyDefinition(updated);
+                Changed();
+            }
+        }
+    }
+
+ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
+
+    IReadOnlyList<Windowing.NativeMethods.Rect> IWidgetHost.OccupiedBounds(Guid except) =>
+        VisibleBounds()
+            .Where(w => w.Widget.Id != except && (_replaced is null || _replaced.Contains(w.Widget.Id)))
+            .Select(w => w.Bounds)
+            .ToList();
+
+    private WidgetViewModel CreateViewModel(WidgetDefinition definition)
+    {
+        WidgetViewModel widget = definition.Kind switch
+        {
+            WidgetKind.Panoramic => new PanoramicWidgetViewModel(definition),
+            WidgetKind.Gauge => new GaugeWidgetViewModel(definition),
+            _ => new TextWidgetViewModel(definition),
+        };
+        widget.IsEditMode = _isEditMode;
+        widget.Refresh(_hub.Snapshot, _hub.Status);
+        return widget;
+    }
+
+    /// <summary>Ouvre, montre ou masque les fenêtres selon l'état de chaque widget.</summary>
+    private void SyncWindows()
+    {
+        foreach (var widget in Widgets)
+        {
+            var shouldShow = widget.Definition.IsVisible && !_areHidden;
+            _windows.TryGetValue(widget.Id, out var window);
+
+            if (!widget.Definition.IsVisible && window is not null)
+            {
+                // Widget désactivé : la fenêtre est fermée pour libérer la mémoire.
+                CloseWindow(widget.Id);
+            }
+            else if (shouldShow && window is null)
+            {
+                OpenWindow(widget);
+            }
+            else if (shouldShow && window is { IsVisible: false })
+            {
+                widget.Refresh(_hub.Snapshot, _hub.Status);
+                widget.Tick(DateTime.Now);
+                window.Show();
+                window.ApplyBehavior();
+            }
+            else if (!shouldShow && window is { IsVisible: true })
+            {
+                // Masquage temporaire : la fenêtre est gardée pour réapparaître instantanément.
+                window.Hide();
+            }
+        }
+    }
+
+    /// <summary>Ouvre la fenêtre d'un widget. Un widget qui ne peut pas s'afficher est signalé sans gêner les autres.</summary>
+    private void OpenWindow(WidgetViewModel widget)
+    {
+        var window = new WidgetWindow(widget, this);
+        try
+        {
+            widget.Refresh(_hub.Snapshot, _hub.Status);
+            widget.Tick(DateTime.Now);
+            window.Show();
+            _windows[widget.Id] = window;
+        }
+        catch (Exception ex) when (ex is System.Windows.Markup.XamlParseException or InvalidOperationException)
+        {
+            AppLog.Error($"Affichage du widget « {widget.Name} » impossible.", ex);
+            window.Close();
+        }
+    }
+
+    private void CloseWindow(Guid id)
+    {
+        if (_windows.Remove(id, out var window))
+        {
+            window.Close();
+        }
+    }
+
+    private void OnSensorsUpdated(object? sender, EventArgs e) => RefreshVisible();
+
+    private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SensorHub.Status))
+        {
+            RefreshVisible();
+        }
+    }
+
+    private void RefreshVisible()
+    {
+        foreach (var widget in Widgets)
+        {
+            if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible)
+            {
+                widget.Refresh(_hub.Snapshot, _hub.Status);
+            }
+        }
+    }
+
+    private void OnClockTick(object? sender, EventArgs e)
+    {
+        var now = DateTime.Now;
+        foreach (var widget in Widgets)
+        {
+            if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible)
+            {
+                widget.Tick(now);
+            }
+        }
+
+        ScheduleClock();
+    }
+
+    /// <summary>Programme le prochain passage juste après le changement de seconde (l'heure change pile à la minute).</summary>
+    private void ScheduleClock()
+    {
+        var now = DateTime.Now;
+        _clockTimer.Interval = TimeSpan.FromMilliseconds(1000 - now.Millisecond + 15);
+        _clockTimer.Start();
+    }
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        // Écran débranché ou résolution changée : les widgets hors écran sont ramenés sur l'écran principal.
+        Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            foreach (var window in _windows.Values)
+            {
+                window.EnsureOnScreen();
+            }
+        });
+    }
+
+    private void Changed()
+    {
+        _saveTimer.Stop();
+        _saveTimer.Start();
+        WidgetsChanged?.Invoke(this, EventArgs.Empty);
+    }
+}

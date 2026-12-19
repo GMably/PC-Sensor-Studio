@@ -1,0 +1,109 @@
+using PcSensorStudio.Core.Sensors;
+
+namespace PcSensorStudio.Core.Widgets;
+
+/// <summary>Capteurs « classiques » recherchés automatiquement pour composer les widgets par défaut.</summary>
+public enum SensorPreset
+{
+    CpuUsage,
+    CpuTemperature,
+    CpuPower,
+    GpuUsage,
+    GpuTemperature,
+    GpuHotspot,
+    GpuPower,
+    VramUsed,
+    RamLoad,
+    RamUsed,
+    NetworkDownload,
+    NetworkUpload,
+}
+
+/// <summary>
+/// Retrouve les capteurs classiques parmi ceux exposés par HWiNFO, d'après leurs libellés d'origine.
+/// </summary>
+/// <remarks>
+/// <para>Les libellés diffèrent selon le matériel (AMD, Intel, NVIDIA…) : chaque capteur a une liste de libellés
+/// essayés dans l'ordre. Si aucun n'existe, le capteur est simplement absent (jamais de valeur inventée).</para>
+/// <para>« GPU Memory Usage » n'est volontairement pas utilisé pour la VRAM : sur certaines cartes AMD
+/// (RX 7900 XT notamment), HWiNFO l'expose en Mo avec une valeur incohérente (plus de 170 000 Mo).</para>
+/// </remarks>
+public static class SensorPresets
+{
+    private sealed record Rule(SensorCategory Category, string[] Labels, string? RequiredUnit = null);
+
+    private static readonly Dictionary<SensorPreset, Rule[]> Rules = new()
+    {
+        [SensorPreset.CpuUsage] = [new(SensorCategory.Cpu, ["Total CPU Usage"])],
+        [SensorPreset.CpuTemperature] =
+            [new(SensorCategory.Cpu, ["CPU (Tctl/Tdie)", "CPU Package", "CPU (Tctl)", "CPU Die (average)", "Core Max", "CPU"])],
+        [SensorPreset.CpuPower] = [new(SensorCategory.Cpu, ["CPU Package Power", "CPU PPT", "CPU Power"])],
+        [SensorPreset.GpuUsage] = [new(SensorCategory.Gpu, ["GPU Utilization", "GPU Core Load", "GPU D3D Usage"])],
+        [SensorPreset.GpuTemperature] = [new(SensorCategory.Gpu, ["GPU Temperature"])],
+        [SensorPreset.GpuHotspot] = [new(SensorCategory.Gpu, ["GPU Hot Spot Temperature", "GPU Hotspot Temperature"])],
+        [SensorPreset.GpuPower] =
+            [new(SensorCategory.Gpu, ["Total Board Power (TBP)", "GPU Power", "Total Graphics Power (TGP)", "GPU Board Power"])],
+        [SensorPreset.VramUsed] =
+        [
+            new(SensorCategory.Gpu, ["GPU Memory Allocated", "GPU D3D Memory Dedicated"]),
+        ],
+        [SensorPreset.RamLoad] = [new(SensorCategory.Memory, ["Physical Memory Load"])],
+        [SensorPreset.RamUsed] = [new(SensorCategory.Memory, ["Physical Memory Used"])],
+        [SensorPreset.NetworkDownload] = [new(SensorCategory.Network, ["Current DL rate"])],
+        [SensorPreset.NetworkUpload] = [new(SensorCategory.Network, ["Current UP rate"])],
+    };
+
+    /// <summary>Libellé court proposé pour l'affichage dans un widget.</summary>
+    public static string ShortLabel(SensorPreset preset) => preset switch
+    {
+        SensorPreset.CpuUsage => "CPU",
+        SensorPreset.CpuTemperature => "Temp. CPU",
+        SensorPreset.CpuPower => "Conso. CPU",
+        SensorPreset.GpuUsage => "GPU",
+        SensorPreset.GpuTemperature => "Temp. GPU",
+        SensorPreset.GpuHotspot => "Hotspot GPU",
+        SensorPreset.GpuPower => "Conso. GPU",
+        SensorPreset.VramUsed => "VRAM",
+        SensorPreset.RamLoad => "RAM",
+        SensorPreset.RamUsed => "RAM utilisée",
+        SensorPreset.NetworkDownload => "Réception",
+        SensorPreset.NetworkUpload => "Envoi",
+        _ => preset.ToString(),
+    };
+
+    /// <summary>Cherche le capteur correspondant, ou <c>null</c> s'il n'est pas exposé par HWiNFO.</summary>
+    public static SensorReading? Find(SensorSnapshot snapshot, SensorPreset preset)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        foreach (var rule in Rules[preset])
+        {
+            foreach (var label in rule.Labels)
+            {
+                // S'il y a plusieurs candidats (plusieurs cartes réseau…), on garde le plus actif.
+                SensorReading? best = null;
+                foreach (var reading in snapshot.Readings)
+                {
+                    if (reading.Category == rule.Category
+                        && string.Equals(reading.OriginalLabel, label, StringComparison.OrdinalIgnoreCase)
+                        && (rule.RequiredUnit is null || reading.Unit == rule.RequiredUnit)
+                        && (best is null || reading.Maximum > best.Maximum))
+                    {
+                        best = reading;
+                    }
+                }
+
+                if (best is not null)
+                {
+                    return best;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Crée l'élément de widget correspondant à un capteur classique, s'il existe.</summary>
+    public static WidgetItem? CreateItem(SensorSnapshot snapshot, SensorPreset preset) =>
+        Find(snapshot, preset) is { } reading ? WidgetItemFactory.FromReading(snapshot, reading, ShortLabel(preset)) : null;
+}

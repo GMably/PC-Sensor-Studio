@@ -17,4 +17,7 @@ public static class AppPaths
 
     /// <summary>Fichier des paramètres généraux.</summary>
     public static string SettingsFile { get; } = Path.Combine(ConfigurationDirectory, "settings.json");
+
+    /// <summary>Fichier des widgets.</summary>
+    public static string WidgetsFile { get; } = Path.Combine(ConfigurationDirectory, "widgets.json");
 }

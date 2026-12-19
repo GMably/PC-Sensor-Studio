@@ -1,0 +1,115 @@
+using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Core.Widgets;
+using PcSensorStudio.HWiNFO.Interop;
+using PcSensorStudio.HWiNFO.Tests.Support;
+
+namespace PcSensorStudio.HWiNFO.Tests;
+
+/// <summary>
+/// Vérifie, sur la capture réelle, que les widgets proposés par défaut trouvent les bons capteurs
+/// et qu'aucune valeur n'est inventée quand un capteur manque.
+/// </summary>
+public class WidgetPresetsOnCaptureTests
+{
+    private static readonly SourceInfo Source = new("HWiNFO", "2.1", null, DateTimeOffset.UnixEpoch, TimeSpan.Zero);
+
+    private static SensorSnapshot CaptureSnapshot(Func<SensorReading, bool>? keep = null)
+    {
+        var data = Fixture.LoadCapture();
+        var header = HwinfoHeader.Read(data);
+        var (devices, readings) = new HwinfoParser().Parse(data, header);
+        return new SensorSnapshot(devices, keep is null ? readings : readings.Where(keep).ToArray(), 1, Source);
+    }
+
+    [Theory]
+    [InlineData(SensorPreset.CpuUsage, "Total CPU Usage", "%")]
+    [InlineData(SensorPreset.CpuTemperature, "CPU (Tctl/Tdie)", "°C")]
+    [InlineData(SensorPreset.CpuPower, "CPU Package Power", "W")]
+    [InlineData(SensorPreset.GpuUsage, "GPU Utilization", "%")]
+    [InlineData(SensorPreset.GpuTemperature, "GPU Temperature", "°C")]
+    [InlineData(SensorPreset.GpuHotspot, "GPU Hot Spot Temperature", "°C")]
+    [InlineData(SensorPreset.GpuPower, "Total Board Power (TBP)", "W")]
+    [InlineData(SensorPreset.VramUsed, "GPU D3D Memory Dedicated", "MB")]
+    [InlineData(SensorPreset.RamLoad, "Physical Memory Load", "%")]
+    [InlineData(SensorPreset.RamUsed, "Physical Memory Used", "MB")]
+    [InlineData(SensorPreset.NetworkDownload, "Current DL rate", "KB/s")]
+    [InlineData(SensorPreset.NetworkUpload, "Current UP rate", "KB/s")]
+    public void Preset_finds_the_expected_reading(SensorPreset preset, string label, string unit)
+    {
+        var reading = SensorPresets.Find(CaptureSnapshot(), preset);
+
+        Assert.NotNull(reading);
+        Assert.Equal(label, reading.OriginalLabel);
+        Assert.Equal(unit, reading.Unit);
+    }
+
+    [Fact]
+    public void Panoramic_widget_contains_the_clock_and_eight_sensors()
+    {
+        var snapshot = CaptureSnapshot();
+
+        var widget = WidgetFactory.CreatePanoramic(snapshot);
+
+        Assert.Equal(WidgetKind.Panoramic, widget.Kind);
+        Assert.Equal(WidgetItemKind.Clock, widget.Items[0].Kind);
+        Assert.Equal(9, widget.Items.Count);
+        Assert.All(widget.Items.Skip(1), item => Assert.NotNull(WidgetItemFactory.Resolve(snapshot, item)));
+    }
+
+    [Fact]
+    public void Missing_sensors_are_left_out_rather_than_invented()
+    {
+        // Simule un PC sans carte graphique dédiée.
+        var snapshot = CaptureSnapshot(r => r.Category != SensorCategory.Gpu);
+
+        var panoramic = WidgetFactory.CreatePanoramic(snapshot);
+        var gauge = WidgetFactory.CreateGauge(snapshot, SensorPreset.GpuTemperature);
+
+        Assert.Equal(6, panoramic.Items.Count);
+        Assert.DoesNotContain(panoramic.Items, i => i.Label is "GPU" or "Temp. GPU" or "VRAM");
+        Assert.Empty(gauge.Items);
+    }
+
+    [Fact]
+    public void Without_data_only_the_clock_is_proposed()
+    {
+        var widget = WidgetFactory.CreatePanoramic(null);
+
+        Assert.Single(widget.Items);
+        Assert.Equal(WidgetItemKind.Clock, widget.Items[0].Kind);
+    }
+
+    [Fact]
+    public void Item_is_found_again_by_its_names_when_its_identifier_changes()
+    {
+        var snapshot = CaptureSnapshot();
+        var reading = SensorPresets.Find(snapshot, SensorPreset.CpuTemperature)!;
+        var item = WidgetItemFactory.FromReading(snapshot, reading) with { Sensor = "DEADBEEF:0:00000000" };
+
+        var resolved = WidgetItemFactory.Resolve(snapshot, item);
+
+        Assert.Same(reading, resolved);
+    }
+
+    [Fact]
+    public void Unknown_item_resolves_to_nothing()
+    {
+        var item = new WidgetItem { Sensor = "DEADBEEF:0:00000000", LabelHint = "Capteur inexistant" };
+
+        Assert.Null(WidgetItemFactory.Resolve(CaptureSnapshot(), item));
+    }
+
+    [Fact]
+    public void Item_keeps_the_original_names_for_later()
+    {
+        var snapshot = CaptureSnapshot();
+        var reading = SensorPresets.Find(snapshot, SensorPreset.GpuTemperature)!;
+
+        var item = WidgetItemFactory.FromReading(snapshot, reading, "Temp. GPU");
+
+        Assert.Equal(reading.Key.ToString(), item.Sensor);
+        Assert.Equal("Temp. GPU", item.Label);
+        Assert.Equal("GPU Temperature", item.LabelHint);
+        Assert.StartsWith("dGPU [#0]", item.DeviceHint);
+    }
+}
