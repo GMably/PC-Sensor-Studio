@@ -26,6 +26,8 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
         this.themes = themes;
         this.settings = settings;
         this.widgets = widgets;
+        MyThemes = new CustomThemesViewModel(themes, settings);
+        Fonts = new FontsViewModel(() => ApplyToAll(a => a with { FontFamily = null }));
         themes.ThemeChanged += OnThemeChanged;
 
         WidgetThemes =
@@ -52,6 +54,12 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
         widgets.WidgetsChanged += OnWidgetsChanged;
         RefreshUsedColors();
     }
+
+    /// <summary>Thèmes créés par l'utilisateur et leur éditeur.</summary>
+    public CustomThemesViewModel MyThemes { get; }
+
+    /// <summary>Police de l'application et polices ajoutées.</summary>
+    public FontsViewModel Fonts { get; }
 
     /// <summary>Couleurs libres déjà utilisées par des widgets, pour les donner à tous d'un clic.</summary>
     public IReadOnlyList<AppearanceAction> UsedColors
@@ -98,13 +106,15 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        MyThemes.Dispose();
+        Fonts.Dispose();
         themes.ThemeChanged -= OnThemeChanged;
         widgets.WidgetsChanged -= OnWidgetsChanged;
     }
 
     public bool IsDark
     {
-        get => themes.Current == AppTheme.Dark;
+        get => themes.Custom is null && themes.Current == AppTheme.Dark;
         set
         {
             if (value)
@@ -116,7 +126,7 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
 
     public bool IsLight
     {
-        get => themes.Current == AppTheme.Light;
+        get => themes.Custom is null && themes.Current == AppTheme.Light;
         set
         {
             if (value)
@@ -166,15 +176,14 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
 
     private void Apply(AppTheme theme)
     {
-        if (themes.Current == theme)
+        if (themes.Custom is null && themes.Current == theme)
         {
             return;
         }
 
+        MyThemes.SaveNow();
+        settings.Update(s => s.WithTheme(theme));
         themes.Apply(theme);
-        settings.Update(s => s with { Theme = theme });
-        OnPropertyChanged(nameof(IsDark));
-        OnPropertyChanged(nameof(IsLight));
     }
 }
 

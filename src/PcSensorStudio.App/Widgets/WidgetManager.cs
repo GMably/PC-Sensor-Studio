@@ -7,6 +7,7 @@ using Microsoft.Win32;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.Core.History;
+using PcSensorStudio.Core.Sensors;
 using PcSensorStudio.Core.Widgets;
 using PcSensorStudio.Storage;
 
@@ -30,8 +31,12 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     private readonly DispatcherTimer _saveTimer;
     private readonly DispatcherTimer _clockTimer;
     private readonly DispatcherTimer _screenTimer;
+    private readonly DispatcherTimer _simulationTimer;
+    private SensorSnapshot? _simulated;
+    private long _simulationStep;
     private bool _isEditMode;
     private bool _areHidden;
+    private bool _sensorsSeen;
     private bool _disposed;
     private HashSet<Guid>? _replaced;
 
@@ -48,6 +53,9 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         _screenTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1.5) };
         _screenTimer.Tick += (_, _) => CheckScreens();
 
+        _simulationTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = hub.Interval };
+        _simulationTimer.Tick += (_, _) => Simulate();
+
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
         _clockTimer.Tick += OnClockTick;
 
@@ -56,7 +64,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
     }
 
-    /// <summary>Tous les widgets, dans l'ordre de création.</summary>
+    /// <summary>Tous les widgets, dans l'ordre choisi par l'utilisateur (celui de leur création au départ).</summary>
     public ObservableCollection<WidgetViewModel> Widgets { get; } = [];
 
     /// <summary>Un widget a changé (position, réglages, capteurs) ou la liste a changé.</summary>
@@ -83,7 +91,9 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
                 widget.IsEditMode = value;
             }
 
-            foreach (var window in _windows.Values)
+            // Les fonds se placent par rapport aux autres widgets : ils passent au premier plan en dernier, et
+            // retournent sur le bureau en premier.
+            foreach (var window in _windows.Values.OrderBy(w => w.ViewModel.IsBackdrop == value).ToList())
             {
                 window.ApplyBehavior();
             }
@@ -91,6 +101,43 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
             AppLog.Info(value ? "Mode édition activé." : "Mode édition désactivé.");
         }
     }
+
+    /// <summary>
+    /// Les widgets affichent des valeurs inventées, renouvelées au rythme d'actualisation choisi dans Paramètres. Jamais enregistré :
+    /// l'application redémarre toujours avec les vraies valeurs, qui continuent d'être relevées pendant ce temps.
+    /// </summary>
+    public bool IsSimulating
+    {
+        get => _simulated is not null;
+        set
+        {
+            if (value == IsSimulating || (value && !CanSimulate))
+            {
+                return;
+            }
+
+            if (value)
+            {
+                Simulate();
+                _simulationTimer.Start();
+            }
+            else
+            {
+                _simulationTimer.Stop();
+                _simulated = null;
+                foreach (var widget in Widgets)
+                {
+                    RefreshWidget(widget);
+                }
+            }
+
+            AppLog.Info(value ? "Simulation des capteurs activée." : "Simulation des capteurs désactivée.");
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>La simulation reprend la liste des capteurs de HWiNFO : elle doit avoir été lue au moins une fois.</summary>
+    public bool CanSimulate => _hub.Snapshot is not null;
 
     /// <summary>Tous les widgets sont masqués temporairement (ils réapparaissent au même endroit).</summary>
     public bool AreHidden
@@ -116,6 +163,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     /// <summary>Charge les widgets enregistrés et ouvre leurs fenêtres.</summary>
     public void Start()
     {
+        FontLibrary.Changed += OnFontsChanged;
         foreach (var definition in _store.Load())
         {
             Widgets.Add(CreateViewModel(definition));
@@ -206,8 +254,63 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         Changed();
     }
 
+    /// <summary>
+    /// Position du widget à l'écran, telle qu'on la voit (sans la marge invisible de sa fenêtre), en pixels depuis le coin
+    /// supérieur gauche de l'écran principal.
+    /// </summary>
+    public (int X, int Y) PositionOf(Guid id)
+    {
+        if (_windows.TryGetValue(id, out var window) && window.Frame() is { } frame)
+        {
+            return (frame.Left, frame.Top);
+        }
+
+        var margin = (int)WidgetWindow.FrameMargin;
+        return Find(id)?.Definition is { Left: { } left, Top: { } top } ? (left + margin, top + margin) : (0, 0);
+    }
+
+    /// <summary>Place le widget à la position donnée (voir <see cref="PositionOf"/>). Faux : elle est hors des écrans.</summary>
+    public bool TryMoveTo(Guid id, int x, int y)
+    {
+        if (!ScreenTracking.IsOnScreen(x, y, Windowing.NativeMethods.MonitorRects()))
+        {
+            return false;
+        }
+
+        if (_windows.TryGetValue(id, out var window))
+        {
+            window.MoveFrameTo(x, y);
+        }
+        else
+        {
+            var margin = (int)WidgetWindow.FrameMargin;
+            ((IWidgetHost)this).ReportPosition(id, x - margin, y - margin);
+        }
+
+        return true;
+    }
+
+    /// <summary>Change la place d'un widget dans la liste. Sans effet sur le bureau.</summary>
+    public void Move(Guid id, int index)
+    {
+        if (Find(id) is { } widget && Widgets.IndexOf(widget) is var current && index != current && index >= 0 && index < Widgets.Count)
+        {
+            Widgets.Move(current, index);
+            Changed();
+        }
+    }
+
     /// <summary>Copie des définitions actuelles (enregistrement d'un profil).</summary>
     public IReadOnlyList<WidgetDefinition> Snapshot() => Widgets.Select(w => w.Definition).ToList();
+
+    /// <summary>Ajoute une copie d'un widget, à un emplacement libre.</summary>
+    public void Duplicate(Guid id)
+    {
+        if (Find(id) is { } widget)
+        {
+            Add(widget.Definition with { Id = Guid.NewGuid(), Name = $"{widget.Name} (copie)", Left = null, Top = null });
+        }
+    }
 
     public void Remove(Guid id)
     {
@@ -287,6 +390,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
 
     public void Dispose()
     {
+        FontLibrary.Changed -= OnFontsChanged;
         if (_disposed)
         {
             return;
@@ -300,6 +404,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
 
         _clockTimer.Stop();
         _screenTimer.Stop();
+        _simulationTimer.Stop();
         _hub.SnapshotUpdated -= OnSensorsUpdated;
         _hub.PropertyChanged -= OnHubPropertyChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
@@ -331,7 +436,33 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
     }
 
-ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
+    void IWidgetHost.ReportSize(Guid id, double width, double height)
+    {
+        if (Find(id) is { } widget)
+        {
+            var updated = (widget.Definition with { Width = width, Height = height }).Normalize();
+            if (updated.Width != widget.Definition.Width || updated.Height != widget.Definition.Height)
+            {
+                widget.ApplyDefinition(updated);
+                Changed();
+            }
+        }
+    }
+
+    IReadOnlyCollection<IntPtr> IWidgetHost.Handles(bool backdrops, WidgetLayer layer) =>
+        _windows.Values
+            .Where(w => w.IsVisible && w.Handle != IntPtr.Zero && w.ViewModel.IsBackdrop == backdrops && w.Layer == layer)
+            .Select(w => w.Handle)
+            .ToHashSet();
+
+    IReadOnlyList<PixelRect> IWidgetHost.Frames(Guid except) =>
+        _windows.Values
+            .Where(w => w.IsVisible && w.ViewModel.Id != except)
+            .Select(w => w.Frame())
+            .OfType<PixelRect>()
+            .ToList();
+
+    ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
 
     IReadOnlyList<Windowing.NativeMethods.Rect> IWidgetHost.OccupiedBounds(Guid except) =>
         VisibleBounds()
@@ -349,6 +480,9 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
             WidgetKind.Graph => new GraphWidgetViewModel(definition),
             WidgetKind.Detailed => new DetailedWidgetViewModel(definition),
             WidgetKind.Custom => new CustomWidgetViewModel(definition),
+            WidgetKind.Panel => new PanelWidgetViewModel(definition),
+            WidgetKind.Backdrop => new BackdropWidgetViewModel(definition),
+            WidgetKind.Volume => new VolumeWidgetViewModel(definition),
             _ => new TextWidgetViewModel(definition),
         };
         widget.IsEditMode = _isEditMode;
@@ -414,7 +548,23 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
         }
     }
 
-    private void OnSensorsUpdated(object? sender, EventArgs e) => RefreshVisible();
+    private void OnFontsChanged(object? sender, EventArgs e)
+    {
+        foreach (var widget in Widgets)
+        {
+            widget.RefreshFont();
+        }
+    }
+
+    private void OnSensorsUpdated(object? sender, EventArgs e)
+    {
+        RefreshVisible();
+        if (!_sensorsSeen)
+        {
+            _sensorsSeen = true;
+            OnPropertyChanged(nameof(CanSimulate));
+        }
+    }
 
     private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -422,14 +572,40 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
         {
             RefreshVisible();
         }
+        else if (e.PropertyName == nameof(SensorHub.Interval))
+        {
+            _simulationTimer.Interval = _hub.Interval;
+        }
+    }
+
+    private List<WidgetViewModel> VisibleWidgets() =>
+        Widgets.Where(w => _windows.TryGetValue(w.Id, out var window) && window.IsVisible).ToList();
+
+    /// <summary>Passe à l'étape suivante de la simulation.</summary>
+    private void Simulate()
+    {
+        if (_hub.Snapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        _simulationStep++;
+        _simulated = SensorSimulator.Next(snapshot, _simulationStep, (s, r) => MemoryCapacity.For(s, r, VideoMemory.Megabytes));
+        foreach (var widget in VisibleWidgets())
+        {
+            RefreshWidget(widget);
+        }
     }
 
     private void RefreshVisible()
     {
-        var visible = Widgets.Where(w => _windows.TryGetValue(w.Id, out var window) && window.IsVisible).ToList();
-        foreach (var widget in visible)
+        var visible = VisibleWidgets();
+        if (!IsSimulating)
         {
-            widget.Refresh(_hub.Snapshot, _hub.Status);
+            foreach (var widget in visible)
+            {
+                widget.Refresh(_hub.Snapshot, _hub.Status, _hub.Contact);
+            }
         }
 
         // Historique : seulement les capteurs affichés en courbe, et seulement quand HWiNFO fournit des valeurs
@@ -445,17 +621,27 @@ ContextMenu IWidgetHost.CreateMenu(Guid id) => WidgetMenu.Create(this, id);
             _history.Record(snapshot, now);
         }
 
-        foreach (var widget in visible)
+        if (!IsSimulating)
         {
-            widget.UpdateGraphs(_history, now);
+            foreach (var widget in visible)
+            {
+                widget.UpdateGraphs(_history, now, _hub.Interval);
+            }
         }
     }
 
     /// <summary>Met à jour les valeurs et les courbes d'un widget.</summary>
     private void RefreshWidget(WidgetViewModel widget)
     {
-        widget.Refresh(_hub.Snapshot, _hub.Status);
-        widget.UpdateGraphs(_history, DateTime.UtcNow);
+        if (_simulated is { } simulated)
+        {
+            widget.Refresh(simulated, _hub.Status, _hub.Contact, simulated: true);
+            widget.SimulateGraphs(_simulationStep, _hub.Interval);
+            return;
+        }
+
+        widget.Refresh(_hub.Snapshot, _hub.Status, _hub.Contact);
+        widget.UpdateGraphs(_history, DateTime.UtcNow, _hub.Interval);
     }
 
     private void OnClockTick(object? sender, EventArgs e)

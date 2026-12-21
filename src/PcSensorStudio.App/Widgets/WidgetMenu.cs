@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using PcSensorStudio.App.Presentation;
 using PcSensorStudio.Core.Widgets;
 
 namespace PcSensorStudio.App.Widgets;
@@ -38,17 +39,26 @@ public static class WidgetMenu
 
         menu.Items.Add(Header("Position par rapport aux fenêtres"));
         menu.Items.Add(Item("Sur le bureau (sous les fenêtres)", "\uE7F4", () => Update(d => d with { Layer = WidgetLayer.Desktop }), definition.Layer == WidgetLayer.Desktop));
-        menu.Items.Add(Item("Normale", "\uE737", () => Update(d => d with { Layer = WidgetLayer.Normal }), definition.Layer == WidgetLayer.Normal));
+        if (!widget.IsBackdrop)
+        {
+            menu.Items.Add(Item("Normale", "\uE737", () => Update(d => d with { Layer = WidgetLayer.Normal }), definition.Layer == WidgetLayer.Normal));
+        }
+
         menu.Items.Add(Item("Toujours au premier plan", "\uE718", () => Update(d => d with { Layer = WidgetLayer.Topmost }), definition.Layer == WidgetLayer.Topmost));
         menu.Items.Add(new Separator());
 
-        menu.Items.Add(Item(
-            "Laisser passer les clics",
-            "\uE8B0",
-            () => Update(d => d with { ClickThrough = !d.ClickThrough }),
-            definition.ClickThrough,
-            "Les clics traversent le widget. Pour le modifier ensuite : mode édition ou section Widgets."));
+        if (definition.Kind != WidgetKind.Volume)
+        {
+            menu.Items.Add(Item(
+                "Laisser passer les clics",
+                "\uE8B0",
+                () => Update(d => d with { ClickThrough = !d.ClickThrough }),
+                definition.ClickThrough,
+                "Les clics traversent le widget. Pour le modifier ensuite : mode édition ou section Widgets."));
+        }
+
         menu.Items.Add(Item("Taille d'origine (100 %)", "\uE9A6", () => Update(d => d with { Scale = 1.0 }), isEnabled: Math.Abs(definition.Scale - 1.0) > 0.001));
+        menu.Items.Add(Item("Dupliquer ce widget", "\uE8C8", () => manager.Duplicate(id)));
         menu.Items.Add(Item("Masquer ce widget", "\uED1A", () => Update(d => d with { IsVisible = false })));
         menu.Items.Add(Item("Supprimer ce widget", "\uE74D", () => Confirm(manager, widget)));
 
@@ -61,15 +71,13 @@ public static class WidgetMenu
         return menu;
     }
 
-    private static void Confirm(WidgetManager manager, WidgetViewModel widget)
+    private static async void Confirm(WidgetManager manager, WidgetViewModel widget)
     {
-        var answer = MessageBox.Show(
-            $"Supprimer le widget « {widget.Name} » ?\n\nPour le cacher seulement, utilisez plutôt « Masquer ce widget ».",
-            "PC Sensor Studio",
-            MessageBoxButton.OKCancel,
-            MessageBoxImage.Question,
-            MessageBoxResult.Cancel);
-        if (answer == MessageBoxResult.OK)
+        if (await AppDialog.ConfirmAsync(
+            $"Supprimer le widget « {widget.Name} » ?",
+            "Pour le cacher seulement, utilisez plutôt « Masquer ce widget ».",
+            "Supprimer",
+            isDanger: true))
         {
             manager.Remove(widget.Id);
         }

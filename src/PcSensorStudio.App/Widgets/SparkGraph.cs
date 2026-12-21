@@ -22,6 +22,15 @@ public sealed class SparkGraph : FrameworkElement
     public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
         nameof(GridBrush), typeof(Brush), typeof(SparkGraph), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnStrokeChanged));
 
+    public static readonly DependencyProperty IsSmoothProperty = DependencyProperty.Register(
+        nameof(IsSmooth), typeof(bool), typeof(SparkGraph), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty IsFilledProperty = DependencyProperty.Register(
+        nameof(IsFilled), typeof(bool), typeof(SparkGraph), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty FillOpacityProperty = DependencyProperty.Register(
+        nameof(FillOpacity), typeof(double), typeof(SparkGraph), new FrameworkPropertyMetadata(0.35, FrameworkPropertyMetadataOptions.AffectsRender, OnStrokeChanged));
+
     private Pen? _pen;
     private Pen? _gridPen;
     private Brush? _fill;
@@ -50,6 +59,29 @@ public sealed class SparkGraph : FrameworkElement
     {
         get => (Brush?)GetValue(GridBrushProperty);
         set => SetValue(GridBrushProperty, value);
+    }
+
+    /// <summary>Courbe arrondie, qui passe par tous les points sans jamais les dépasser.</summary>
+    public bool IsSmooth
+    {
+        get => (bool)GetValue(IsSmoothProperty);
+        set => SetValue(IsSmoothProperty, value);
+    }
+
+    /// <summary>Dégradé sous la courbe.</summary>
+    public bool IsFilled
+    {
+        get => (bool)GetValue(IsFilledProperty);
+        set => SetValue(IsFilledProperty, value);
+    }
+
+    /// <summary>
+    /// Opacité du dégradé au plus haut point visible de la courbe ; elle diminue régulièrement jusqu'à zéro en bas.
+    /// </summary>
+    public double FillOpacity
+    {
+        get => (double)GetValue(FillOpacityProperty);
+        set => SetValue(FillOpacityProperty, value);
     }
 
     protected override void OnRender(DrawingContext drawingContext)
@@ -102,7 +134,11 @@ public sealed class SparkGraph : FrameworkElement
 
         line.Freeze();
         area.Freeze();
-        drawingContext.DrawGeometry(_fill, null, area);
+        if (IsFilled)
+        {
+            drawingContext.DrawGeometry(_fill, null, area);
+        }
+
         drawingContext.DrawGeometry(null, _pen, line);
 
         void DrawSegment(StreamGeometryContext lineContext, StreamGeometryContext areaContext, IReadOnlyList<double> values, int first, int last)
@@ -117,10 +153,28 @@ public sealed class SparkGraph : FrameworkElement
             lineContext.BeginFigure(begin, false, false);
             areaContext.BeginFigure(new Point(begin.X, height), true, true);
             areaContext.LineTo(begin, false, false);
-            for (var i = first + 1; i <= last; i++)
+            if (IsSmooth && last > first + 1)
             {
-                lineContext.LineTo(At(i), true, true);
-                areaContext.LineTo(At(i), false, false);
+                // Tangentes horizontales à chaque sommet et à chaque creux : pas de dépassement, donc aucune valeur
+                // inventée au-dessus d'un maximum ou sous un minimum.
+                var slopes = Slopes(first, last, index => At(index).Y);
+                for (var i = first; i < last; i++)
+                {
+                    var from = At(i);
+                    var to = At(i + 1);
+                    var control1 = new Point(from.X + (step / 3), from.Y + (slopes[i - first] / 3));
+                    var control2 = new Point(to.X - (step / 3), to.Y - (slopes[i + 1 - first] / 3));
+                    lineContext.BezierTo(control1, control2, to, true, true);
+                    areaContext.BezierTo(control1, control2, to, false, false);
+                }
+            }
+            else
+            {
+                for (var i = first + 1; i <= last; i++)
+                {
+                    lineContext.LineTo(At(i), true, true);
+                    areaContext.LineTo(At(i), false, false);
+                }
             }
 
             if (single)
@@ -131,6 +185,23 @@ public sealed class SparkGraph : FrameworkElement
 
             areaContext.LineTo(new Point(end.X, height), false, false);
         }
+    }
+
+    /// <summary>Pentes d'une courbe cubique monotone (méthode de Fritsch et Butland), pour des points régulièrement espacés.</summary>
+    private static double[] Slopes(int first, int last, Func<int, double> y)
+    {
+        var slopes = new double[last - first + 1];
+        var previous = y(first + 1) - y(first);
+        slopes[0] = previous;
+        for (var i = first + 1; i < last; i++)
+        {
+            var next = y(i + 1) - y(i);
+            slopes[i - first] = previous * next <= 0 ? 0 : 2 * previous * next / (previous + next);
+            previous = next;
+        }
+
+        slopes[^1] = previous;
+        return slopes;
     }
 
     private static void OnStrokeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -149,7 +220,8 @@ public sealed class SparkGraph : FrameworkElement
             _pen.Freeze();
 
             var color = Stroke is SolidColorBrush solid ? solid.Color : Colors.Gray;
-            var fill = new LinearGradientBrush(Color.FromArgb(90, color.R, color.G, color.B), Color.FromArgb(0, color.R, color.G, color.B), 90);
+            var alpha = (byte)Math.Round(color.A * Math.Clamp(FillOpacity, 0, 1));
+            var fill = new LinearGradientBrush(Color.FromArgb(alpha, color.R, color.G, color.B), Color.FromArgb(0, color.R, color.G, color.B), 90);
             fill.Freeze();
             _fill = fill;
         }

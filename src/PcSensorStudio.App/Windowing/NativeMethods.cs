@@ -11,11 +11,14 @@ internal static partial class NativeMethods
 {
     public const int GwlExStyle = -20;
     public const long WsExTransparent = 0x00000020;
+    public const long WsExTopmost = 0x00000008;
     public const long WsExToolWindow = 0x00000080;
     public const long WsExAppWindow = 0x00040000;
     public const long WsExNoActivate = 0x08000000;
 
     public const int WmWindowPosChanging = 0x0046;
+    public const int WmMoving = 0x0216;
+    public const int WmEnterSizeMove = 0x0231;
     public const int WmContextMenu = 0x007B;
     public const int WmMouseActivate = 0x0021;
     public const int WmApp = 0x8000;
@@ -38,6 +41,9 @@ internal static partial class NativeMethods
     public const uint MonitorInfoPrimary = 1;
 
     public const int SmCxSmIcon = 49;
+    public const int VkShift = 0x10;
+
+    private const uint GwHwndNext = 2;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct Point
@@ -97,6 +103,15 @@ internal static partial class NativeMethods
     public static partial bool GetWindowRect(IntPtr hwnd, out Rect rect);
 
     [LibraryImport("user32.dll")]
+    private static partial IntPtr GetTopWindow(IntPtr parent);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetWindow(IntPtr hwnd, uint command);
+
+    [LibraryImport("user32.dll")]
+    public static partial short GetKeyState(int key);
+
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetCursorPos(out Point point);
 
@@ -152,6 +167,58 @@ internal static partial class NativeMethods
     public static long GetExStyle(IntPtr hwnd) => GetWindowLongPtr(hwnd, GwlExStyle).ToInt64();
 
     public static void SetExStyle(IntPtr hwnd, long style) => SetWindowLongPtr(hwnd, GwlExStyle, new IntPtr(style));
+
+    public static bool IsTopmost(IntPtr hwnd) => (GetExStyle(hwnd) & WsExTopmost) != 0;
+
+    /// <summary>
+    /// Fenêtre derrière laquelle se placer pour être juste au-dessus de la plus haute des fenêtres
+    /// <paramref name="targets"/>. <see cref="HwndTop"/> si seules des fenêtres « au premier plan » la précèdent.
+    /// </summary>
+    public static IntPtr PlaceAbove(IReadOnlyCollection<IntPtr> targets, IntPtr self)
+    {
+        var previous = IntPtr.Zero;
+        foreach (var hwnd in WindowsFromTop())
+        {
+            if (targets.Contains(hwnd))
+            {
+                break;
+            }
+
+            if (hwnd != self)
+            {
+                previous = hwnd;
+            }
+        }
+
+        return previous == IntPtr.Zero || IsTopmost(previous) ? HwndTop : previous;
+    }
+
+    /// <summary>La plus basse des fenêtres <paramref name="targets"/> dans l'ordre d'affichage (zéro : aucune).</summary>
+    public static IntPtr Lowest(IReadOnlyCollection<IntPtr> targets)
+    {
+        var lowest = IntPtr.Zero;
+        foreach (var hwnd in WindowsFromTop())
+        {
+            if (targets.Contains(hwnd))
+            {
+                lowest = hwnd;
+            }
+        }
+
+        return lowest;
+    }
+
+    /// <summary>Fenêtres de la plus haute à la plus basse.</summary>
+    public static IEnumerable<IntPtr> WindowsFromTop()
+    {
+        // L'ordre peut changer pendant le parcours : la limite évite de tourner en rond.
+        var hwnd = GetTopWindow(IntPtr.Zero);
+        for (var i = 0; i < 10_000 && hwnd != IntPtr.Zero; i++)
+        {
+            yield return hwnd;
+            hwnd = GetWindow(hwnd, GwHwndNext);
+        }
+    }
 
     /// <summary>Zone de travail (écran sans la barre des tâches) de l'écran principal, en pixels.</summary>
     public static Rect PrimaryWorkArea()

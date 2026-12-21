@@ -56,7 +56,10 @@ try {
     if (-not (Test-Path (Join-Path $PublishDir $ExeName))) { throw "La compilation n'a pas produit $ExeName." }
 
     # 3. Fermeture de l'application si elle est ouverte (ses réglages sont enregistrés au fil de l'eau).
-    $running = @(Get-Process -Name 'PcSensorStudio' -ErrorAction SilentlyContinue)
+    #    La version Dev du « Mode live » (compilation Debug du projet) reste ouverte.
+    $devDir = Join-Path $Root 'src\PcSensorStudio.App\bin\Debug\'
+    $running = @(Get-Process -Name 'PcSensorStudio' -ErrorAction SilentlyContinue |
+        Where-Object { -not ($_.Path -and $_.Path.StartsWith($devDir, [StringComparison]::OrdinalIgnoreCase)) })
     if ($running.Count -gt 0) {
         Write-Step "Fermeture de $AppName (ouvert actuellement)"
         $running | Stop-Process -Force

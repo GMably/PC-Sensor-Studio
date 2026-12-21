@@ -1,9 +1,10 @@
 using System.Windows.Threading;
+using PcSensorStudio.Storage;
 
 namespace PcSensorStudio.App.Services;
 
 /// <summary>
-/// Garantit qu'une seule copie de l'application tourne par session Windows.
+/// Garantit qu'une seule copie de l'application tourne par session Windows (la version Dev compte à part).
 /// </summary>
 /// <remarks>
 /// Si l'application est relancée (raccourci, double-clic), la nouvelle copie demande à la première d'afficher sa
@@ -11,8 +12,8 @@ namespace PcSensorStudio.App.Services;
 /// </remarks>
 public sealed class SingleInstance : IDisposable
 {
-    private const string MutexName = @"Local\PcSensorStudio.Instance";
-    private const string EventName = @"Local\PcSensorStudio.Show";
+    private static readonly string MutexName = @"Local\" + AppPaths.AppName + ".Instance";
+    private static readonly string EventName = @"Local\" + AppPaths.AppName + ".Show";
 
     private readonly Mutex _mutex;
     private readonly EventWaitHandle _showRequest;

@@ -128,14 +128,6 @@
                        Text="Le lancement automatique a été désactivé dans les Paramètres Windows (Applications &gt; Démarrage). Activez l'interrupteur ci-dessus pour l'autoriser de nouveau." />
           </Border>
 
-          <CheckBox Margin="0,16,0,0"
-                    Content="Me prévenir quand HWiNFO coupe le partage des données"
-                    IsChecked="{Binding NotifySharingChanges, Mode=TwoWay}"
-                    Style="{StaticResource SwitchToggle}" />
-          <TextBlock Margin="50,4,0,0"
-                     Style="{StaticResource BodyText}"
-                     Text="Avec la version gratuite de HWiNFO, l'option « Shared Memory Support » se décoche toute seule au bout de 12 heures. Une notification Windows vous l'indique, avec la marche à suivre, puis une autre quand les données reviennent." />
-
           <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
 
           <TextBlock Style="{StaticResource BodyText}">
@@ -162,7 +154,7 @@
           <TextBlock Margin="0,10,0,0"
                      Style="{StaticResource BodyText}"
                      Foreground="{DynamicResource TextTertiaryBrush}"
-                     Text="Avec la version gratuite de HWiNFO, le partage s'arrête au bout de 12 heures : il suffit de le réactiver dans HWiNFO, la reconnexion est automatique." />
+                     Text="Avec la version gratuite de HWiNFO, le partage s'arrête au bout de 12 heures : les widgets concernés affichent alors « Contact perdu avec HWiNFO ». Il suffit de le réactiver dans HWiNFO, la reconnexion est automatique." />
         </StackPanel>
       </Border>
 

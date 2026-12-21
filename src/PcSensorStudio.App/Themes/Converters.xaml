@@ -9,6 +9,7 @@
   <p:StateBrushConverter x:Key="StateBrush" />
   <p:BoolToVisibilityConverter x:Key="BoolToVisibility" />
   <p:NullToVisibilityConverter x:Key="NullToVisibility" />
+  <p:MeasureConverter x:Key="Measure" />
   <p:TextToVisibilityConverter x:Key="TextToVisibility" />
   <p:AllTrueToVisibilityConverter x:Key="AllTrueToVisibility" />
 </ResourceDictionary>

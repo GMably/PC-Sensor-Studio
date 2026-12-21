@@ -17,6 +17,15 @@ public enum SensorPreset
     RamUsed,
     NetworkDownload,
     NetworkUpload,
+    CpuCcdTemperature,
+    CpuVoltage,
+    CpuClock,
+    GpuVoltage,
+    GpuClock,
+    RamAvailable,
+    VramActivity,
+    VramTemperature,
+    VramClock,
 }
 
 /// <summary>
@@ -51,6 +60,20 @@ public static class SensorPresets
         [SensorPreset.RamUsed] = [new(SensorCategory.Memory, ["Physical Memory Used"])],
         [SensorPreset.NetworkDownload] = [new(SensorCategory.Network, ["Current DL rate"])],
         [SensorPreset.NetworkUpload] = [new(SensorCategory.Network, ["Current UP rate"])],
+        [SensorPreset.CpuCcdTemperature] = [new(SensorCategory.Cpu, ["CPU CCD1 (Tdie)"])],
+        [SensorPreset.CpuVoltage] =
+        [
+            new(SensorCategory.Cpu, ["CPU VDDCR_VDD Voltage (SVI3 TFN)", "CPU Core Voltage (SVI3 TFN)", "CPU Core Voltage (SVI2 TFN)"]),
+            new(SensorCategory.Motherboard, ["Vcore"]),
+            new(SensorCategory.Cpu, ["Core 0 VID", "P-core 0 VID"]),
+        ],
+        [SensorPreset.CpuClock] = [new(SensorCategory.Cpu, ["Average Effective Clock", "Core 0 Clock", "P-core 0 Clock"])],
+        [SensorPreset.GpuVoltage] = [new(SensorCategory.Gpu, ["GPU Core Voltage (VDDCR_GFX)", "GPU Core Voltage"])],
+        [SensorPreset.GpuClock] = [new(SensorCategory.Gpu, ["GPU Clock", "GPU Front End Clock"])],
+        [SensorPreset.RamAvailable] = [new(SensorCategory.Memory, ["Physical Memory Available"])],
+        [SensorPreset.VramActivity] = [new(SensorCategory.Gpu, ["GPU Memory Controller Utilization", "GPU Memory Controller Load"])],
+        [SensorPreset.VramTemperature] = [new(SensorCategory.Gpu, ["GPU Memory Junction Temperature"])],
+        [SensorPreset.VramClock] = [new(SensorCategory.Gpu, ["GPU Memory Clock"])],
     };
 
     /// <summary>Libellé court proposé pour l'affichage dans un widget.</summary>
@@ -68,6 +91,15 @@ public static class SensorPresets
         SensorPreset.RamUsed => "RAM utilisée",
         SensorPreset.NetworkDownload => "Réception",
         SensorPreset.NetworkUpload => "Envoi",
+        SensorPreset.CpuCcdTemperature => "Temp. CCD1",
+        SensorPreset.CpuVoltage => "Tension CPU",
+        SensorPreset.CpuClock => "Fréquence CPU",
+        SensorPreset.GpuVoltage => "Tension GPU",
+        SensorPreset.GpuClock => "Fréquence GPU",
+        SensorPreset.RamAvailable => "RAM disponible",
+        SensorPreset.VramActivity => "Activité VRAM",
+        SensorPreset.VramTemperature => "Temp. VRAM",
+        SensorPreset.VramClock => "Fréquence VRAM",
         _ => preset.ToString(),
     };
 

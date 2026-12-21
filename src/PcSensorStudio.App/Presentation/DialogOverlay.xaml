@@ -1,0 +1,44 @@
+<UserControl x:Class="PcSensorStudio.App.Presentation.DialogOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             KeyboardNavigation.ControlTabNavigation="Cycle"
+             KeyboardNavigation.DirectionalNavigation="Cycle"
+             KeyboardNavigation.TabNavigation="Cycle"
+             Visibility="Collapsed">
+  <!-- Message affiché dans la fenêtre : le voile assombrit la page et bloque les clics ; cliquer dessus annule. -->
+  <Grid>
+    <Border x:Name="Scrim" Background="#99000000" MouseLeftButtonDown="OnScrimClick" />
+
+    <Border MaxWidth="440"
+            Margin="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource MenuBrush}"
+            BorderBrush="{DynamicResource GlassBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="14">
+      <Border.Effect>
+        <DropShadowEffect BlurRadius="36" Direction="270" Opacity="0.45" ShadowDepth="8" />
+      </Border.Effect>
+      <StackPanel MinWidth="340" Margin="24,22,24,20">
+        <TextBlock x:Name="TitleText"
+                   FontFamily="{DynamicResource DisplayFont}"
+                   FontSize="17"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimaryBrush}"
+                   TextWrapping="Wrap" />
+        <ScrollViewer MaxHeight="320" Margin="0,10,0,0" Focusable="False" VerticalScrollBarVisibility="Auto">
+          <TextBlock x:Name="MessageText"
+                     FontSize="13"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     LineHeight="19"
+                     TextWrapping="Wrap" />
+        </ScrollViewer>
+        <StackPanel Margin="0,22,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+          <Button x:Name="CancelButton" MinWidth="96" Click="OnCancel" Content="Annuler" Style="{StaticResource SubtleButton}" />
+          <Button x:Name="ConfirmButton" MinWidth="96" Margin="10,0,0,0" Click="OnConfirm" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

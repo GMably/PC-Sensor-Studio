@@ -20,6 +20,15 @@ internal interface IWidgetHost
     /// <summary>L'échelle du widget a été changée à la souris.</summary>
     void ReportScale(Guid id, double scale);
 
+    /// <summary>Un fond a été étiré à la souris (dimensions à 100 %).</summary>
+    void ReportSize(Guid id, double width, double height);
+
+    /// <summary>Fenêtres affichées des fonds, ou de tous les autres widgets, dans une couche donnée.</summary>
+    IReadOnlyCollection<IntPtr> Handles(bool backdrops, WidgetLayer layer);
+
+    /// <summary>Cadres visibles des autres widgets affichés (sans la marge de leur fenêtre), pour l'aimantation.</summary>
+    IReadOnlyList<PixelRect> Frames(Guid except);
+
     /// <summary>Menu contextuel du widget (clic droit).</summary>
     ContextMenu CreateMenu(Guid id);
 
@@ -36,9 +45,16 @@ internal interface IWidgetHost
 /// échelles d'affichage différentes.</para>
 /// <para>Couche « Bureau » : chaque fois que Windows veut changer l'ordre des fenêtres, le widget est renvoyé
 /// sous toutes les autres. En mode édition, tous les widgets passent temporairement au premier plan.</para>
+/// <para>Un fond reste toujours derrière les autres widgets de sa couche, même quand on clique dessus.</para>
 /// </remarks>
 public partial class WidgetWindow : Window
 {
+    /// <summary>Marge de la fenêtre autour du widget (voir WidgetWindow.xaml).</summary>
+    internal const double FrameMargin = 6;
+
+    /// <summary>Distance d'aimantation, à 100 % d'échelle d'affichage.</summary>
+    private const double SnapDistance = 8;
+
     private readonly IWidgetHost _host;
     private HwndSource? _source;
     private IntPtr _hwnd;
@@ -46,6 +62,9 @@ public partial class WidgetWindow : Window
     private NativeMethods.Point _resizeStartCursor;
     private double _resizeStartScale;
     private int _resizeStartWidth;
+    private Size _resizeStartSize;
+    private NativeMethods.Point _moveOffset;
+    private bool _changingTopmost;
 
     internal WidgetWindow(WidgetViewModel viewModel, IWidgetHost host)
     {
@@ -65,6 +84,25 @@ public partial class WidgetWindow : Window
 
     public WidgetViewModel ViewModel { get; }
 
+    /// <summary>Couche actuelle (au premier plan pour tous en mode édition).</summary>
+    internal WidgetLayer Layer => _layer;
+
+    internal IntPtr Handle => _hwnd;
+
+    private double DpiScale => _source?.CompositionTarget?.TransformToDevice.M11 ?? 1;
+
+    /// <summary>Cadre du widget à l'écran, sans la marge de sa fenêtre.</summary>
+    internal PixelRect? Frame()
+    {
+        if (_hwnd == IntPtr.Zero || !NativeMethods.GetWindowRect(_hwnd, out var rect))
+        {
+            return null;
+        }
+
+        var margin = (int)Math.Round(FrameMargin * DpiScale);
+        return new PixelRect(rect.Left + margin, rect.Top + margin, rect.Right - margin, rect.Bottom - margin);
+    }
+
     /// <summary>Applique la couche, le passage des clics et l'activation selon la définition et le mode édition.</summary>
     public void ApplyBehavior()
     {
@@ -73,7 +111,11 @@ public partial class WidgetWindow : Window
         _layer = edit ? WidgetLayer.Topmost : definition.Layer;
 
         Cursor = edit && !definition.IsLocked ? Cursors.SizeAll : null;
+
+        // Le passage au premier plan (ou son retrait) doit d'abord se faire tel quel ; l'ordre entre widgets vient après.
+        _changingTopmost = true;
         Topmost = _layer == WidgetLayer.Topmost;
+        _changingTopmost = false;
 
         if (_hwnd == IntPtr.Zero)
         {
@@ -88,6 +130,10 @@ public partial class WidgetWindow : Window
         if (_layer == WidgetLayer.Desktop)
         {
             SendToBottom();
+        }
+        else if (_layer == WidgetLayer.Topmost && ViewModel.IsBackdrop)
+        {
+            Reorder(NativeMethods.HwndTopmost);
         }
     }
 
@@ -153,6 +199,23 @@ public partial class WidgetWindow : Window
         {
             AppLog.Info($"Widget « {ViewModel.Name} » affiché provisoirement sur l'écran principal : "
                 + $"sa place ({ViewModel.Definition.Left}, {ViewModel.Definition.Top}) est sur un écran débranché.");
+        }
+    }
+
+    /// <summary>Pose le widget à une position précise : <paramref name="x"/> et <paramref name="y"/> sont le coin de ce qu'on voit.</summary>
+    internal void MoveFrameTo(int x, int y)
+    {
+        // Deux passages : en arrivant sur un écran dont l'échelle d'affichage est différente, la marge change de taille.
+        for (var pass = 0; pass < 2 && Frame() is { } frame && (frame.Left != x || frame.Top != y); pass++)
+        {
+            NativeMethods.GetWindowRect(_hwnd, out var rect);
+            MoveTo(x - (frame.Left - rect.Left), y - (frame.Top - rect.Top));
+        }
+
+        if (NativeMethods.GetWindowRect(_hwnd, out var moved))
+        {
+            IsProvisional = false;
+            _host.ReportPosition(ViewModel.Id, moved.Left, moved.Top);
         }
     }
 
@@ -235,7 +298,7 @@ public partial class WidgetWindow : Window
 
     private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (!ViewModel.IsEditMode || ViewModel.IsLocked || (Keyboard.Modifiers & ModifierKeys.Control) == 0)
+        if (!ViewModel.IsEditMode || ViewModel.IsLocked || ViewModel.IsBackdrop || (Keyboard.Modifiers & ModifierKeys.Control) == 0)
         {
             return;
         }
@@ -247,6 +310,7 @@ public partial class WidgetWindow : Window
     private void OnResizeStarted(object sender, DragStartedEventArgs e)
     {
         NativeMethods.GetCursorPos(out _resizeStartCursor);
+        BeginStretch();
         _resizeStartScale = ViewModel.Scale;
         _resizeStartWidth = NativeMethods.GetWindowRect(_hwnd, out var rect) ? Math.Max(rect.Width, 1) : 1;
     }
@@ -256,6 +320,12 @@ public partial class WidgetWindow : Window
         // Mesure à partir du curseur à l'écran : la poignée se déplace avec la fenêtre pendant le redimensionnement.
         NativeMethods.GetCursorPos(out var cursor);
         var dx = cursor.X - _resizeStartCursor.X;
+        if (ViewModel.IsBackdrop)
+        {
+            Stretch(dx, cursor.Y - _resizeStartCursor.Y);
+            return;
+        }
+
         var scale = _resizeStartScale * (_resizeStartWidth + dx) / _resizeStartWidth;
         _host.ReportScale(ViewModel.Id, Math.Clamp(scale, WidgetDefinition.MinScale, WidgetDefinition.MaxScale));
     }
@@ -264,15 +334,29 @@ public partial class WidgetWindow : Window
     {
         switch (message)
         {
-            case NativeMethods.WmWindowPosChanging when _layer == WidgetLayer.Desktop:
+            case NativeMethods.WmWindowPosChanging when !_changingTopmost && _layer != WidgetLayer.Normal:
                 var position = Marshal.PtrToStructure<NativeMethods.WindowPos>(lParam);
-                if ((position.Flags & NativeMethods.SwpNoZOrder) == 0)
+                if ((position.Flags & NativeMethods.SwpNoZOrder) == 0 && ForcedOrder() is { } insertAfter)
                 {
-                    position.HwndInsertAfter = NativeMethods.HwndBottom;
+                    position.HwndInsertAfter = insertAfter;
                     Marshal.StructureToPtr(position, lParam, fDeleteOld: false);
                 }
 
                 break;
+
+            case NativeMethods.WmEnterSizeMove:
+                if (NativeMethods.GetCursorPos(out var grabbed) && NativeMethods.GetWindowRect(hwnd, out var origin))
+                {
+                    _moveOffset = new NativeMethods.Point { X = grabbed.X - origin.Left, Y = grabbed.Y - origin.Top };
+                }
+
+                break;
+
+            case NativeMethods.WmMoving when ViewModel.Definition.Kind is WidgetKind.Panel or WidgetKind.Backdrop or WidgetKind.Volume:
+                var moving = Marshal.PtrToStructure<NativeMethods.Rect>(lParam);
+                Marshal.StructureToPtr(SnapMove(moving), lParam, fDeleteOld: false);
+                handled = true;
+                return new IntPtr(1);
 
             case NativeMethods.WmMouseActivate when _layer != WidgetLayer.Normal:
                 handled = true;
@@ -282,10 +366,89 @@ public partial class WidgetWindow : Window
         return IntPtr.Zero;
     }
 
-    private void SendToBottom() =>
+    /// <summary>
+    /// Place imposée dans l'ordre des fenêtres. Bureau : tout en bas, les fonds sous les autres widgets.
+    /// Premier plan : seuls les fonds sont contraints, sous les autres widgets.
+    /// </summary>
+    private IntPtr? ForcedOrder()
+    {
+        if (_layer == WidgetLayer.Desktop)
+        {
+            if (ViewModel.IsBackdrop)
+            {
+                return NativeMethods.HwndBottom;
+            }
+
+            var backdrops = _host.Handles(backdrops: true, WidgetLayer.Desktop);
+            return backdrops.Count == 0 ? NativeMethods.HwndBottom : NativeMethods.PlaceAbove(backdrops, _hwnd);
+        }
+
+        if (!ViewModel.IsBackdrop)
+        {
+            return null;
+        }
+
+        var lowest = NativeMethods.Lowest(_host.Handles(backdrops: false, WidgetLayer.Topmost));
+        return lowest != IntPtr.Zero && NativeMethods.IsTopmost(lowest) ? lowest : null;
+    }
+
+    /// <summary>Aligne le widget déplacé sur les widgets proches et les bords des écrans. Maj : déplacement libre.</summary>
+    private NativeMethods.Rect SnapMove(NativeMethods.Rect rect)
+    {
+        // Position calculée depuis le curseur : sinon, chaque ajustement s'ajouterait au suivant et le widget resterait collé.
+        if (!NativeMethods.GetCursorPos(out var cursor))
+        {
+            return rect;
+        }
+
+        var (width, height) = (rect.Width, rect.Height);
+        var left = cursor.X - _moveOffset.X;
+        var top = cursor.Y - _moveOffset.Y;
+        if (NativeMethods.GetKeyState(NativeMethods.VkShift) >= 0)
+        {
+            var margin = (int)Math.Round(FrameMargin * DpiScale);
+            var frame = Snapping.SnapFrame(
+                new PixelRect(left + margin, top + margin, left + width - margin, top + height - margin),
+                _host.Frames(ViewModel.Id),
+                NativeMethods.MonitorRects(),
+                SnapDistance * DpiScale);
+            left = frame.Left - margin;
+            top = frame.Top - margin;
+        }
+
+        return new NativeMethods.Rect { Left = left, Top = top, Right = left + width, Bottom = top + height };
+    }
+
+    internal void BeginStretch() =>
+        _resizeStartSize = ViewModel is BackdropWidgetViewModel backdrop ? new Size(backdrop.PanelWidth, backdrop.PanelHeight) : default;
+
+    /// <summary>Étire un fond : largeur et hauteur suivent le curseur, avec aimantation sur les bords des autres widgets.</summary>
+    internal void Stretch(int dx, int dy)
+    {
+        if (Frame() is not { } frame)
+        {
+            return;
+        }
+
+        var scale = DpiScale;
+        double right = frame.Left + (_resizeStartSize.Width * scale) + dx;
+        double bottom = frame.Top + (_resizeStartSize.Height * scale) + dy;
+        if (NativeMethods.GetKeyState(NativeMethods.VkShift) >= 0)
+        {
+            var frames = _host.Frames(ViewModel.Id);
+            right = Snapping.SnapEdge(right, frames.SelectMany(f => new double[] { f.Left, f.Right }), SnapDistance * scale).Edge;
+            bottom = Snapping.SnapEdge(bottom, frames.SelectMany(f => new double[] { f.Top, f.Bottom }), SnapDistance * scale).Edge;
+        }
+
+        _host.ReportSize(ViewModel.Id, (right - frame.Left) / scale, (bottom - frame.Top) / scale);
+    }
+
+    private void SendToBottom() => Reorder(NativeMethods.HwndBottom);
+
+    private void Reorder(IntPtr insertAfter) =>
         NativeMethods.SetWindowPos(
             _hwnd,
-            NativeMethods.HwndBottom,
+            insertAfter,
             0,
             0,
             0,

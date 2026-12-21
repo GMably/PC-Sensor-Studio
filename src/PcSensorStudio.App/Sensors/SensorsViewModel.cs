@@ -66,7 +66,7 @@ public sealed class SensorsViewModel : ObservableObject, IDisposable
             new("Nouvelle courbe", "\uE9D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Graph))),
         };
 
-        foreach (var widget in _widgets.Widgets.Where(w => w.Definition.Kind != WidgetKind.Gauge))
+        foreach (var widget in _widgets.Widgets.Where(w => w.Definition.Kind is not (WidgetKind.Gauge or WidgetKind.Backdrop or WidgetKind.Volume)))
         {
             var id = widget.Id;
             var widgetItem = WidgetItemFactory.FromReading(snapshot, reading);

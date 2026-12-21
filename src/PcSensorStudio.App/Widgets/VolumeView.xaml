@@ -1,0 +1,85 @@
+<UserControl x:Class="PcSensorStudio.App.Widgets.VolumeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PcSensorStudio.App.Widgets"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:VolumeWidgetViewModel}"
+             Focusable="False">
+  <!--
+    Molette n'importe où sur le widget, clic ou glisser sur la barre, icône du son au survol. Windows laisse passer la souris
+    là où rien n'est dessiné : le voile presque invisible garde tout le widget sensible, même sans fond.
+  -->
+  <Grid Background="#03000000" ClipToBounds="True">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="14" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Zone de clic plus haute que la barre, qui est très fine. -->
+    <Grid x:Name="Track" Background="#03000000">
+      <Grid.Style>
+        <Style TargetType="Grid">
+          <Setter Property="Cursor" Value="Hand" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+              <Setter Property="Cursor" Value="{x:Null}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Grid.Style>
+      <Grid x:Name="Bar" Height="2" Margin="6,0" VerticalAlignment="Center" ClipToBounds="True">
+        <Border Background="{DynamicResource TextPrimaryBrush}" CornerRadius="1" Opacity="0.31" />
+        <Border CornerRadius="1" RenderTransformOrigin="0,0.5">
+          <Border.RenderTransform>
+            <ScaleTransform ScaleX="{Binding Volume.Level, FallbackValue=0}" />
+          </Border.RenderTransform>
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="Background" Value="{DynamicResource TextPrimaryBrush}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HasBarBrush}" Value="True">
+                  <Setter Property="Background" Value="{Binding BarBrush}" />
+                </DataTrigger>
+                <!-- Son coupé : le niveau reste visible, en retrait. -->
+                <DataTrigger Binding="{Binding Volume.IsMuted}" Value="True">
+                  <Setter Property="Opacity" Value="0.35" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <TextBlock Grid.Row="1"
+               Margin="0,-1,0,0"
+               HorizontalAlignment="Center"
+               FontSize="16"
+               FontWeight="Bold"
+               Foreground="{DynamicResource TextPrimaryBrush}"
+               IsHitTestVisible="False"
+               Text="{Binding Volume.Text}"
+               Typography.NumeralAlignment="Tabular" />
+
+    <Button x:Name="MuteButton"
+            Grid.Row="1"
+            Width="22"
+            Height="20"
+            Margin="0,-1,5,0"
+            HorizontalAlignment="Right"
+            AutomationProperties.Name="{Binding Volume.MuteText}"
+            Click="OnMuteClick"
+            Content="{Binding Volume.Glyph}"
+            Focusable="False"
+            Opacity="0"
+            Style="{StaticResource IconButton}"
+            ToolTip="{Binding Volume.MuteText}"
+            Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+      <Button.LayoutTransform>
+        <ScaleTransform ScaleX="1.25" ScaleY="1.25" />
+      </Button.LayoutTransform>
+    </Button>
+  </Grid>
+</UserControl>

@@ -58,6 +58,63 @@ public sealed class JsonWidgetStoreTests : IDisposable
     }
 
     [Fact]
+    public void Panels_and_backdrops_are_loaded_back_with_every_element_setting()
+    {
+        var panel = new WidgetDefinition
+        {
+            Kind = WidgetKind.Panel,
+            Name = "CPU",
+            Width = 300,
+            Height = 90,
+            Items =
+            [
+                new WidgetItem
+                {
+                    Sensor = "F0000300:0:07000000",
+                    Label = "CPU",
+                    Display = WidgetItemDisplay.Graph,
+                    Panel = new PanelElement { X = 8, Y = 4, Width = 250, Height = 40, Smooth = false, Fill = false, FillOpacity = 0.4, ScaleMinimum = 10, ScaleMaximum = 240, Thickness = 2, Tone = PanelTone.Accent },
+                },
+                new WidgetItem
+                {
+                    Kind = WidgetItemKind.Text,
+                    Label = "Mon PC",
+                    Panel = new PanelElement { X = 150, Y = 50, Alignment = PanelAlignment.Center, FontSize = 18, Bold = true, FontFamily = "Impact", Color = "#FF8800" },
+                },
+                WidgetItem.Clock() with { Panel = new PanelElement { X = 292, Y = 60, Alignment = PanelAlignment.Right, Format = "HH:mm:ss", TextCase = PanelTextCase.Upper } },
+            ],
+        };
+        var backdrop = new WidgetDefinition
+        {
+            Kind = WidgetKind.Backdrop,
+            Name = "Fond",
+            Width = 1200,
+            Height = 140,
+            Appearance = new WidgetAppearance { BackgroundColor = "#101014", BackgroundOpacity = 0.6 },
+        };
+
+        new JsonWidgetStore(WidgetsPath).Save([panel, backdrop]);
+        var loaded = new JsonWidgetStore(WidgetsPath).Load();
+
+        Assert.Equal(2, loaded.Count);
+        Assert.Equal(panel with { Items = loaded[0].Items }, loaded[0]);
+        Assert.Equal(panel.Items, loaded[0].Items);
+        Assert.Equal(backdrop with { Items = loaded[1].Items }, loaded[1]);
+    }
+
+    [Fact]
+    public void Volume_widget_and_order_survive_a_restart()
+    {
+        var volume = WidgetFactory.CreateVolume() with { Width = 300, Appearance = new WidgetAppearance { Accent = "#4FD1E8" } };
+        var text = new WidgetDefinition { Kind = WidgetKind.Text, Name = "Texte" };
+        new JsonWidgetStore(WidgetsPath).Save([volume, text]);
+
+        var loaded = new JsonWidgetStore(WidgetsPath).Load();
+        Assert.Equal([volume.Id, text.Id], loaded.Select(w => w.Id));
+        Assert.Equal((WidgetKind.Volume, 300, 40, "#4FD1E8"), (loaded[0].Kind, loaded[0].Width, loaded[0].Height, loaded[0].Appearance.Accent));
+    }
+
+    [Fact]
     public void File_is_readable_json()
     {
         new JsonWidgetStore(WidgetsPath).Save([new WidgetDefinition { Kind = WidgetKind.Gauge, Name = "Jauge", Layer = WidgetLayer.Desktop }]);

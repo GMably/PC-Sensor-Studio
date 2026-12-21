@@ -8,10 +8,20 @@ public static class GraphScale
     /// <summary>
     /// Bornes de la courbe. Pourcentages : 0 à 100. Grandeurs qui ne descendent jamais vers zéro (températures,
     /// fréquences, tensions, vitesses de rotation) : échelle resserrée autour des valeurs visibles, pour que les
-    /// variations restent lisibles. Autres grandeurs (puissance, débit, mémoire) : de 0 à un maximum arrondi.
+    /// variations restent lisibles. Mémoire dont la capacité est connue : de 0 à cette capacité. Autres grandeurs
+    /// (puissance, débit, images par seconde) : de 0 à un maximum arrondi.
     /// </summary>
-    public static (double Minimum, double Maximum) For(string unit, double visibleMinimum, double visibleMaximum)
+    /// <param name="unit">Unité du relevé.</param>
+    /// <param name="visibleMinimum">Plus petite valeur affichée.</param>
+    /// <param name="visibleMaximum">Plus grande valeur affichée.</param>
+    /// <param name="capacity">Mémoire totale (voir <see cref="MemoryCapacity"/>).</param>
+    public static (double Minimum, double Maximum) For(string unit, double visibleMinimum, double visibleMaximum, double? capacity = null)
     {
+        if (capacity is { } total && total > 0 && visibleMaximum <= total)
+        {
+            return (0, total);
+        }
+
         if (unit == "%")
         {
             return (0, Math.Max(100, GaugeRange.NiceCeiling(visibleMaximum)));
@@ -44,6 +54,17 @@ public static class GraphScale
         var low = Math.Min(0, visibleMinimum);
         var high = GaugeRange.NiceCeiling(Math.Max(visibleMaximum, low + 1e-6));
         return (low < 0 ? -GaugeRange.NiceCeiling(-low) : 0, high);
+    }
+
+    /// <summary>
+    /// Applique les bornes choisies par l'utilisateur ; une borne vide garde sa valeur automatique. Des bornes qui
+    /// n'ont pas de sens ensemble (haut sous le bas) laissent toute l'échelle automatique.
+    /// </summary>
+    public static (double Minimum, double Maximum) Override((double Minimum, double Maximum) automatic, double? minimum, double? maximum)
+    {
+        var low = minimum ?? automatic.Minimum;
+        var high = maximum ?? automatic.Maximum;
+        return high > low ? (low, high) : automatic;
     }
 
     /// <summary>Pas arrondi (1, 2, 2,5 ou 5 multiplié par une puissance de dix) proche de <paramref name="value"/>.</summary>

@@ -24,9 +24,23 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
         _manager = manager;
         _hub = hub;
 
-        Catalog = WidgetKinds.All
+        Catalog = WidgetKinds.Classic
             .Select(k => new CatalogEntry(k.Title, k.Description, k.Glyph, new RelayCommand(() => _manager.Add(WidgetFactory.Create(k.Kind, _hub.Snapshot)))))
             .ToList();
+
+        PanelCatalog =
+        [
+            Panel(PanelTemplate.Cpu, "Processeur", "Courbe d'utilisation, tension, puissance, températures CCD1 et Tctl/Tdie, fréquence.", "\uE950"),
+            Panel(PanelTemplate.Gpu, "Carte graphique", "Courbe d'utilisation, tension, puissance, température et point chaud, fréquence.", "\uF211"),
+            Panel(PanelTemplate.Ram, "Mémoire vive", "Courbe d'occupation, mémoire utilisée et totale, température des barrettes.", "\uE964"),
+            Panel(PanelTemplate.Vram, "Mémoire vidéo", "Courbe de la mémoire utilisée, activité, température et fréquence.", "\uE964"),
+            Panel(PanelTemplate.DateTime, "Date et heure", "Le jour, la date et l'heure ; format, taille et police au choix pour chacun.", "\uE823"),
+            Panel(PanelTemplate.Backdrop, "Fond", "Un simple fond à étirer derrière vos panneaux, à la couleur du thème ou à la vôtre.", "\uE7FB"),
+            Panel(PanelTemplate.Empty, "Panneau vide", "Partez de zéro : ajoutez ce que vous voulez et placez-le à la souris.", "\uF246"),
+        ];
+
+        CatalogEntry Panel(PanelTemplate template, string title, string description, string glyph) =>
+            new(title, description, glyph, new RelayCommand(() => AddPanel(template)));
 
         _manager.PropertyChanged += OnManagerPropertyChanged;
         _manager.Widgets.CollectionChanged += OnWidgetsCollectionChanged;
@@ -34,6 +48,9 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<CatalogEntry> Catalog { get; }
+
+    /// <summary>Panneaux prêts à l'emploi, panneau vide et fond.</summary>
+    public IReadOnlyList<CatalogEntry> PanelCatalog { get; }
 
     /// <summary>Éditeur ouvert (null : la liste des widgets est affichée).</summary>
     public WidgetEditorViewModel? Editor
@@ -86,6 +103,14 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
         set => _manager.AreHidden = value;
     }
 
+    public bool CanSimulate => _manager.CanSimulate;
+
+    public bool IsSimulating
+    {
+        get => _manager.IsSimulating;
+        set => _manager.IsSimulating = value;
+    }
+
     public void Dispose()
     {
         Editor = null;
@@ -94,6 +119,17 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
         foreach (var entry in Entries)
         {
             entry.Dispose();
+        }
+    }
+
+    private void AddPanel(PanelTemplate template)
+    {
+        var definition = PanelFactory.Create(template, _hub.Snapshot);
+        _manager.Add(definition);
+        if (template == PanelTemplate.Empty)
+        {
+            // Un panneau vide n'a d'intérêt que rempli : son éditeur s'ouvre tout de suite.
+            Edit(definition.Id);
         }
     }
 
@@ -114,11 +150,25 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CountText));
     }
 
-    private void OnWidgetsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
+    /// <summary>Change la place d'un widget dans la liste.</summary>
+    public void Move(WidgetEntry entry, int index) => _manager.Move(entry.Widget.Id, index);
+
+    private void OnWidgetsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Move)
+        {
+            // Les autres lignes restent en place : la ligne déplacée suit la souris sans clignoter.
+            Entries.Move(e.OldStartingIndex, e.NewStartingIndex);
+            return;
+        }
+
+        Rebuild();
+    }
 
     private void OnManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(WidgetManager.IsEditMode) or nameof(WidgetManager.AreHidden))
+        if (e.PropertyName is nameof(WidgetManager.IsEditMode) or nameof(WidgetManager.AreHidden)
+            or nameof(WidgetManager.IsSimulating) or nameof(WidgetManager.CanSimulate))
         {
             OnPropertyChanged(e.PropertyName);
         }
@@ -133,6 +183,7 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
 {
     private readonly WidgetManager _manager;
     private IReadOnlyList<WidgetItem>? _itemsSource;
+    private bool _isDragged;
 
     public WidgetEntry(WidgetViewModel widget, WidgetManager manager, Action<Guid> edit)
     {
@@ -163,7 +214,10 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
                 WidgetLayer.Normal => "position normale",
                 _ => "sur le bureau",
             };
-            var parts = new List<string> { kind, layer, string.Create(CultureInfo.CurrentCulture, $"{definition.Scale * 100:0} %") };
+            var size = definition.Kind == WidgetKind.Backdrop
+                ? string.Create(CultureInfo.CurrentCulture, $"{definition.Width:0} × {definition.Height:0} px")
+                : string.Create(CultureInfo.CurrentCulture, $"{definition.Scale * 100:0} %");
+            var parts = new List<string> { kind, layer, size };
             if (definition.IsLocked)
             {
                 parts.Add("verrouillé");
@@ -182,6 +236,13 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
     {
         get => Widget.Definition.IsVisible;
         set => _manager.Update(Widget.Id, d => d with { IsVisible = value });
+    }
+
+    /// <summary>La ligne est en train d'être déplacée à la souris.</summary>
+    public bool IsDragged
+    {
+        get => _isDragged;
+        set => SetProperty(ref _isDragged, value);
     }
 
     public ObservableCollection<ItemChip> Items { get; } = [];
@@ -211,7 +272,12 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
         Items.Clear();
         foreach (var item in items)
         {
-            var label = item.Kind == WidgetItemKind.Clock ? "Heure et date" : item.Label ?? item.LabelHint ?? "Capteur";
+            var label = item.Kind switch
+            {
+                WidgetItemKind.Clock => "Heure et date",
+                WidgetItemKind.Text => $"« {item.Label ?? "Texte"} »",
+                _ => WidgetKinds.LabelFor(item),
+            };
             var captured = item;
             Items.Add(new ItemChip(label, new RelayCommand(() => _manager.RemoveItem(Widget.Id, captured))));
         }

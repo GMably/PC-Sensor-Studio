@@ -93,7 +93,20 @@
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="16" />
-        <ColumnDefinition Width="340" />
+        <!-- Un panneau se compose à la souris : son aperçu prend la moitié de la place. -->
+        <ColumnDefinition>
+          <ColumnDefinition.Style>
+            <Style TargetType="ColumnDefinition">
+              <Setter Property="Width" Value="340" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPanel}" Value="True">
+                  <Setter Property="Width" Value="*" />
+                  <Setter Property="MaxWidth" Value="620" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </ColumnDefinition.Style>
+        </ColumnDefinition>
       </Grid.ColumnDefinitions>
 
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -105,8 +118,8 @@
               <TextBlock Style="{StaticResource SectionTitleText}" Text="Général" />
               <TextBlock Style="{StaticResource FieldLabel}" Text="Nom" />
               <TextBox AutomationProperties.Name="Nom du widget" Style="{StaticResource InputBox}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
-              <TextBlock Style="{StaticResource FieldLabel}" Text="Type" />
-              <ListBox AutomationProperties.Name="Type de widget" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}" Style="{StaticResource ChipList}">
+              <TextBlock Style="{StaticResource FieldLabel}" Text="Type" Visibility="{Binding HasSensors, Converter={StaticResource BoolToVisibility}}" />
+              <ListBox AutomationProperties.Name="Type de widget" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}" Style="{StaticResource ChipList}" Visibility="{Binding HasSensors, Converter={StaticResource BoolToVisibility}}">
                 <ListBox.ItemTemplate>
                   <DataTemplate DataType="{x:Type local:WidgetKindInfo}">
                     <StackPanel Orientation="Horizontal" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Title}">
@@ -120,19 +133,49 @@
             </StackPanel>
           </Border>
 
-          <!-- Capteurs -->
+          <!-- Position -->
           <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}">
             <StackPanel>
-              <TextBlock Style="{StaticResource SectionTitleText}" Text="Capteurs affichés" />
+              <TextBlock Style="{StaticResource SectionTitleText}" Text="Position" />
+              <TextBlock Style="{StaticResource Hint}"
+                         Text="En pixels, depuis le coin en haut à gauche de l'écran principal : X vers la droite, Y vers le bas. X est négatif sur un écran placé à gauche. Flèches haut et bas du clavier : un pixel (dix avec Maj)."
+                         TextWrapping="Wrap" />
+              <Grid Margin="0,10,0,0" IsEnabled="{Binding CanMove}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" MaxWidth="110" />
+                  <ColumnDefinition Width="24" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" MaxWidth="110" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" Text="X" />
+                <TextBox Grid.Column="1" AutomationProperties.Name="Position X du widget" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding PositionX, Converter={StaticResource Measure}, UpdateSourceTrigger=Explicit}" />
+                <TextBlock Grid.Column="3" Margin="0,0,10,0" VerticalAlignment="Center" Text="Y" />
+                <TextBox Grid.Column="4" AutomationProperties.Name="Position Y du widget" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding PositionY, Converter={StaticResource Measure}, UpdateSourceTrigger=Explicit}" />
+              </Grid>
+              <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="{Binding PositionError}" TextWrapping="Wrap" Visibility="{Binding PositionError, Converter={StaticResource TextToVisibility}}" />
+              <TextBlock Style="{StaticResource Hint}" Text="Le widget est verrouillé : déverrouillez-le plus bas, dans « Comportement », pour le déplacer." TextWrapping="Wrap" Visibility="{Binding IsLocked, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+          </Border>
+
+          <!-- Éléments d'un panneau -->
+          <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}" Visibility="{Binding IsPanel, Converter={StaticResource BoolToVisibility}}">
+            <local:PanelElementsView DataContext="{Binding Panel}" />
+          </Border>
+
+          <!-- Capteurs -->
+          <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}" Visibility="{Binding HasSensors, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource SectionTitleText}" Text="{Binding SensorsTitle}" />
               <TextBlock Style="{StaticResource Hint}"
                          Text="Une jauge n'affiche que le premier capteur de la liste."
                          Visibility="{Binding IsGauge, Converter={StaticResource BoolToVisibility}}" />
               <TextBlock Margin="0,10,0,0"
                          Style="{StaticResource BodyText}"
                          Text="Aucun capteur pour l'instant : recherchez-en un ci-dessous."
-                         Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                         Visibility="{Binding ShowsNoSensorHint, Converter={StaticResource BoolToVisibility}}" />
 
-              <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Items}" Focusable="False">
+              <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Items}" Focusable="False" Visibility="{Binding HasSensorList, Converter={StaticResource BoolToVisibility}}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type local:EditorItem}">
                     <Border Margin="0,0,0,8" Padding="10,8" CornerRadius="10" Background="{DynamicResource InputBrush}">
@@ -215,8 +258,8 @@
                 </StackPanel>
               </Button>
 
-              <TextBlock Style="{StaticResource FieldLabel}" Text="Ajouter un capteur" />
-              <TextBox AutomationProperties.Name="Rechercher un capteur" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" Tag="Rechercher : température, GPU, ventilateur…" />
+              <TextBlock Style="{StaticResource FieldLabel}" Text="Ajouter un capteur" Visibility="{Binding HasSensorList, Converter={StaticResource BoolToVisibility}}" />
+              <TextBox Margin="0,8,0,0" AutomationProperties.Name="Rechercher un capteur" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" Tag="Rechercher : température, GPU, ventilateur…" />
               <TextBlock Style="{StaticResource Hint}" Text="{Binding SearchSummary}" />
               <Border Margin="0,8,0,0" MaxHeight="280" CornerRadius="10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -229,6 +272,7 @@
                               <ColumnDefinition Width="Auto" />
                               <ColumnDefinition Width="*" />
                               <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Ellipse Width="7" Height="7" Margin="0,0,10,0" VerticalAlignment="Center" Fill="{Binding Accent}" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -237,6 +281,14 @@
                             </StackPanel>
                             <Button Grid.Column="2"
                                     Margin="10,0,0,0"
+                                    AutomationProperties.Name="{Binding Title, StringFormat='Mettre {0} à la place du capteur choisi'}"
+                                    Command="{Binding ReplaceCommand}"
+                                    Content="&#xE8AB;"
+                                    Style="{StaticResource IconButton}"
+                                    ToolTip="Remplacer le capteur de l'élément choisi (garde sa place et son style)"
+                                    Visibility="{Binding DataContext.Panel.Selected.IsSensor, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                            <Button Grid.Column="3"
+                                    Margin="4,0,0,0"
                                     AutomationProperties.Name="{Binding Title, StringFormat='Ajouter {0} au widget'}"
                                     Command="{Binding AddCommand}"
                                     Content="&#xE710;"
@@ -291,6 +343,31 @@
             </StackPanel>
           </Border>
 
+          <!-- Dimensions (panneau, fond, volume) -->
+          <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}" Visibility="{Binding HasSize, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource SectionTitleText}" Text="Dimensions" />
+              <TextBlock Style="{StaticResource Hint}" Text="Plus rapide : en mode édition, tirez le rond du coin directement sur le bureau. Les bords s'alignent sur vos panneaux." TextWrapping="Wrap" Visibility="{Binding IsBackdrop, Converter={StaticResource BoolToVisibility}}" />
+              <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="80" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="76" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="40" />
+                  <RowDefinition Height="40" />
+                </Grid.RowDefinitions>
+                <TextBlock VerticalAlignment="Center" Text="Largeur" />
+                <Slider Grid.Column="1" Margin="0,0,10,0" AutomationProperties.Name="Largeur" IsSnapToTickEnabled="True" LargeChange="20" Maximum="{Binding MaxSliderWidth}" Minimum="20" SmallChange="1" Style="{StaticResource GlassSlider}" TickFrequency="1" Value="{Binding PanelWidth, Mode=TwoWay}" />
+                <TextBox Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="Largeur en pixels" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding PanelWidth, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="Hauteur" />
+                <Slider Grid.Row="1" Grid.Column="1" Margin="0,0,10,0" AutomationProperties.Name="Hauteur" IsSnapToTickEnabled="True" LargeChange="20" Maximum="{Binding MaxSliderHeight}" Minimum="10" SmallChange="1" Style="{StaticResource GlassSlider}" TickFrequency="1" Value="{Binding PanelHeight, Mode=TwoWay}" />
+                <TextBox Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="Hauteur en pixels" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding PanelHeight, UpdateSourceTrigger=LostFocus}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
           <!-- Apparence -->
           <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}">
             <StackPanel>
@@ -303,6 +380,23 @@
                 <RadioButton Content="Clair" GroupName="WidgetTheme" IsChecked="{Binding ThemeLight, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
               </WrapPanel>
 
+              <StackPanel Visibility="{Binding HasSize, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Couleur du fond" />
+                <WrapPanel>
+                  <RadioButton Content="Celle du thème" GroupName="WidgetBackground" IsChecked="{Binding ThemeBackground, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
+                  <RadioButton Content="Personnalisée" GroupName="WidgetBackground" IsChecked="{Binding CustomBackground, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
+                </WrapPanel>
+                <Border Margin="0,10,0,0" Padding="14" Background="{DynamicResource InputBrush}" CornerRadius="12" Visibility="{Binding CustomBackground, Converter={StaticResource BoolToVisibility}}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" MaxWidth="360" />
+                    </Grid.ColumnDefinitions>
+                    <presentation:ColorPicker SelectedColor="{Binding BackgroundColor, Mode=TwoWay}" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}">
               <TextBlock Style="{StaticResource FieldLabel}" Text="Couleur d'accent" />
               <WrapPanel>
                 <ItemsControl Focusable="False" ItemTemplate="{StaticResource AccentSwatch}" ItemsSource="{Binding Accents}">
@@ -360,47 +454,53 @@
                       Background="{DynamicResource InputBrush}"
                       CornerRadius="12"
                       Visibility="{Binding IsCustomColorOpen, Converter={StaticResource BoolToVisibility}}">
-                <presentation:ColorPicker Width="360" HorizontalAlignment="Left" SelectedColor="{Binding CustomColor, Mode=TwoWay}" />
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="360" />
+                  </Grid.ColumnDefinitions>
+                  <presentation:ColorPicker SelectedColor="{Binding CustomColor, Mode=TwoWay}" />
+                </Grid>
               </Border>
-              <TextBlock Style="{StaticResource Hint}" Text="La pastille multicolore garde la couleur de chaque catégorie (processeur en bleu, carte graphique en violet…)." TextWrapping="Wrap" />
+              <TextBlock Style="{StaticResource Hint}" Text="{Binding AccentHint}" TextWrapping="Wrap" />
 
               <TextBlock Style="{StaticResource FieldLabel}" Text="Police" />
               <ListBox AutomationProperties.Name="Police du widget" ItemsSource="{Binding FontOptions}" SelectedItem="{Binding SelectedFont, Mode=TwoWay}" Style="{StaticResource ChipList}">
                 <ListBox.ItemTemplate>
-                  <DataTemplate DataType="{x:Type local:FontOption}">
+                  <DataTemplate>
                     <TextBlock FontFamily="{Binding Family}" Text="{Binding Title}" AutomationProperties.Name="{Binding Title}" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
+              </StackPanel>
 
               <Grid Margin="0,8,0,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="150" />
                   <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="64" />
+                  <ColumnDefinition Width="82" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                   <RowDefinition Height="36" />
                   <RowDefinition Height="36" />
                   <RowDefinition Height="36" />
-                  <RowDefinition Height="36" />
+                  <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock VerticalAlignment="Center" Text="Fond de verre" />
                 <Slider Grid.Column="1" AutomationProperties.Name="Densité du fond" IsSnapToTickEnabled="True" LargeChange="0.1" Maximum="1" Minimum="0" SmallChange="0.05" Style="{StaticResource GlassSlider}" TickFrequency="0.05" Value="{Binding BackgroundOpacity, Mode=TwoWay}" />
-                <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource NumberText}" Text="{Binding BackgroundText}" />
+                <TextBox Grid.Column="2" Margin="10,0,0,0" AutomationProperties.Name="Densité du fond en pourcentage" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding BackgroundOpacity, Converter={StaticResource Measure}, ConverterParameter='%', UpdateSourceTrigger=Explicit}" />
 
                 <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="Arrondi des coins" />
                 <Slider Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Arrondi des coins" IsSnapToTickEnabled="True" LargeChange="4" Maximum="32" Minimum="0" SmallChange="1" Style="{StaticResource GlassSlider}" TickFrequency="1" Value="{Binding CornerRadius, Mode=TwoWay}" />
-                <TextBlock Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource NumberText}" Text="{Binding CornerText}" />
+                <TextBox Grid.Row="1" Grid.Column="2" Margin="10,0,0,0" AutomationProperties.Name="Arrondi en pixels" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding CornerRadius, Converter={StaticResource Measure}, ConverterParameter=px, UpdateSourceTrigger=Explicit}" />
 
                 <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="Opacité du widget" />
                 <Slider Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Opacité du widget" IsSnapToTickEnabled="True" LargeChange="0.1" Maximum="1" Minimum="0.2" SmallChange="0.05" Style="{StaticResource GlassSlider}" TickFrequency="0.05" Value="{Binding WidgetOpacity, Mode=TwoWay}" />
-                <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource NumberText}" Text="{Binding OpacityText}" />
+                <TextBox Grid.Row="2" Grid.Column="2" Margin="10,0,0,0" AutomationProperties.Name="Opacité en pourcentage" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding WidgetOpacity, Converter={StaticResource Measure}, ConverterParameter='%', UpdateSourceTrigger=Explicit}" />
 
-                <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="Taille" />
-                <Slider Grid.Row="3" Grid.Column="1" AutomationProperties.Name="Taille du widget" IsSnapToTickEnabled="True" LargeChange="0.25" Maximum="3" Minimum="0.5" SmallChange="0.05" Style="{StaticResource GlassSlider}" TickFrequency="0.05" Value="{Binding Scale, Mode=TwoWay}" />
-                <TextBlock Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource NumberText}" Text="{Binding ScaleText}" />
+                <TextBlock Grid.Row="3" Height="36" Padding="0,9,0,0" Text="Taille" Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}" />
+                <Slider Grid.Row="3" Grid.Column="1" AutomationProperties.Name="Taille du widget" IsSnapToTickEnabled="True" LargeChange="0.25" Maximum="3" Minimum="0.5" SmallChange="0.05" Style="{StaticResource GlassSlider}" TickFrequency="0.05" Value="{Binding Scale, Mode=TwoWay}" Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}" />
+                <TextBox Grid.Row="3" Grid.Column="2" Margin="10,0,0,0" AutomationProperties.Name="Taille en pourcentage" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding Scale, Converter={StaticResource Measure}, ConverterParameter='%', UpdateSourceTrigger=Explicit}" Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}" />
               </Grid>
 
               <CheckBox Margin="0,10,0,0" Content="Liseré autour du widget" IsChecked="{Binding ShowBorder, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
@@ -414,13 +514,15 @@
               <TextBlock Style="{StaticResource FieldLabel}" Text="Position par rapport aux fenêtres" />
               <WrapPanel>
                 <RadioButton Content="Sur le bureau (sous les fenêtres)" GroupName="WidgetLayer" IsChecked="{Binding LayerDesktop, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
-                <RadioButton Content="Normale" GroupName="WidgetLayer" IsChecked="{Binding LayerNormal, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
+                <RadioButton Content="Normale" GroupName="WidgetLayer" IsChecked="{Binding LayerNormal, Mode=TwoWay}" Style="{StaticResource ChipRadio}" Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}" />
                 <RadioButton Content="Toujours au premier plan" GroupName="WidgetLayer" IsChecked="{Binding LayerTopmost, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
               </WrapPanel>
               <CheckBox Margin="0,12,0,0" Content="Affiché sur le bureau" IsChecked="{Binding IsVisible, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
               <CheckBox Margin="0,10,0,0" Content="Verrouiller la position et la taille" IsChecked="{Binding IsLocked, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
-              <CheckBox Margin="0,10,0,0" Content="Laisser passer les clics (vers le bureau ou la fenêtre en dessous)" IsChecked="{Binding ClickThrough, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
-              <TextBlock Margin="50,4,0,0" Style="{StaticResource Hint}" Text="En mode édition, les clics ne traversent pas : le widget reste déplaçable." />
+              <StackPanel Visibility="{Binding IsVolume, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                <CheckBox Margin="0,10,0,0" Content="Laisser passer les clics (vers le bureau ou la fenêtre en dessous)" IsChecked="{Binding ClickThrough, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+                <TextBlock Margin="50,4,0,0" Style="{StaticResource Hint}" Text="En mode édition, les clics ne traversent pas : le widget reste déplaçable." />
+              </StackPanel>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -429,7 +531,7 @@
       <!-- Aperçu -->
       <Border Grid.Column="2" VerticalAlignment="Top" Padding="16" Style="{StaticResource GlassCard}">
         <StackPanel>
-          <TextBlock Style="{StaticResource SectionTitleText}" Text="Aperçu" />
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="{Binding PreviewTitle}" />
           <Border Margin="0,12,0,0" MinHeight="180" Padding="14" CornerRadius="12" ClipToBounds="True">
             <Border.Background>
               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -438,13 +540,31 @@
                 <GradientStop Offset="1" Color="#C98F6B" />
               </LinearGradientBrush>
             </Border.Background>
-            <Viewbox MaxHeight="440" Stretch="Uniform" StretchDirection="DownOnly">
-              <Border local:WidgetThemeScope.Theme="{Binding Preview.Theme}" Opacity="{Binding Preview.WidgetOpacity}">
-                <ContentPresenter Content="{Binding Preview}" />
-              </Border>
+            <Viewbox MaxHeight="440" Stretch="Uniform">
+              <Viewbox.Style>
+                <Style TargetType="Viewbox">
+                  <Setter Property="StretchDirection" Value="DownOnly" />
+                  <Style.Triggers>
+                    <!-- Un panneau est agrandi : ses éléments se placent plus précisément. -->
+                    <DataTrigger Binding="{Binding IsPanel}" Value="True">
+                      <Setter Property="StretchDirection" Value="Both" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Viewbox.Style>
+              <Grid>
+                <Border local:WidgetThemeScope.Theme="{Binding Preview.Theme}" Opacity="{Binding Preview.WidgetOpacity}">
+                  <ContentPresenter Content="{Binding Preview}" />
+                </Border>
+                <local:PanelDesigner AutomationProperties.Name="Disposition du panneau" Editor="{Binding Panel}" Visibility="{Binding IsPanel, Converter={StaticResource BoolToVisibility}}" />
+              </Grid>
             </Viewbox>
           </Border>
-          <TextBlock Style="{StaticResource Hint}" Text="Le widget du bureau change en même temps. Tout est enregistré automatiquement." TextWrapping="Wrap" />
+          <TextBlock Style="{StaticResource Hint}" Text="{Binding PreviewHint}" TextWrapping="Wrap" />
+          <StackPanel Margin="0,14,0,0" Visibility="{Binding HasSensors, Converter={StaticResource BoolToVisibility}}">
+            <CheckBox Content="Simuler les capteurs" IsChecked="{Binding IsSimulating, Mode=TwoWay}" IsEnabled="{Binding CanSimulate}" Style="{StaticResource SwitchToggle}" />
+            <TextBlock Margin="50,4,0,0" Style="{StaticResource Hint}" Text="Des valeurs inventées font bouger tous vos widgets, courbes comprises, au rythme d'actualisation choisi dans Paramètres. Désactivez-le pour revoir les vraies." TextWrapping="Wrap" />
+          </StackPanel>
         </StackPanel>
       </Border>
     </Grid>

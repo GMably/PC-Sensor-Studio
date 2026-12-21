@@ -1,0 +1,255 @@
+<UserControl x:Class="PcSensorStudio.App.Widgets.PanelElementsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PcSensorStudio.App.Widgets"
+             xmlns:presentation="clr-namespace:PcSensorStudio.App.Presentation"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:PanelEditorViewModel}">
+  <!-- Les styles FieldLabel et Hint viennent de l'éditeur (WidgetEditorView), d'où les références dynamiques. -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="ChoiceTitle">
+      <TextBlock Text="{Binding Title}" />
+    </DataTemplate>
+    <Style x:Key="PlaceButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+  </UserControl.Resources>
+
+  <StackPanel>
+    <TextBlock Style="{StaticResource SectionTitleText}" Text="Éléments du panneau" />
+    <TextBlock Margin="0,10,0,0"
+               Style="{StaticResource BodyText}"
+               Text="Le panneau est vide : ajoutez un texte, l'heure, ou un capteur avec la recherche plus bas."
+               TextWrapping="Wrap"
+               Visibility="{Binding HasEntries, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+    <ListBox Margin="0,10,0,0"
+             AutomationProperties.Name="Éléments du panneau"
+             ItemsSource="{Binding Entries}"
+             SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+             Style="{StaticResource ChipList}">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="{x:Type local:PanelEntry}">
+          <StackPanel Orientation="Horizontal" AutomationProperties.Name="{Binding Title}">
+            <TextBlock Margin="0,0,7,0" Style="{StaticResource IconText}" FontSize="12" Text="{Binding Glyph}" />
+            <TextBlock MaxWidth="180" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <WrapPanel Margin="0,4,0,0">
+      <Button AutomationProperties.Name="Ajouter un texte" Command="{Binding AddTextCommand}" Style="{StaticResource PlaceButton}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Margin="0,0,7,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
+          <TextBlock Text="Texte" />
+        </StackPanel>
+      </Button>
+      <Button AutomationProperties.Name="Ajouter l'heure ou la date" Command="{Binding AddClockCommand}" Style="{StaticResource PlaceButton}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Margin="0,0,7,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
+          <TextBlock Text="Heure ou date" />
+        </StackPanel>
+      </Button>
+    </WrapPanel>
+
+    <!-- Élément choisi -->
+    <Border Margin="0,10,0,0"
+            Padding="16,12,16,14"
+            Background="{DynamicResource InputBrush}"
+            CornerRadius="12"
+            Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+      <StackPanel>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button AutomationProperties.Name="Dupliquer cet élément" Command="{Binding DuplicateCommand}" Content="&#xE8C8;" Style="{StaticResource IconButton}" ToolTip="Dupliquer" />
+            <Button AutomationProperties.Name="Retirer cet élément" Command="{Binding RemoveCommand}" Content="&#xE74D;" Style="{StaticResource IconButton}" ToolTip="Retirer du panneau" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Selected.Title}" TextTrimming="CharacterEllipsis" />
+            <TextBlock FontSize="11.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       Text="{Binding Selected.Source}"
+                       TextTrimming="CharacterEllipsis"
+                       Visibility="{Binding Selected.Source, Converter={StaticResource TextToVisibility}}" />
+          </StackPanel>
+        </DockPanel>
+
+        <StackPanel DataContext="{Binding Selected}">
+          <!-- Capteur -->
+          <StackPanel Visibility="{Binding IsSensor, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Affichage" />
+            <ListBox AutomationProperties.Name="Affichage du capteur" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding Displays}" SelectedItem="{Binding SelectedDisplay, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsValue, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Style="{DynamicResource FieldLabel}" Text="Texte avant" />
+                <TextBox AutomationProperties.Name="Texte avant la valeur" MaxLength="40" Style="{StaticResource InputBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Style="{DynamicResource FieldLabel}" Text="Texte après" />
+                <TextBox AutomationProperties.Name="Texte après la valeur" MaxLength="40" Style="{StaticResource InputBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Chiffres après la virgule" />
+            <ListBox AutomationProperties.Name="Chiffres après la virgule" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding DecimalOptions}" SelectedItem="{Binding SelectedDecimals, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+            <CheckBox Margin="0,6,0,0" Content="Afficher l'unité" IsChecked="{Binding ShowUnit, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <CheckBox Margin="0,10,0,0" Content="Garder l'unité de HWiNFO (MB au lieu de GB)" IsChecked="{Binding KeepUnit, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+          </StackPanel>
+
+          <!-- Texte fixe -->
+          <StackPanel Visibility="{Binding IsFixedText, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Texte affiché" />
+            <TextBox AutomationProperties.Name="Texte affiché" MaxLength="80" Style="{StaticResource InputBox}" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+          </StackPanel>
+
+          <!-- Heure et date -->
+          <StackPanel Visibility="{Binding IsClock, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Format" />
+            <ListBox AutomationProperties.Name="Format de l'heure ou de la date" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+            <TextBox Margin="0,2,0,0" AutomationProperties.Name="Format personnalisé" MaxLength="40" Style="{StaticResource InputBox}" Text="{Binding Format, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+            <TextBlock Style="{DynamicResource Hint}" Text="Format libre : HH heure, mm minutes, ss secondes, dddd jour, d numéro du jour, MMMM mois, yyyy année." TextWrapping="Wrap" />
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Majuscules" />
+            <ListBox AutomationProperties.Name="Majuscules" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding Cases}" SelectedItem="{Binding SelectedCase, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+          </StackPanel>
+
+          <!-- Style du texte -->
+          <StackPanel Visibility="{Binding HasText, Converter={StaticResource BoolToVisibility}}">
+            <Grid Margin="0,12,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="82" />
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" Text="Taille du texte" />
+              <Slider Grid.Column="1" AutomationProperties.Name="Taille du texte" IsSnapToTickEnabled="True" LargeChange="4" Maximum="96" Minimum="6" SmallChange="0.5" Style="{StaticResource GlassSlider}" TickFrequency="0.5" Value="{Binding FontSize, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Margin="10,0,0,0" AutomationProperties.Name="Taille du texte en pixels" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding FontSize, Converter={StaticResource Measure}, ConverterParameter=px, UpdateSourceTrigger=Explicit}" />
+            </Grid>
+            <CheckBox Margin="0,8,0,0" Content="Gras" IsChecked="{Binding Bold, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Police" />
+            <ListBox AutomationProperties.Name="Police de l'élément" ItemsSource="{Binding FontOptions}" SelectedItem="{Binding SelectedFont, Mode=TwoWay}" Style="{StaticResource ChipList}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock FontFamily="{Binding Family}" Text="{Binding Title}" AutomationProperties.Name="{Binding Title}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+
+          <!-- Style de la courbe -->
+          <StackPanel Visibility="{Binding IsGraph, Converter={StaticResource BoolToVisibility}}">
+            <CheckBox Margin="0,12,0,0" Content="Courbe lissée" IsChecked="{Binding Smooth, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <CheckBox Margin="0,10,0,0" Content="Dégradé sous la courbe" IsChecked="{Binding Fill, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <Grid Margin="0,8,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="82" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="36" />
+              </Grid.RowDefinitions>
+              <TextBlock VerticalAlignment="Center" Text="Trait" />
+              <Slider Grid.Column="1" AutomationProperties.Name="Épaisseur du trait" IsSnapToTickEnabled="True" LargeChange="1" Maximum="8" Minimum="0.5" SmallChange="0.5" Style="{StaticResource GlassSlider}" TickFrequency="0.5" Value="{Binding Thickness, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Margin="10,0,0,0" AutomationProperties.Name="Épaisseur du trait en pixels" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding Thickness, Converter={StaticResource Measure}, ConverterParameter=px, UpdateSourceTrigger=Explicit}" />
+              <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="Dégradé" />
+              <Slider Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Intensité du dégradé" IsEnabled="{Binding Fill}" IsSnapToTickEnabled="True" LargeChange="0.1" Maximum="1" Minimum="0" SmallChange="0.05" Style="{StaticResource GlassSlider}" TickFrequency="0.05" Value="{Binding FillOpacity, Mode=TwoWay}" />
+              <TextBox Grid.Row="1" Grid.Column="2" Margin="10,0,0,0" IsEnabled="{Binding Fill}" AutomationProperties.Name="Intensité du dégradé en pourcentage" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource ValueBox}" Text="{Binding FillOpacity, Converter={StaticResource Measure}, ConverterParameter='%', UpdateSourceTrigger=Explicit}" />
+            </Grid>
+
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Échelle : ce que représente la hauteur" />
+            <WrapPanel>
+              <RadioButton Content="Automatique" GroupName="GraphScale" IsChecked="{Binding AutoScale, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
+              <RadioButton Content="À moi de choisir" GroupName="GraphScale" IsChecked="{Binding CustomScale, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
+            </WrapPanel>
+            <Grid Margin="0,8,0,0" Visibility="{Binding CustomScale, Converter={StaticResource BoolToVisibility}}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MaxWidth="100" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MaxWidth="100" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="Tout en bas" />
+              <TextBox Grid.Column="1" AutomationProperties.Name="Valeur en bas de la courbe" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding ScaleMinimum, Converter={StaticResource Measure}, UpdateSourceTrigger=Explicit}" />
+              <TextBlock Grid.Column="3" Margin="0,0,8,0" VerticalAlignment="Center" Text="Tout en haut" />
+              <TextBox Grid.Column="4" AutomationProperties.Name="Valeur en haut de la courbe" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding ScaleMaximum, Converter={StaticResource Measure}, UpdateSourceTrigger=Explicit}" />
+              <TextBlock Grid.Column="5" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding ScaleUnit}" />
+            </Grid>
+            <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="{Binding ScaleError}" TextWrapping="Wrap" Visibility="{Binding ScaleError, Converter={StaticResource TextToVisibility}}" />
+            <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Visibility="{Binding Value.GraphTopText, Converter={StaticResource TextToVisibility}, FallbackValue=Collapsed}">
+              <TextBlock.Text>
+                <MultiBinding StringFormat="En ce moment : tout en bas {0}, tout en haut {1}.">
+                  <Binding Path="Value.GraphBottomText" />
+                  <Binding Path="Value.GraphTopText" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+            <TextBlock Style="{DynamicResource Hint}"
+                       Text="Automatique : de 0 à 100 pour les pourcentages, de 0 à la mémoire totale pour la RAM et la vRAM, au plus près des valeurs pour les températures, fréquences et tensions, et de 0 au chiffre rond au-dessus du maximum visible pour le reste (watts, FPS…)."
+                       TextWrapping="Wrap"
+                       Visibility="{Binding AutoScale, Converter={StaticResource BoolToVisibility}}" />
+          </StackPanel>
+
+          <!-- Couleur -->
+          <TextBlock Style="{DynamicResource FieldLabel}" Text="Couleur (celles du thème, ou la vôtre)" />
+          <ListBox AutomationProperties.Name="Couleur de l'élément" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColor, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="360" />
+            </Grid.ColumnDefinitions>
+            <presentation:ColorPicker Margin="0,6,0,0"
+                                      SelectedColor="{Binding CustomColor, Mode=TwoWay}"
+                                      Visibility="{Binding IsCustomColor, Converter={StaticResource BoolToVisibility}}" />
+          </Grid>
+
+          <!-- Place -->
+          <TextBlock Style="{DynamicResource FieldLabel}" Text="Placer dans le panneau" />
+          <WrapPanel>
+            <Button Command="{Binding PlaceLeftCommand}" Content="Gauche" Style="{StaticResource PlaceButton}" />
+            <Button Command="{Binding PlaceCenterCommand}" Content="Centre" Style="{StaticResource PlaceButton}" />
+            <Button Command="{Binding PlaceRightCommand}" Content="Droite" Style="{StaticResource PlaceButton}" />
+            <Button Margin="10,0,6,6" Command="{Binding PlaceTopCommand}" Content="Haut" Style="{StaticResource PlaceButton}" />
+            <Button Command="{Binding PlaceMiddleCommand}" Content="Milieu" Style="{StaticResource PlaceButton}" />
+            <Button Command="{Binding PlaceBottomCommand}" Content="Bas" Style="{StaticResource PlaceButton}" />
+          </WrapPanel>
+          <StackPanel Visibility="{Binding HasText, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{DynamicResource FieldLabel}" Text="Côté fixe" />
+            <ListBox AutomationProperties.Name="Côté fixe" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding Alignments}" SelectedItem="{Binding SelectedAlignment, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+            <TextBlock Margin="0,0,0,0" Style="{DynamicResource Hint}" Text="Ce côté ne bouge pas quand la valeur s'allonge (9 % puis 100 %)." TextWrapping="Wrap" />
+          </StackPanel>
+          <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" MaxWidth="80" />
+              <ColumnDefinition Width="16" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" MaxWidth="80" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="Horizontal" />
+            <TextBox Grid.Column="1" AutomationProperties.Name="Position horizontale" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding X, UpdateSourceTrigger=LostFocus}" />
+            <TextBlock Grid.Column="3" Margin="0,0,8,0" VerticalAlignment="Center" Text="Vertical" />
+            <TextBox Grid.Column="4" AutomationProperties.Name="Position verticale" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" />
+            <TextBlock Grid.Row="1" Margin="0,8,8,0" VerticalAlignment="Center" Text="Largeur" Visibility="{Binding HasSize, Converter={StaticResource BoolToVisibility}}" />
+            <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" AutomationProperties.Name="Largeur de l'élément" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding Width, UpdateSourceTrigger=LostFocus}" Visibility="{Binding HasSize, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Margin="0,8,8,0" VerticalAlignment="Center" Text="Hauteur" Visibility="{Binding HasSize, Converter={StaticResource BoolToVisibility}}" />
+            <TextBox Grid.Row="1" Grid.Column="4" Margin="0,8,0,0" AutomationProperties.Name="Hauteur de l'élément" presentation:CommitOnEnter.IsEnabled="True" Style="{StaticResource InputBox}" Text="{Binding Height, UpdateSourceTrigger=LostFocus}" Visibility="{Binding HasSize, Converter={StaticResource BoolToVisibility}}" />
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

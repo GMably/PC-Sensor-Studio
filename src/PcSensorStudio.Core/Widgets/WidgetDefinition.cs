@@ -20,6 +20,15 @@ public enum WidgetKind
 
     /// <summary>Widget libre : chaque capteur choisit son affichage (valeur, barre ou courbe).</summary>
     Custom,
+
+    /// <summary>Panneau : capteurs, textes, dates et courbes placés librement dans un même cadre.</summary>
+    Panel,
+
+    /// <summary>Fond : un simple rectangle, toujours derrière les autres widgets.</summary>
+    Backdrop,
+
+    /// <summary>Volume de Windows : une barre qui se règle à la molette.</summary>
+    Volume,
 }
 
 /// <summary>Affichage d'un capteur dans un widget personnalisé.</summary>
@@ -67,6 +76,9 @@ public enum WidgetItemKind
 
     /// <summary>Heure et date du système.</summary>
     Clock,
+
+    /// <summary>Texte fixe (panneaux seulement).</summary>
+    Text,
 }
 
 /// <summary>
@@ -79,7 +91,7 @@ public sealed record WidgetItem
     /// <summary>Identifiant stable du relevé (forme texte de <see cref="Sensors.ReadingKey"/>).</summary>
     public string? Sensor { get; init; }
 
-    /// <summary>Libellé affiché. Vide : le libellé du capteur est utilisé.</summary>
+    /// <summary>Libellé affiché (ou le texte lui-même, pour un texte fixe). Vide : le libellé du capteur est utilisé.</summary>
     public string? Label { get; init; }
 
     /// <summary>
@@ -91,8 +103,11 @@ public sealed record WidgetItem
     /// <summary>Libellé d'origine du relevé, mémorisé pour la même raison.</summary>
     public string? LabelHint { get; init; }
 
-    /// <summary>Affichage du capteur (widgets personnalisés seulement).</summary>
+    /// <summary>Affichage du capteur (widgets personnalisés et panneaux seulement).</summary>
     public WidgetItemDisplay Display { get; init; }
+
+    /// <summary>Place et présentation dans un panneau (vide pour les autres types de widgets).</summary>
+    public PanelElement? Panel { get; init; }
 
     public static WidgetItem Clock() => new() { Kind = WidgetItemKind.Clock };
 }
@@ -106,7 +121,7 @@ public sealed record WidgetDefinition
     public const double MaxScale = 3.0;
 
     /// <summary>Durées proposées pour les courbes, en secondes.</summary>
-    public static readonly IReadOnlyList<int> HistoryDurations = [60, 300, 900, 3600];
+    public static readonly IReadOnlyList<int> HistoryDurations = [60, 300, 600, 900, 1800, 3600];
 
     /// <summary>Nombre maximal d'éléments dans un widget.</summary>
     public const int MaxItems = 32;
@@ -146,6 +161,12 @@ public sealed record WidgetDefinition
     /// <summary>Opacité globale du widget (0,2 à 1).</summary>
     public double Opacity { get; init; } = 1.0;
 
+    /// <summary>Largeur à 100 % (panneaux, fonds et volume ; les autres widgets s'adaptent à leur contenu).</summary>
+    public double? Width { get; init; }
+
+    /// <summary>Hauteur à 100 % (panneaux, fonds et volume).</summary>
+    public double? Height { get; init; }
+
     /// <summary>Éléments affichés, dans l'ordre.</summary>
     public IReadOnlyList<WidgetItem> Items { get; init; } = [];
 
@@ -162,7 +183,45 @@ public sealed record WidgetDefinition
     public WidgetAppearance Appearance { get; init; } = new();
 
     /// <summary>Ramène chaque valeur dans un intervalle valide.</summary>
-    public WidgetDefinition Normalize() => this with
+    public WidgetDefinition Normalize() => NormalizeCommon().NormalizePanel();
+
+    private WidgetDefinition NormalizePanel()
+    {
+        switch (Kind)
+        {
+            case WidgetKind.Panel:
+                var width = PanelLayout.CleanWidth(Width);
+                var (items, height) = PanelLayout.Place(Items, width, PanelLayout.CleanHeight(Height));
+                return this with { Width = width, Height = height, Items = items };
+
+            case WidgetKind.Backdrop:
+                // Un fond n'a ni contenu ni échelle : il est étiré directement à la taille voulue. Il ne peut pas être
+                // une fenêtre ordinaire, qui passerait devant les panneaux au premier clic.
+                return this with
+                {
+                    Width = PanelLayout.CleanWidth(Width),
+                    Height = PanelLayout.CleanHeight(Height),
+                    Scale = 1.0,
+                    Items = [],
+                    Layer = Layer == WidgetLayer.Normal ? WidgetLayer.Desktop : Layer,
+                };
+
+            case WidgetKind.Volume:
+                // Il se règle à la souris : les clics ne peuvent pas le traverser.
+                return this with
+                {
+                    Width = PanelLayout.CleanWidth(Width),
+                    Height = PanelLayout.CleanHeight(Height ?? PanelLayout.VolumeHeight),
+                    Items = [],
+                    ClickThrough = false,
+                };
+
+            default:
+                return this;
+        }
+    }
+
+    private WidgetDefinition NormalizeCommon() => this with
     {
         Kind = Enum.IsDefined(Kind) ? Kind : WidgetKind.Text,
         Layer = Enum.IsDefined(Layer) ? Layer : WidgetLayer.Desktop,
@@ -230,6 +289,9 @@ public sealed record WidgetAppearance
     /// <summary>Densité du fond de verre (0 : aucun fond, seulement le texte ; 1 : fond normal).</summary>
     public double BackgroundOpacity { get; init; } = 1.0;
 
+    /// <summary>Couleur du fond « #RRVVBB » (panneaux, fonds et volume). Vide : celle du thème.</summary>
+    public string? BackgroundColor { get; init; }
+
     /// <summary>Arrondi des coins, en pixels.</summary>
     public double CornerRadius { get; init; } = DefaultCornerRadius;
 
@@ -241,6 +303,7 @@ public sealed record WidgetAppearance
         Theme = Enum.IsDefined(Theme) ? Theme : WidgetTheme.Auto,
         Accent = IsColor(Accent) ? Accent!.ToUpperInvariant() : null,
         FontFamily = WidgetDefinition.CleanText(FontFamily),
+        BackgroundColor = IsColor(BackgroundColor) ? BackgroundColor!.ToUpperInvariant() : null,
         BackgroundOpacity = double.IsFinite(BackgroundOpacity) ? Math.Clamp(Math.Round(BackgroundOpacity, 2), 0, 1) : 1.0,
         CornerRadius = double.IsFinite(CornerRadius) ? Math.Clamp(Math.Round(CornerRadius), 0, MaxCornerRadius) : DefaultCornerRadius,
     };

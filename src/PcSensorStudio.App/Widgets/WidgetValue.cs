@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows.Media;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Presentation;
+using PcSensorStudio.App.Services;
 using PcSensorStudio.Core.Formatting;
 using PcSensorStudio.Core.History;
 using PcSensorStudio.Core.Sensors;
@@ -32,6 +33,8 @@ public sealed class WidgetValue : ObservableObject
     private double[]? _graphPoints;
     private string _graphTopText = string.Empty;
     private string _graphBottomText = string.Empty;
+    private double? _capacity;
+    private (string Label, string Unit, double Minimum, double Maximum)? _describedInToolTip;
 
     public WidgetValue(WidgetItem item)
     {
@@ -53,6 +56,9 @@ public sealed class WidgetValue : ObservableObject
     /// l'échelle est évidente (pourcentages, températures).
     /// </summary>
     public bool ForceBar { get; init; }
+
+    /// <summary>Le minimum, la moyenne et le maximum sont affichés (sinon, leurs textes ne sont pas préparés).</summary>
+    public bool ShowsStatistics { get; init; }
 
     /// <summary>Relevé trouvé lors de la dernière mise à jour (null s'il est introuvable).</summary>
     public SensorReading? Reading { get; private set; }
@@ -149,6 +155,15 @@ public sealed class WidgetValue : ObservableObject
         private set => SetProperty(ref _graphBottomText, value);
     }
 
+    /// <summary>Mémoire totale, quand le capteur est une quantité de mémoire (dans l'unité du relevé).</summary>
+    public double? Capacity => _capacity;
+
+    /// <summary>Bas et haut de la courbe choisis dans l'éditeur (vide : échelle automatique).</summary>
+    public (double? Minimum, double? Maximum) ScaleOverride { get; set; }
+
+    /// <summary>Bas et haut de la courbe affichée, dans l'unité de HWiNFO (null : pas encore de courbe).</summary>
+    public (double Minimum, double Maximum)? GraphRange { get; private set; }
+
     /// <summary>Couleur d'accent imposée par l'apparence du widget (null : couleur de la catégorie).</summary>
     public void SetAccentOverride(Brush? accent)
     {
@@ -173,20 +188,60 @@ public sealed class WidgetValue : ObservableObject
     }
 
     /// <summary>Recalcule la courbe sur la durée choisie, à partir de l'historique enregistré par l'application.</summary>
-    public void UpdateGraph(SensorHistory history, DateTime now, TimeSpan duration, int points)
+    /// <param name="history">Historique des mesures.</param>
+    /// <param name="now">Fin de la période affichée.</param>
+    /// <param name="duration">Durée affichée.</param>
+    /// <param name="points">Nombre de points de la courbe.</param>
+    /// <param name="keepPeaks">
+    /// Garde les pics au lieu de faire des moyennes, et relie les points de part et d'autre d'un intervalle isolé sans
+    /// mesure (intervalle à peine plus long que la cadence des mesures). Une vraie interruption reste un trou.
+    /// </param>
+    public void UpdateGraph(SensorHistory history, DateTime now, TimeSpan duration, int points, bool keepPeaks = false)
     {
         var series = _resolvedKey is { } key ? history.Get(key) : null;
         var from = now - duration;
         if (series?.Range(from) is not { } range || Reading is not { } reading)
         {
-            GraphPoints = null;
-            GraphTopText = string.Empty;
-            GraphBottomText = string.Empty;
+            ClearGraph();
             return;
         }
 
-        var (minimum, maximum) = GraphScale.For(reading.Unit, range.Minimum, range.Maximum);
-        var values = series.Resample(from, now, points);
+        var values = series.Resample(from, now, points, keepPeaks);
+        if (keepPeaks)
+        {
+            BridgeSingleGaps(values);
+        }
+
+        ShowGraph(values, reading, range.Minimum, range.Maximum);
+    }
+
+    /// <summary>Courbe de valeurs inventées : une étape par point (voir <see cref="SensorSimulator"/>).</summary>
+    public void SimulateGraph(long step, int points)
+    {
+        if (Reading is not { } reading)
+        {
+            ClearGraph();
+            return;
+        }
+
+        var values = SensorSimulator.Series(reading, _capacity, step, points);
+        ShowGraph(values, reading, values.Min(), values.Max());
+    }
+
+    private void ClearGraph()
+    {
+        GraphPoints = null;
+        GraphRange = null;
+        GraphTopText = string.Empty;
+        GraphBottomText = string.Empty;
+    }
+
+    private void ShowGraph(double[] values, SensorReading reading, double lowest, double highest)
+    {
+        var (minimum, maximum) = GraphScale.Override(
+            GraphScale.For(reading.Unit, lowest, highest, _capacity),
+            ScaleOverride.Minimum,
+            ScaleOverride.Maximum);
         var span = maximum - minimum;
         for (var i = 0; i < values.Length; i++)
         {
@@ -196,7 +251,13 @@ public sealed class WidgetValue : ObservableObject
             }
         }
 
-        GraphPoints = values;
+        // Sur une longue durée, la courbe reste souvent la même plusieurs secondes : elle n'est alors pas redessinée.
+        if (GraphPoints is not { } current || !current.AsSpan().SequenceEqual(values))
+        {
+            GraphPoints = values;
+        }
+
+        GraphRange = (minimum, maximum);
         var culture = CultureInfo.CurrentCulture;
         GraphTopText = FormatScale(maximum, reading.Unit, culture);
         GraphBottomText = FormatScale(minimum, reading.Unit, culture);
@@ -233,16 +294,42 @@ public sealed class WidgetValue : ObservableObject
         // Barre de remplissage : seulement quand l'échelle est évidente (0 à 100 % ou 0 à 100 °C),
         // sauf si le widget la demande (échelle alors déterminée comme pour une jauge).
         ShowBar = ForceBar || reading.Unit is "%" or "°C";
-        var (barMinimum, barMaximum) = reading.Unit is "%" or "°C" ? (0.0, 100.0) : GaugeRange.For(reading);
+        var (barMinimum, barMaximum) = reading.Unit is "%" or "°C" ? (0.0, 100.0) : GaugeRange.For(reading, maximum: _capacity);
         Fraction = ShowBar ? GaugeRange.Fraction(reading.Value, barMinimum, barMaximum) : 0;
 
-        MinimumText = FormatHumanized(reading.Minimum, reading.Unit, culture);
-        AverageText = FormatHumanized(reading.Average, reading.Unit, culture);
-        MaximumText = FormatHumanized(reading.Maximum, reading.Unit, culture);
+        if (ShowsStatistics)
+        {
+            MinimumText = FormatHumanized(reading.Minimum, reading.Unit, culture);
+            AverageText = FormatHumanized(reading.Average, reading.Unit, culture);
+            MaximumText = FormatHumanized(reading.Maximum, reading.Unit, culture);
+        }
 
-        ToolTip = string.Create(
-            culture,
-            $"{reading.Label}\nMin. {ValueFormatter.FormatValue(reading.Minimum, reading.Unit, culture)} · Max. {ValueFormatter.FormatValue(reading.Maximum, reading.Unit, culture)} {ValueFormatter.FormatUnit(reading.Unit)}");
+        // Le minimum et le maximum changent rarement : l'infobulle n'est réécrite que dans ce cas.
+        var described = (reading.Label, reading.Unit, reading.Minimum, reading.Maximum);
+        if (_describedInToolTip != described)
+        {
+            _describedInToolTip = described;
+            ToolTip = string.Create(
+                culture,
+                $"{reading.Label}\nMin. {ValueFormatter.FormatValue(reading.Minimum, reading.Unit, culture)} · Max. {ValueFormatter.FormatValue(reading.Maximum, reading.Unit, culture)} {ValueFormatter.FormatUnit(reading.Unit)}");
+        }
+    }
+
+    private static void BridgeSingleGaps(double[] values)
+    {
+        for (var i = 1; i < values.Length - 1; i++)
+        {
+            if (double.IsNaN(values[i]) && !double.IsNaN(values[i - 1]) && !double.IsNaN(values[i + 1]))
+            {
+                values[i] = (values[i - 1] + values[i + 1]) / 2;
+            }
+        }
+
+        // Dernier intervalle, tout juste commencé : la courbe va quand même jusqu'au bord.
+        if (values.Length > 1 && double.IsNaN(values[^1]))
+        {
+            values[^1] = values[^2];
+        }
     }
 
     private SensorReading? Resolve(SensorSnapshot snapshot)
@@ -251,7 +338,9 @@ public sealed class WidgetValue : ObservableObject
         if (snapshot.LayoutVersion != _resolvedLayout)
         {
             _resolvedLayout = snapshot.LayoutVersion;
-            _resolvedKey = WidgetItemFactory.Resolve(snapshot, Item)?.Key;
+            var resolved = WidgetItemFactory.Resolve(snapshot, Item);
+            _resolvedKey = resolved?.Key;
+            _capacity = resolved is null ? null : MemoryCapacity.For(snapshot, resolved, VideoMemory.Megabytes);
         }
 
         return _resolvedKey is { } key && snapshot.TryGetReading(key, out var reading) ? reading : null;
@@ -284,6 +373,7 @@ public sealed class WidgetValue : ObservableObject
         UnitText = string.Empty;
         IsAvailable = false;
         Fraction = 0;
+        _describedInToolTip = null;
         ToolTip = $"{Label}\n{reason}";
     }
 }

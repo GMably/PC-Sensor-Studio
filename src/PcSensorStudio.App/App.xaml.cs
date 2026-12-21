@@ -35,11 +35,25 @@ public partial class App : Application
     private Shell.MainWindow? _mainWindow;
     private MainViewModel? _mainViewModel;
     private bool _exiting;
-    private readonly SharingAlertTracker _sharingAlerts = new();
+
+    /// <summary>
+    /// Version Dev relancée par le mode live : la fenêtre s'ouvre derrière les autres, sans interrompre
+    /// l'utilisateur. Sans effet sur la version installée.
+    /// </summary>
+    private static bool OpensBehindOtherWindows =>
+#if DEBUG
+        Environment.GetEnvironmentVariable("PCSENSORSTUDIO_BEHIND") == "1";
+#else
+        false;
+#endif
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+#if DEBUG
+        TestCapture.StartIfTesting();
+#endif
 
         var background = e.Args.Any(a => string.Equals(a, StartupRegistration.BackgroundArgument, StringComparison.OrdinalIgnoreCase));
         _instance = SingleInstance.TryAcquire(askToShow: !background);
@@ -63,17 +77,21 @@ public partial class App : Application
 
         _settings = new SettingsService(new JsonSettingsStore(AppPaths.SettingsFile));
         _themes = new ThemeManager();
-        _themes.Apply(_settings.Current.Theme);
+        _themes.Apply(_settings.Current);
+        FontLibrary.Initialize(_settings);
 
         _source = new HwinfoSensorSource(TimeSpan.FromMilliseconds(_settings.Current.RefreshIntervalMs));
         _source.StatusChanged += (_, status) => AppLog.Info($"HWiNFO : {status.State} — {status.Message}");
+#if DEBUG
+        _hub = new SensorHub(TestCapture.Wrap(_source), Dispatcher);
+#else
         _hub = new SensorHub(_source, Dispatcher);
+#endif
         _hub.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(SensorHub.Status))
             {
                 UpdateTrayToolTip();
-                NotifySharingChange();
             }
         };
 
@@ -98,7 +116,7 @@ public partial class App : Application
         // Sans icône près de l'horloge, l'application ne serait plus accessible : la fenêtre s'ouvre toujours.
         if (!background || _tray is not { IsCreated: true })
         {
-            ShowMainWindow();
+            ShowMainWindow(behindOtherWindows: OpensBehindOtherWindows);
         }
     }
 
@@ -110,6 +128,7 @@ public partial class App : Application
         _tray?.Dispose();
         _hub?.Dispose();
         _source?.Dispose();
+        SystemVolume.Close();
         if (_instance is not null)
         {
             AppLog.Info("Arrêt de PC Sensor Studio.");
@@ -127,7 +146,9 @@ public partial class App : Application
     }
 
     /// <summary>Affiche la fenêtre principale (la crée si elle a été fermée).</summary>
-    private void ShowMainWindow()
+    private void ShowMainWindow() => ShowMainWindow(behindOtherWindows: false);
+
+    private void ShowMainWindow(bool behindOtherWindows)
     {
         if (_exiting || _hub is null || _settings is null || _themes is null || _widgets is null || _startup is null)
         {
@@ -142,7 +163,14 @@ public partial class App : Application
             _mainWindow = new Shell.MainWindow(_themes) { DataContext = _mainViewModel };
             _mainWindow.Closed += OnMainWindowClosed;
             MainWindow = _mainWindow;
+            _mainWindow.ShowActivated = !behindOtherWindows;
             _mainWindow.Show();
+        }
+
+        if (behindOtherWindows)
+        {
+            WindowEffects.SendToBack(_mainWindow);
+            return;
         }
 
         if (_mainWindow.WindowState == WindowState.Minimized)
@@ -212,7 +240,7 @@ public partial class App : Application
     private ContextMenu CreateTrayMenu()
     {
         var menu = new ContextMenu();
-        menu.Items.Add(new MenuItem { Header = "PC Sensor Studio", Style = (Style)FindResource("MenuHeaderItem") });
+        menu.Items.Add(new MenuItem { Header = AppPaths.AppName, Style = (Style)FindResource("MenuHeaderItem") });
         menu.Items.Add(MenuEntry("Ouvrir PC Sensor Studio", "\uE80F", ShowMainWindow));
         menu.Items.Add(new Separator());
 
@@ -241,57 +269,25 @@ public partial class App : Application
         return item;
     }
 
-    /// <summary>
-    /// Prévient quand HWiNFO coupe le partage de ses données (une fois par coupure) et quand elles reviennent :
-    /// sans cela, seuls les « — » des widgets le montreraient.
-    /// </summary>
-    private void NotifySharingChange()
-    {
-        if (_hub is null || _tray is not { IsCreated: true })
-        {
-            return;
-        }
-
-        var alert = _sharingAlerts.Next(_hub.Status.State);
-        if (alert == SharingAlert.None || _settings?.Current.NotifySharingChanges == false)
-        {
-            return;
-        }
-
-        AppLog.Info(alert == SharingAlert.Stopped ? "Notification : partage HWiNFO coupé." : "Notification : données HWiNFO revenues.");
-        if (alert == SharingAlert.Stopped)
-        {
-            _tray.ShowNotification(
-                "HWiNFO ne partage plus ses données",
-                "Dans HWiNFO : Settings, cochez « Shared Memory Support », puis OK. "
-                + "Les widgets reprendront tout seuls. (Version gratuite de HWiNFO : à refaire toutes les 12 heures.)",
-                warning: true);
-        }
-        else
-        {
-            _tray.ShowNotification(
-                "Données HWiNFO de retour",
-                "Le partage des capteurs est réactivé : les widgets sont de nouveau à jour.",
-                warning: false);
-        }
-    }
-
     private void UpdateTrayToolTip()
     {
         if (_tray is not null && _hub is not null)
         {
-            _tray.ToolTip = $"PC Sensor Studio · HWiNFO : {Palette.ShortTextOf(_hub.Status.State).ToLowerInvariant()}";
+            _tray.ToolTip = $"{AppPaths.AppName} · HWiNFO : {Palette.ShortTextOf(_hub.Status.State).ToLowerInvariant()}";
         }
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         AppLog.Error("Erreur dans l'interface.", e.Exception);
-        MessageBox.Show(
-            $"Une erreur inattendue s'est produite :\n\n{e.Exception.Message}\n\nLe détail est enregistré dans le journal :\n{AppLog.FilePath}",
-            "PC Sensor Studio",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
         e.Handled = true;
+
+        const string title = "Une erreur inattendue s'est produite";
+        var message = $"{e.Exception.Message}\n\nLe détail est enregistré dans le journal :\n{AppLog.FilePath}";
+        if (!AppDialog.TryShowError(title, message))
+        {
+            // Fenêtre principale fermée : seul Windows peut encore afficher le message.
+            MessageBox.Show($"{title}\n\n{message}", AppPaths.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 }

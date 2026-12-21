@@ -48,6 +48,36 @@ public static class ColorMath
     /// <summary>Code « #RRVVBB » de composantes rouge, vert, bleu.</summary>
     public static string ToHex(byte r, byte g, byte b) => string.Create(CultureInfo.InvariantCulture, $"#{r:X2}{g:X2}{b:X2}");
 
+    /// <summary>Luminance relative (WCAG), de 0 (noir) à 1 (blanc).</summary>
+    public static double Luminance(string color)
+    {
+        static double Linear(byte channel)
+        {
+            var v = channel / 255.0;
+            return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+        }
+
+        var (r, g, b) = ToRgb(color);
+        return (0.2126 * Linear(r)) + (0.7152 * Linear(g)) + (0.0722 * Linear(b));
+    }
+
+    /// <summary>Contraste entre deux couleurs (WCAG), de 1 (identiques) à 21 (noir sur blanc).</summary>
+    public static double Contrast(string first, string second)
+    {
+        double a = Luminance(first), b = Luminance(second);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    /// <summary>Mélange de deux couleurs : 0 donne la première, 1 la seconde.</summary>
+    public static string Mix(string first, string second, double amount)
+    {
+        var (r1, g1, b1) = ToRgb(first);
+        var (r2, g2, b2) = ToRgb(second);
+        var t = Math.Clamp(amount, 0, 1);
+        byte Channel(byte x, byte y) => (byte)Math.Round(x + ((y - x) * t));
+        return ToHex(Channel(r1, r2), Channel(g1, g2), Channel(b1, b2));
+    }
+
     /// <summary>Teinte, saturation et luminosité d'une couleur. Pour un gris, la teinte vaut 0.</summary>
     public static Hsv ToHsv(byte r, byte g, byte b)
     {

@@ -106,6 +106,16 @@ public static class WidgetFactory
         }
     }
 
+    /// <summary>Volume de Windows : sans fond, comme les panneaux, pour se poser sur le même « Fond ».</summary>
+    public static WidgetDefinition CreateVolume() => new()
+    {
+        Kind = WidgetKind.Volume,
+        Name = "Volume",
+        Width = PanelLayout.DefaultWidth,
+        Height = PanelLayout.VolumeHeight,
+        Appearance = new WidgetAppearance { BackgroundOpacity = 0, ShowBorder = false, CornerRadius = 10 },
+    };
+
     /// <summary>Widget d'un type donné, avec ses capteurs par défaut.</summary>
     public static WidgetDefinition Create(WidgetKind kind, SensorSnapshot? snapshot) => kind switch
     {
@@ -114,6 +124,9 @@ public static class WidgetFactory
         WidgetKind.Graph => CreateGraph(snapshot),
         WidgetKind.Detailed => CreateDetailed(snapshot),
         WidgetKind.Custom => CreateCustom(snapshot),
+        WidgetKind.Panel => PanelFactory.Create(PanelTemplate.Empty, snapshot),
+        WidgetKind.Backdrop => PanelFactory.Create(PanelTemplate.Backdrop, snapshot),
+        WidgetKind.Volume => CreateVolume(),
         _ => CreateText(snapshot),
     };
 

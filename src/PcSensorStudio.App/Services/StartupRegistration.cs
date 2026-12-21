@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using PcSensorStudio.App.Infrastructure;
+using PcSensorStudio.Storage;
 
 namespace PcSensorStudio.App.Services;
 
@@ -30,7 +31,7 @@ public sealed class StartupRegistration
 
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    private const string ValueName = "PC Sensor Studio";
+    private static readonly string ValueName = AppPaths.AppName;
 
     /// <summary>Chemin du programme dans une commande « "C:\…\PcSensorStudio.exe" --background ».</summary>
     internal static string ProgramOf(string command)

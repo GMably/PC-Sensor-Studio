@@ -51,6 +51,17 @@ internal static partial class WindowEffects
         return DwmSetWindowAttribute(handle, DwmwaSystemBackdropType, ref backdrop, sizeof(int)) >= 0;
     }
 
+    /// <summary>Place la fenêtre derrière toutes les autres, sans l'activer.</summary>
+    public static void SendToBack(Window window) =>
+        NativeMethods.SetWindowPos(
+            new WindowInteropHelper(window).Handle,
+            NativeMethods.HwndBottom,
+            0,
+            0,
+            0,
+            0,
+            NativeMethods.SwpNoMove | NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate);
+
     /// <summary>Indique à DWM si la fenêtre est sombre (teinte du fond Mica et du cadre).</summary>
     public static void SetDarkMode(Window window, bool dark)
     {

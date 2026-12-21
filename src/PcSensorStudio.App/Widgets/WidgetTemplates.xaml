@@ -21,7 +21,18 @@
       <Setter.Value>
         <ControlTemplate TargetType="ContentControl">
           <Grid SnapsToDevicePixels="True">
-            <Border Background="{DynamicResource WidgetBackgroundBrush}" CornerRadius="{Binding Corner}" Opacity="{Binding BackgroundOpacity}" />
+            <Border CornerRadius="{Binding Corner}" Opacity="{Binding BackgroundOpacity}">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Setter Property="Background" Value="{DynamicResource WidgetBackgroundBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasBackgroundBrush}" Value="True">
+                      <Setter Property="Background" Value="{Binding BackgroundBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+            </Border>
             <Border BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="{Binding BorderThickness}" CornerRadius="{Binding Corner}" />
             <ContentPresenter Margin="{TemplateBinding Padding}" />
           </Grid>
@@ -64,12 +75,19 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- Bandeau d'état (HWiNFO indisponible) -->
-  <DataTemplate x:Key="WidgetStatus">
-    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-      <TextBlock Style="{StaticResource IconText}" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
-      <TextBlock Margin="6,0,0,0" FontSize="11.5" Foreground="{DynamicResource WarningBrush}" Text="{Binding}" />
-    </StackPanel>
+  <!-- Message d'un widget : contact perdu avec HWiNFO, connexion en cours, valeurs simulées -->
+  <DataTemplate x:Key="WidgetStatus" DataType="{x:Type w:WidgetNotice}">
+    <DockPanel VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding ToolTip}">
+      <TextBlock Margin="0,1,6,0" VerticalAlignment="Top" Style="{StaticResource IconText}" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
+      <StackPanel>
+        <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" Text="{Binding Title}" TextWrapping="Wrap" />
+        <TextBlock FontSize="10"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="{Binding Detail}"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding Detail, Converter={StaticResource TextToVisibility}}" />
+      </StackPanel>
+    </DockPanel>
   </DataTemplate>
 
   <!-- Petite barre de remplissage (pourcentages, températures) -->
@@ -137,8 +155,8 @@
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
-        <Border Margin="16,0,0,0" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
-          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        <Border Margin="16,0,0,0" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
     </ContentControl>
@@ -177,8 +195,8 @@
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
-        <Border Margin="0,6,0,2" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
-          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        <Border Margin="0,6,0,2" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
     </ContentControl>
@@ -229,8 +247,8 @@
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="Aucun capteur choisi."
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-        <Border Margin="0,6,0,0" HorizontalAlignment="Center" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
-          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        <Border Margin="0,6,0,0" HorizontalAlignment="Center" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
     </ContentControl>
@@ -300,8 +318,8 @@
                    Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-        <Border Margin="0,6,0,2" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
-          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        <Border Margin="0,6,0,2" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
     </ContentControl>
@@ -340,8 +358,8 @@
                    Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-        <Border Margin="0,8,0,0" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
-          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        <Border Margin="0,8,0,0" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
     </ContentControl>
@@ -398,10 +416,134 @@
                    Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-        <Border Margin="0,6,0,2" Visibility="{Binding StatusText, Converter={StaticResource TextToVisibility}}">
-          <ContentPresenter Content="{Binding StatusText}" ContentTemplate="{StaticResource WidgetStatus}" />
+        <Border Margin="0,6,0,2" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </StackPanel>
+    </ContentControl>
+  </DataTemplate>
+
+  <!--
+    Couleur d'un élément de panneau : celle du thème selon le ton choisi, sauf couleur libre. Les textes en héritent ;
+    les courbes et les barres la reprennent par liaison.
+  -->
+  <Style x:Key="PanelInk" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Tone}" Value="Secondary">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Tertiary">
+        <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Accent">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding HasCustomBrush}" Value="True">
+        <Setter Property="Foreground" Value="{Binding CustomBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <DataTemplate DataType="{x:Type w:PanelElementViewModel}">
+    <ContentControl x:Name="Ink" Width="{Binding FixedWidth}" Height="{Binding FixedHeight}" Style="{StaticResource PanelInk}" ToolTip="{Binding Value.ToolTip}">
+      <Grid>
+        <TextBlock x:Name="Label"
+                   FontFamily="{Binding Font}"
+                   FontSize="{Binding Layout.FontSize}"
+                   FontWeight="{Binding Weight}"
+                   Text="{Binding Text}"
+                   Typography.NumeralAlignment="Tabular" />
+        <w:SparkGraph x:Name="Graph"
+                      FillOpacity="{Binding Layout.FillOpacity}"
+                      IsFilled="{Binding Layout.Fill}"
+                      IsSmooth="{Binding Layout.Smooth}"
+                      Samples="{Binding Value.GraphPoints}"
+                      Stroke="{Binding Foreground, ElementName=Ink}"
+                      StrokeThickness="{Binding Layout.Thickness}"
+                      Visibility="Collapsed" />
+        <Grid x:Name="Bar" ClipToBounds="True" Visibility="Collapsed">
+          <Border Background="{DynamicResource WidgetTrackBrush}" CornerRadius="2" />
+          <Border Background="{Binding Foreground, ElementName=Ink}" CornerRadius="2" RenderTransformOrigin="0,0.5">
+            <Border.RenderTransform>
+              <ScaleTransform ScaleX="{Binding Value.Fraction, FallbackValue=0}" />
+            </Border.RenderTransform>
+          </Border>
+        </Grid>
+      </Grid>
+    </ContentControl>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsText}" Value="False">
+        <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsGraph}" Value="True">
+        <Setter TargetName="Graph" Property="Visibility" Value="Visible" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsBar}" Value="True">
+        <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Panneau : éléments placés librement -->
+  <DataTemplate DataType="{x:Type w:PanelWidgetViewModel}">
+    <ContentControl Width="{Binding PanelWidth}" Height="{Binding PanelHeight}" Style="{StaticResource WidgetCard}">
+      <Grid ClipToBounds="True">
+        <ItemsControl Focusable="False" ItemsSource="{Binding Elements}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <w:PanelCanvas />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="w:PanelPlacement.Layout" Value="{Binding Layout}" />
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+        </ItemsControl>
+        <TextBlock Margin="10"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="Panneau vide : ajoutez-lui des capteurs, des textes ou l'heure avec « Modifier »."
+                   TextAlignment="Center"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        <Border Margin="0,3,3,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                ToolTip="{Binding Notice.ToolTip}"
+                Visibility="{Binding ShowsIcon, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource IconText}" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
+        </Border>
+        <!-- Contact perdu : les valeurs ne sont plus que des tirets, le message peut les couvrir. -->
+        <Border Margin="4"
+                Padding="9,5,9,6"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource WindowSolidBrush}"
+                BorderBrush="{DynamicResource WarningBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{Binding ShowsLoss, Converter={StaticResource BoolToVisibility}}">
+          <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
+        </Border>
+      </Grid>
+    </ContentControl>
+  </DataTemplate>
+
+  <!-- Fond : rien que la carte -->
+  <DataTemplate DataType="{x:Type w:BackdropWidgetViewModel}">
+    <ContentControl Width="{Binding PanelWidth}" Height="{Binding PanelHeight}" Style="{StaticResource WidgetCard}" />
+  </DataTemplate>
+
+  <!-- Volume de Windows -->
+  <DataTemplate DataType="{x:Type w:VolumeWidgetViewModel}">
+    <ContentControl Width="{Binding PanelWidth}" Height="{Binding PanelHeight}" Style="{StaticResource WidgetCard}">
+      <w:VolumeView />
     </ContentControl>
   </DataTemplate>
 </ResourceDictionary>

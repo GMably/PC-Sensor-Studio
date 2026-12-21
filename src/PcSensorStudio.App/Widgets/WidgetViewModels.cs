@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using PcSensorStudio.App.Infrastructure;
-using PcSensorStudio.App.Presentation;
+using PcSensorStudio.App.Services;
 using PcSensorStudio.Core.Formatting;
 using PcSensorStudio.Core.History;
 using PcSensorStudio.Core.Sensors;
@@ -17,21 +17,20 @@ namespace PcSensorStudio.App.Widgets;
 /// </summary>
 public abstract class WidgetViewModel : ObservableObject
 {
-    /// <summary>Police des widgets quand aucune n'est choisie.</summary>
-    public static readonly FontFamily DefaultFont = new("Segoe UI Variable Display, Segoe UI");
-
     /// <summary>Nombre de points d'une courbe (un point tous les deux pixels environ).</summary>
     protected const int GraphResolution = 120;
 
     private WidgetDefinition _definition;
     private bool _isEditMode;
-    private string? _statusText;
+    private WidgetNotice? _notice;
     private Brush? _accentOverride;
+    private Brush? _backgroundBrush;
 
     protected WidgetViewModel(WidgetDefinition definition)
     {
         _definition = definition;
         _accentOverride = BrushFor(definition.Appearance.Accent);
+        _backgroundBrush = BrushFor(definition.Appearance.BackgroundColor);
         RebuildItems();
     }
 
@@ -56,11 +55,22 @@ public abstract class WidgetViewModel : ObservableObject
     public CornerRadius Corner => new(_definition.Appearance.CornerRadius);
 
     /// <summary>Arrondi du contour du mode édition, un peu plus grand que celui du widget.</summary>
-    public double EditRadius => _definition.Appearance.CornerRadius + 2;
+    public double EditRadius => (_definition.Appearance.CornerRadius * _definition.Scale) + 2;
 
     public Thickness BorderThickness => _definition.Appearance.ShowBorder ? new Thickness(1) : new Thickness(0);
 
-    public FontFamily WidgetFont => _definition.Appearance.FontFamily is { } name ? new FontFamily(name) : DefaultFont;
+    public FontFamily WidgetFont => FontLibrary.Resolve(_definition.Appearance.FontFamily);
+
+    /// <summary>Couleur du fond choisie (null : fond du thème).</summary>
+    public Brush? BackgroundBrush => _backgroundBrush;
+
+    public bool HasBackgroundBrush => _backgroundBrush is not null;
+
+    /// <summary>Le widget est un fond, à garder derrière tous les autres.</summary>
+    public bool IsBackdrop => _definition.Kind == WidgetKind.Backdrop;
+
+    /// <summary>Relit la police (celle de l'application ou la liste des polices a changé).</summary>
+    internal virtual void RefreshFont() => OnPropertyChanged(nameof(WidgetFont));
 
     /// <summary>Durée affichée par les courbes, en texte (« 5 min »).</summary>
     public string HistoryText => DurationText(_definition.HistorySeconds);
@@ -86,11 +96,13 @@ public abstract class WidgetViewModel : ObservableObject
 
     public bool CanResize => _isEditMode && !_definition.IsLocked;
 
-    /// <summary>Message affiché quand les données de HWiNFO sont indisponibles (null quand tout va bien).</summary>
-    public string? StatusText
+    /// <summary>
+    /// Message affiché quand les données de HWiNFO sont indisponibles (null : tout va bien, ou le widget n'a aucun capteur).
+    /// </summary>
+    public WidgetNotice? Notice
     {
-        get => _statusText;
-        private set => SetProperty(ref _statusText, value);
+        get => _notice;
+        private set => SetProperty(ref _notice, value);
     }
 
     /// <summary>Aucun capteur n'est configuré.</summary>
@@ -120,12 +132,13 @@ public abstract class WidgetViewModel : ObservableObject
         var itemsChanged = !ReferenceEquals(_definition.Items, definition.Items);
         var accentChanged = _definition.Appearance.Accent != definition.Appearance.Accent;
         _definition = definition;
+        _backgroundBrush = BrushFor(definition.Appearance.BackgroundColor);
         if (accentChanged)
         {
             _accentOverride = BrushFor(definition.Appearance.Accent);
         }
 
-        if (itemsChanged)
+        if (itemsChanged && !TrySyncItems(definition.Items))
         {
             RebuildItems();
         }
@@ -137,18 +150,21 @@ public abstract class WidgetViewModel : ObservableObject
             }
         }
 
+        OnDefinitionApplied();
         OnPropertyChanged(string.Empty);
     }
 
     /// <summary>Met à jour les valeurs à partir du dernier instantané de HWiNFO.</summary>
-    public void Refresh(SensorSnapshot? snapshot, SourceStatus status)
+    /// <param name="snapshot">Capteurs.</param>
+    /// <param name="status">État de HWiNFO.</param>
+    /// <param name="contact">Coupure en cours.</param>
+    /// <param name="simulated">Les valeurs sont inventées : le widget le signale, pour qu'on ne les prenne pas pour de vraies mesures.</param>
+    public void Refresh(SensorSnapshot? snapshot, SourceStatus status, ContactTracker contact, bool simulated = false)
     {
-        var reason = status.IsLive ? null : status.Message;
-        StatusText = snapshot is null || !status.IsLive ? Palette.ShortTextOf(status.State) : null;
-        if (status.State == SourceState.Starting)
-        {
-            StatusText = "Connexion à HWiNFO…";
-        }
+        var reason = simulated || status.IsLive ? null : status.Message;
+        Notice = Values.Count == 0 ? null
+            : simulated ? WidgetNotice.Simulated
+            : WidgetNotice.For(snapshot, status, contact);
 
         foreach (var value in Values)
         {
@@ -171,20 +187,42 @@ public abstract class WidgetViewModel : ObservableObject
     }
 
     /// <summary>Recalcule les courbes à partir de l'historique.</summary>
-    public void UpdateGraphs(SensorHistory history, DateTime now)
+    /// <param name="history">Historique des mesures.</param>
+    /// <param name="now">Date actuelle (UTC).</param>
+    /// <param name="interval">Temps entre deux mesures.</param>
+    public void UpdateGraphs(SensorHistory history, DateTime now, TimeSpan interval)
     {
         var duration = TimeSpan.FromSeconds(_definition.HistorySeconds);
         foreach (var value in Values)
         {
             if (UsesHistory(value))
             {
-                value.UpdateGraph(history, now, duration, GraphResolution);
+                UpdateGraph(value, history, now, duration, interval);
             }
         }
     }
 
+    /// <summary>Courbes de valeurs inventées, à l'étape donnée.</summary>
+    public void SimulateGraphs(long step, TimeSpan interval)
+    {
+        var duration = TimeSpan.FromSeconds(_definition.HistorySeconds);
+        foreach (var value in Values)
+        {
+            if (UsesHistory(value))
+            {
+                value.SimulateGraph(step, PointCount(value, duration, interval));
+            }
+        }
+    }
+
+    /// <summary>Nombre de points d'une courbe.</summary>
+    protected virtual int PointCount(WidgetValue value, TimeSpan duration, TimeSpan interval) => GraphResolution;
+
+    protected virtual void UpdateGraph(WidgetValue value, SensorHistory history, DateTime now, TimeSpan duration, TimeSpan interval) =>
+        value.UpdateGraph(history, now, duration, PointCount(value, duration, interval));
+
     /// <summary>Appelé chaque seconde (horloge).</summary>
-    public void Tick(DateTime now) => Clock?.Update(now);
+    public virtual void Tick(DateTime now) => Clock?.Update(now);
 
     /// <summary>Ce capteur est affiché avec sa courbe.</summary>
     protected virtual bool UsesHistory(WidgetValue value) => false;
@@ -192,11 +230,27 @@ public abstract class WidgetViewModel : ObservableObject
     /// <summary>Barre affichée quelle que soit l'unité.</summary>
     protected virtual bool ForceBar(WidgetItem item) => false;
 
+    /// <summary>Le widget affiche le minimum, la moyenne et le maximum de chaque capteur.</summary>
+    protected virtual bool ShowsStatistics => false;
+
     /// <summary>Le widget affiche l'heure (barre panoramique et widget personnalisé).</summary>
     protected virtual bool SupportsClock => false;
 
     /// <summary>Calculs propres au type de widget après la mise à jour des valeurs.</summary>
     protected virtual void OnValuesRefreshed()
+    {
+    }
+
+    /// <summary>Les capteurs viennent d'être recréés (appelé aussi pendant la construction du modèle).</summary>
+    protected virtual void OnItemsRebuilt()
+    {
+    }
+
+    /// <summary>Applique la nouvelle liste d'éléments sans recréer les capteurs. Faux : il faut tout recréer.</summary>
+    protected virtual bool TrySyncItems(IReadOnlyList<WidgetItem> items) => false;
+
+    /// <summary>Une nouvelle définition vient d'être appliquée.</summary>
+    protected virtual void OnDefinitionApplied()
     {
     }
 
@@ -207,11 +261,12 @@ public abstract class WidgetViewModel : ObservableObject
         Values.Clear();
         foreach (var item in _definition.Items.Where(i => i.Kind == WidgetItemKind.Sensor))
         {
-            var value = new WidgetValue(item) { ForceBar = ForceBar(item) };
+            var value = new WidgetValue(item) { ForceBar = ForceBar(item), ShowsStatistics = ShowsStatistics };
             value.SetAccentOverride(_accentOverride);
             Values.Add(value);
         }
 
+        OnItemsRebuilt();
         OnPropertyChanged(nameof(Clock));
         OnPropertyChanged(nameof(IsEmpty));
     }
@@ -236,6 +291,8 @@ public sealed class GraphWidgetViewModel(WidgetDefinition definition) : WidgetVi
 public sealed class DetailedWidgetViewModel(WidgetDefinition definition) : WidgetViewModel(definition)
 {
     protected override bool UsesHistory(WidgetValue value) => true;
+
+    protected override bool ShowsStatistics => true;
 }
 
 /// <summary>Widget personnalisé : chaque capteur a son propre affichage (valeur, barre ou courbe).</summary>
@@ -288,7 +345,7 @@ public sealed class GaugeWidgetViewModel : WidgetViewModel
     {
         if (Value is { Reading: { } reading, IsAvailable: true })
         {
-            var (minimum, maximum) = GaugeRange.For(reading, Definition.GaugeMinimum, Definition.GaugeMaximum);
+            var (minimum, maximum) = GaugeRange.For(reading, Definition.GaugeMinimum, Definition.GaugeMaximum ?? Value.Capacity);
             Fraction = GaugeRange.Fraction(reading.Value, minimum, maximum);
             var culture = CultureInfo.CurrentCulture;
             MinimumText = FormatBound(minimum, reading.Unit, culture);

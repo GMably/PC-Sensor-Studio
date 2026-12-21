@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:PcSensorStudio.App.Appearance"
+             xmlns:services="clr-namespace:PcSensorStudio.App.Services"
              xmlns:presentation="clr-namespace:PcSensorStudio.App.Presentation"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:AppearanceViewModel}">
@@ -50,7 +51,7 @@
       <Border Padding="20" Style="{StaticResource GlassCard}">
         <StackPanel>
           <TextBlock Style="{StaticResource SectionTitleText}" Text="Thème de l'application" />
-          <TextBlock Margin="0,6,0,16" Style="{StaticResource BodyText}" Text="S'applique immédiatement à la fenêtre de configuration." />
+          <TextBlock Margin="0,6,0,16" Style="{StaticResource BodyText}" Text="S'applique immédiatement à la fenêtre et aux widgets réglés sur « Comme l'application »." />
 
           <UniformGrid Columns="2">
             <!-- Aperçu du thème sombre -->
@@ -103,6 +104,174 @@
               </StackPanel>
             </RadioButton>
           </UniformGrid>
+
+          <!-- Thèmes personnalisés -->
+          <StackPanel DataContext="{Binding MyThemes}">
+            <TextBlock Margin="0,20,0,10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Mes thèmes" />
+            <ListBox AutomationProperties.Name="Mes thèmes" ItemsSource="{Binding Cards}" SelectedItem="{Binding SelectedCard, Mode=TwoWay}" Style="{StaticResource ChipList}">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource CardListItem}">
+                  <Setter Property="Width" Value="168" />
+                  <Setter Property="Margin" Value="0,0,10,10" />
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Name, StringFormat='Thème {0}'}" />
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type local:ThemeCard}">
+                  <StackPanel>
+                    <Border Height="64" Padding="8" Background="{Binding Background}" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="8">
+                      <Border Padding="8,0" Background="{Binding Panel}" CornerRadius="5">
+                        <DockPanel LastChildFill="False">
+                          <TextBlock VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{Binding Text}" Text="Aa" />
+                          <Border Width="30" Height="14" VerticalAlignment="Center" Background="{Binding Button}" CornerRadius="4" DockPanel.Dock="Right" />
+                          <Ellipse Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Right" Fill="{Binding Accent}" />
+                        </DockPanel>
+                      </Border>
+                    </Border>
+                    <TextBlock Margin="2,8,0,0" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Button HorizontalAlignment="Left"
+                    AutomationProperties.Name="Créer un thème"
+                    Command="{Binding CreateCommand}"
+                    Style="{StaticResource AccentButton}"
+                    ToolTip="Part des couleurs du thème actuel">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
+                <TextBlock Text="Créer un thème" />
+              </StackPanel>
+            </Button>
+
+            <Border Margin="0,16,0,0"
+                    Padding="16"
+                    Background="{DynamicResource InputBrush}"
+                    CornerRadius="12"
+                    Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel>
+                <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Nom du thème" />
+                <TextBox Width="280"
+                         HorizontalAlignment="Left"
+                         AutomationProperties.Name="Nom du thème"
+                         MaxLength="40"
+                         Style="{StaticResource InputBox}"
+                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Margin="0,16,0,8" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="Couleur à modifier" />
+                <ListBox AutomationProperties.Name="Couleur à modifier" ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColor, Mode=TwoWay}" Style="{StaticResource ChipList}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:ThemeColor}">
+                      <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="14" Height="14" Margin="0,0,7,0" Fill="{Binding Brush}" Stroke="{DynamicResource InputBorderBrush}" StrokeThickness="1" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Margin="0,4,0,12" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding SelectedColor.Description}" TextWrapping="Wrap" />
+                <DockPanel>
+                  <presentation:ColorPicker Width="360" VerticalAlignment="Top" DockPanel.Dock="Left" SelectedColor="{Binding PickerColor, Mode=TwoWay}" />
+
+                  <!-- Couleurs fixes : ce message doit rester lisible quelles que soient les couleurs choisies.
+                       À côté du sélecteur : il ne doit pas bouger pendant un glissement.  -->
+                  <Border MaxWidth="250" Margin="16,0,0,0" HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          Padding="12,10"
+                          Background="#3A2A08"
+                          CornerRadius="10"
+                          Visibility="{Binding IsHardToRead, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                      <TextBlock Foreground="#FFD98A" Text="Le texte risque d'être difficile à lire sur l'un des fonds choisis." TextWrapping="Wrap" />
+                      <Button Margin="0,8,0,0"
+                              HorizontalAlignment="Left"
+                              Background="#F5B024"
+                              Command="{Binding FixTextCommand}"
+                              Content="Corriger la couleur du texte"
+                              Foreground="#101010"
+                              Style="{StaticResource AccentButton}" />
+                    </StackPanel>
+                  </Border>
+                </DockPanel>
+
+                <DockPanel Margin="0,16,0,0" LastChildFill="False">
+                  <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Text="Enregistré automatiquement" />
+                  <Button Command="{Binding DeleteCommand}" Content="Supprimer ce thème" DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Police -->
+      <Border Margin="0,14,0,0" Padding="20" DataContext="{Binding Fonts}" Style="{StaticResource GlassCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="Police" />
+          <TextBlock Margin="0,6,0,14"
+                     Style="{StaticResource BodyText}"
+                     Text="S'applique à la fenêtre et aux widgets réglés sur « Police de l'application »."
+                     TextWrapping="Wrap" />
+          <ListBox AutomationProperties.Name="Police de l'application" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected, Mode=TwoWay}" Style="{StaticResource ChipList}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type services:FontOption}">
+                <TextBlock AutomationProperties.Name="{Binding Title}" FontFamily="{Binding Family}" Text="{Binding Title}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Border Margin="0,8,0,0" Padding="16,12" Background="{DynamicResource InputBrush}" CornerRadius="12">
+            <StackPanel TextElement.FontFamily="{Binding Selected.Family}">
+              <TextBlock FontSize="22" FontWeight="SemiBold" Text="Processeur 47,5 °C" />
+              <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" Text="Portez ce vieux whisky au juge blond qui fume — 0123456789 % é è ç à" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <WrapPanel Margin="0,14,0,0">
+            <Button Margin="0,0,8,8" AutomationProperties.Name="Ajouter un fichier de police" Command="{Binding AddFilesCommand}" Style="{StaticResource AccentButton}" ToolTip="Fichiers .ttf, .otf ou .ttc, par exemple téléchargés sur Internet">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
+                <TextBlock Text="Ajouter un fichier…" />
+              </StackPanel>
+            </Button>
+            <Button Margin="0,0,8,8" Command="{Binding BrowseCommand}" Content="Choisir une police du PC" Style="{StaticResource SubtleButton}" />
+            <Button Margin="0,0,8,8" Command="{Binding UseForAllWidgetsCommand}" Content="Utiliser pour tous les widgets" Style="{StaticResource SubtleButton}" ToolTip="Remplace la police choisie widget par widget" />
+            <Button Margin="0,0,8,8"
+                    Command="{Binding RemoveCommand}"
+                    Content="Retirer cette police"
+                    Style="{StaticResource SubtleButton}"
+                    Visibility="{Binding CanRemove, Converter={StaticResource BoolToVisibility}}" />
+          </WrapPanel>
+
+          <Border Margin="0,6,0,0"
+                  Padding="14"
+                  Background="{DynamicResource InputBrush}"
+                  CornerRadius="12"
+                  Visibility="{Binding IsBrowsing, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+              <TextBox AutomationProperties.Name="Rechercher une police" Style="{StaticResource SearchBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+              <ListBox Height="240"
+                       Margin="0,10,0,0"
+                       AutomationProperties.Name="Polices du PC"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       ItemContainerStyle="{StaticResource RoundedListItem}"
+                       ItemsSource="{Binding InstalledFonts}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       SelectedItem="{Binding SelectedInstalled, Mode=TwoWay}"
+                       VirtualizingPanel.VirtualizationMode="Recycling">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel>
+                      <TextBlock VerticalAlignment="Center" DockPanel.Dock="Right" FontFamily="{Binding}" FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" Text="Aa 0123" />
+                      <TextBlock VerticalAlignment="Center" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Button Margin="0,12,0,0" HorizontalAlignment="Left" Command="{Binding AddInstalledCommand}" Content="Ajouter cette police" Style="{StaticResource AccentButton}" />
+            </StackPanel>
+          </Border>
         </StackPanel>
       </Border>
 

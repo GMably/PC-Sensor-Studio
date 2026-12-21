@@ -41,6 +41,35 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Custom_themes_are_loaded_back()
+    {
+        var theme = new CustomTheme { Name = "Forêt", Background = "#102015", Button = "#3FCF7A" };
+        new JsonSettingsStore(SettingsPath).Save(new AppSettings().WithTheme(theme));
+
+        var loaded = new JsonSettingsStore(SettingsPath).Load();
+
+        Assert.Equal(theme, Assert.Single(loaded.CustomThemes));
+        Assert.Equal(theme.Id, loaded.ActiveCustomTheme);
+    }
+
+    [Fact]
+    public void Added_fonts_are_loaded_back_and_unsafe_folders_are_dropped()
+    {
+        var file = new AddedFont("Inter", Guid.NewGuid().ToString("N"));
+        var system = new AddedFont("Impact", null);
+        new JsonSettingsStore(SettingsPath).Save(new AppSettings
+        {
+            AppFont = "Inter",
+            AddedFonts = [file, system, new AddedFont("inter", null), new AddedFont("Piège", @"..\..\Windows"), new AddedFont(" ", null)],
+        });
+
+        var loaded = new JsonSettingsStore(SettingsPath).Load();
+
+        Assert.Equal("Inter", loaded.AppFont);
+        Assert.Equal([file, system], loaded.AddedFonts);
+    }
+
+    [Fact]
     public void File_is_readable_json_with_schema_version()
     {
         new JsonSettingsStore(SettingsPath).Save(new AppSettings { Theme = AppTheme.Light });

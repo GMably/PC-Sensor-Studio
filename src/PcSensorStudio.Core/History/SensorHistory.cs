@@ -31,7 +31,10 @@ public sealed class RingBuffer<T>
         {
             ArgumentOutOfRangeException.ThrowIfNegative(index);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
-            return _items[(_start + index) % _items.Length];
+
+            // Sans division : une heure de mesures est relue à chaque mise à jour d'une courbe.
+            var position = _start + index;
+            return _items[position < _items.Length ? position : position - _items.Length];
         }
     }
 
@@ -109,7 +112,14 @@ public sealed class HistorySeries(int capacity)
     /// valeurs régulièrement espacées dans le temps (moyenne de chaque intervalle). Un intervalle sans mesure vaut NaN :
     /// la courbe y est interrompue (application lancée depuis peu, HWiNFO arrêté).
     /// </summary>
-    public double[] Resample(DateTime from, DateTime to, int buckets)
+    /// <param name="from">Début de la période.</param>
+    /// <param name="to">Fin de la période.</param>
+    /// <param name="buckets">Nombre d'intervalles.</param>
+    /// <param name="keepPeaks">
+    /// Garde la mesure la plus éloignée de la moyenne de chaque intervalle, au lieu de la moyenne : un pic d'une seconde
+    /// reste visible, même sur une heure.
+    /// </param>
+    public double[] Resample(DateTime from, DateTime to, int buckets, bool keepPeaks = false)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(buckets, 1);
         var result = new double[buckets];
@@ -121,22 +131,20 @@ public sealed class HistorySeries(int capacity)
             return result;
         }
 
-        for (var i = Count - 1; i >= 0; i--)
+        // Mesures de la période : de la plus récente (last) à la plus ancienne (first).
+        var last = Count - 1;
+        while (last >= 0 && _samples[last].Time > to)
         {
-            var sample = _samples[i];
-            if (sample.Time < from)
-            {
-                break;
-            }
+            last--;
+        }
 
-            if (sample.Time > to)
-            {
-                continue;
-            }
-
-            var bucket = (int)Math.Min(buckets - 1, (sample.Time - from).Ticks * buckets / span);
-            result[bucket] += sample.Value;
+        var first = last + 1;
+        for (var i = last; i >= 0 && _samples[i].Time >= from; i--)
+        {
+            var bucket = BucketOf(_samples[i].Time);
+            result[bucket] += _samples[i].Value;
             counts[bucket]++;
+            first = i;
         }
 
         for (var i = 0; i < buckets; i++)
@@ -144,7 +152,27 @@ public sealed class HistorySeries(int capacity)
             result[i] = counts[i] == 0 ? double.NaN : result[i] / counts[i];
         }
 
-        return result;
+        if (!keepPeaks)
+        {
+            return result;
+        }
+
+        var peaks = (double[])result.Clone();
+        for (var i = last; i >= first; i--)
+        {
+            var bucket = BucketOf(_samples[i].Time);
+            double value = _samples[i].Value;
+            var distance = Math.Abs(value - result[bucket]);
+            var best = Math.Abs(peaks[bucket] - result[bucket]);
+            if (distance > best || (distance == best && value > peaks[bucket]))
+            {
+                peaks[bucket] = value;
+            }
+        }
+
+        return peaks;
+
+        int BucketOf(DateTime time) => (int)Math.Min(buckets - 1, (time - from).Ticks * buckets / span);
     }
 }
 

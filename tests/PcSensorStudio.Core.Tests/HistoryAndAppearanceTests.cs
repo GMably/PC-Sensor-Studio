@@ -65,6 +65,26 @@ public class HistoryAndAppearanceTests
     }
 
     [Fact]
+    public void Resample_can_keep_a_short_peak_instead_of_averaging_it_away()
+    {
+        var series = new HistorySeries(3600);
+        for (var s = 0; s < 120; s++)
+        {
+            series.Add(T0.AddSeconds(s), s switch { 30 => 80, 95 => 2, _ => 20 });
+        }
+
+        var averages = series.Resample(T0, T0.AddSeconds(180), 3);
+        var peaks = series.Resample(T0, T0.AddSeconds(180), 3, keepPeaks: true);
+
+        Assert.Equal(21, averages[0], 6);
+        Assert.Equal((80, 2), (peaks[0], peaks[1]));
+        Assert.True(double.IsNaN(peaks[2]));
+
+        // Une mesure par intervalle : la courbe passe exactement par les mesures.
+        Assert.Equal([20, 80, 20], series.Resample(T0.AddSeconds(29), T0.AddSeconds(32), 3, keepPeaks: true));
+    }
+
+    [Fact]
     public void Range_covers_only_the_requested_period()
     {
         var series = new HistorySeries(100);
@@ -168,6 +188,20 @@ public class HistoryAndAppearanceTests
         Assert.Equal(1, appearance.BackgroundOpacity);
         Assert.Equal(0, appearance.CornerRadius);
         Assert.Null((new WidgetAppearance { Accent = "rouge" }).Normalize().Accent);
+    }
+
+    [Theory]
+    [InlineData(60)]
+    [InlineData(300)]
+    [InlineData(600)]
+    [InlineData(900)]
+    [InlineData(1800)]
+    [InlineData(3600)]
+    public void Offered_history_durations_are_kept_and_fit_in_memory(int seconds)
+    {
+        Assert.Contains(seconds, WidgetDefinition.HistoryDurations);
+        Assert.Equal(seconds, new WidgetDefinition { HistorySeconds = seconds }.Normalize().HistorySeconds);
+        Assert.True(seconds <= SensorHistory.DefaultCapacity);
     }
 
     [Fact]

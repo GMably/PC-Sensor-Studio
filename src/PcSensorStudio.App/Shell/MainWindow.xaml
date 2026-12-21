@@ -9,16 +9,18 @@
         xmlns:appearance="clr-namespace:PcSensorStudio.App.Appearance"
         xmlns:widgets="clr-namespace:PcSensorStudio.App.Widgets"
         xmlns:profiles="clr-namespace:PcSensorStudio.App.Profiles"
+        xmlns:presentation="clr-namespace:PcSensorStudio.App.Presentation"
+        xmlns:storage="clr-namespace:PcSensorStudio.Storage;assembly=PcSensorStudio.Storage"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=shell:MainViewModel}"
-        Title="PC Sensor Studio"
+        Title="{x:Static storage:AppPaths.AppName}"
         Width="1240"
         Height="780"
         MinWidth="960"
         MinHeight="580"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowSolidBrush}"
-        FontFamily="{StaticResource TextFont}"
+        FontFamily="{DynamicResource TextFont}"
         FontSize="13"
         Foreground="{DynamicResource TextPrimaryBrush}"
         UseLayoutRounding="True">
@@ -84,7 +86,7 @@
                          Text="&#xE9D9;" />
             </Border>
             <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-              <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold" Text="PC Sensor Studio" />
+              <TextBlock FontFamily="{DynamicResource DisplayFont}" FontSize="15" FontWeight="SemiBold" Text="{x:Static storage:AppPaths.AppName}" />
               <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Text="Monitoring matériel" />
             </StackPanel>
           </StackPanel>
@@ -160,5 +162,8 @@
         <ContentControl Grid.Row="2" Margin="32,0,28,24" Content="{Binding CurrentPage}" Focusable="False" />
       </Grid>
     </Grid>
+
+    <!-- Confirmations et erreurs, par-dessus toute la fenêtre -->
+    <presentation:DialogOverlay x:Name="DialogLayer" />
   </Grid>
 </Window>

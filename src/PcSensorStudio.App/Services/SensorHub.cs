@@ -25,6 +25,7 @@ public sealed class SensorHub : ObservableObject, IDisposable
         _source = source;
         _dispatcher = dispatcher;
         Status = source.Status;
+        Contact.Update(Status.State, DateTime.Now);
         Snapshot = source.LatestSnapshot;
         _source.SnapshotAvailable += OnSnapshotAvailable;
         _source.StatusChanged += OnStatusChanged;
@@ -39,11 +40,18 @@ public sealed class SensorHub : ObservableObject, IDisposable
     /// <summary>État actuel de la source.</summary>
     public SourceStatus Status { get; private set; }
 
+    /// <summary>Coupure en cours, s'il y en a une.</summary>
+    public ContactTracker Contact { get; } = new();
+
     /// <summary>Intervalle de lecture de la source.</summary>
     public TimeSpan Interval
     {
         get => _source.Interval;
-        set => _source.Interval = value;
+        set
+        {
+            _source.Interval = value;
+            OnPropertyChanged();
+        }
     }
 
     public void Dispose()
@@ -80,6 +88,7 @@ public sealed class SensorHub : ObservableObject, IDisposable
         if (Interlocked.Exchange(ref _pendingStatus, null) is { } status)
         {
             Status = status;
+            Contact.Update(status.State, DateTime.Now);
             OnPropertyChanged(nameof(Status));
         }
 

@@ -16,8 +16,26 @@ public sealed record AppSettings
     public const int MinRefreshIntervalMs = 250;
     public const int MaxRefreshIntervalMs = 5000;
 
+    /// <summary>Nombre maximal de thèmes personnalisés.</summary>
+    public const int MaxCustomThemes = 50;
+
+    /// <summary>Nombre maximal de polices ajoutées.</summary>
+    public const int MaxAddedFonts = 100;
+
     /// <summary>Thème visuel.</summary>
     public AppTheme Theme { get; init; } = AppTheme.Dark;
+
+    /// <summary>Thèmes créés par l'utilisateur.</summary>
+    public IReadOnlyList<CustomTheme> CustomThemes { get; init; } = [];
+
+    /// <summary>Thème personnalisé utilisé. Vide : le thème intégré <see cref="Theme"/>.</summary>
+    public Guid? ActiveCustomTheme { get; init; }
+
+    /// <summary>Police de l'application, et des widgets qui n'en ont pas choisi une autre. Vide : celle de Windows 11.</summary>
+    public string? AppFont { get; init; }
+
+    /// <summary>Polices ajoutées par l'utilisateur à celles proposées d'office.</summary>
+    public IReadOnlyList<AddedFont> AddedFonts { get; init; } = [];
 
     /// <summary>Intervalle de lecture des capteurs, en millisecondes.</summary>
     public int RefreshIntervalMs { get; init; } = DefaultRefreshIntervalMs;
@@ -28,19 +46,50 @@ public sealed record AppSettings
     /// <summary>Le message « l'application continue en arrière-plan » a déjà été montré.</summary>
     public bool BackgroundHintShown { get; init; }
 
-    /// <summary>
-    /// Notification Windows quand HWiNFO coupe le partage de ses données (limite de 12 heures de la version gratuite)
-    /// et quand les données reviennent.
-    /// </summary>
-    public bool NotifySharingChanges { get; init; } = true;
-
     /// <summary>Fichier du dernier profil appliqué ou enregistré (nom du fichier dans le dossier des profils).</summary>
     public string? ActiveProfile { get; init; }
 
     /// <summary>Ramène chaque valeur dans un intervalle valide (fichier modifié à la main, ancienne version…).</summary>
-    public AppSettings Normalize() => this with
+    public AppSettings Normalize()
     {
-        Theme = Enum.IsDefined(Theme) ? Theme : AppTheme.Dark,
-        RefreshIntervalMs = Math.Clamp(RefreshIntervalMs, MinRefreshIntervalMs, MaxRefreshIntervalMs),
-    };
+        IReadOnlyList<CustomTheme> themes = CustomThemes is { Count: > 0 }
+            ? [.. CustomThemes.Where(t => t is not null).Select(t => t.Normalize()).DistinctBy(t => t.Id).Take(MaxCustomThemes)]
+            : [];
+        var active = themes.FirstOrDefault(t => t.Id == ActiveCustomTheme);
+        return this with
+        {
+            Theme = active?.Base ?? (Enum.IsDefined(Theme) ? Theme : AppTheme.Dark),
+            CustomThemes = themes,
+            ActiveCustomTheme = active?.Id,
+            AppFont = string.IsNullOrWhiteSpace(AppFont) ? null : AppFont,
+            AddedFonts = AddedFonts is { Count: > 0 }
+                ? [.. AddedFonts.Where(f => f is { IsValid: true }).DistinctBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Take(MaxAddedFonts)]
+                : [],
+            RefreshIntervalMs = Math.Clamp(RefreshIntervalMs, MinRefreshIntervalMs, MaxRefreshIntervalMs),
+        };
+    }
+
+    /// <summary>Thème personnalisé utilisé, ou <c>null</c> si c'est un thème intégré.</summary>
+    public CustomTheme? FindActiveCustomTheme() => CustomThemes.FirstOrDefault(t => t.Id == ActiveCustomTheme);
+
+    /// <summary>Utilise un thème intégré.</summary>
+    public AppSettings WithTheme(AppTheme theme) => this with { Theme = theme, ActiveCustomTheme = null };
+
+    /// <summary>Utilise un thème personnalisé : l'ajoute, ou remplace celui qui a le même identifiant.</summary>
+    public AppSettings WithTheme(CustomTheme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        var themes = CustomThemes.ToList();
+        var index = themes.FindIndex(t => t.Id == theme.Id);
+        if (index >= 0)
+        {
+            themes[index] = theme;
+        }
+        else
+        {
+            themes.Add(theme);
+        }
+
+        return this with { CustomThemes = themes, ActiveCustomTheme = theme.Id, Theme = theme.Base };
+    }
 }

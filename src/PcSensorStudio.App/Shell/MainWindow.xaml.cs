@@ -1,4 +1,5 @@
 using System.Windows;
+using PcSensorStudio.App.Presentation;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Windowing;
 using PcSensorStudio.Core.Configuration;
@@ -20,8 +21,15 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => ApplyBackdrop();
         StateChanged += (_, _) => OnWindowStateChanged();
         _themes.ThemeChanged += OnThemeChanged;
-        Closed += (_, _) => _themes.ThemeChanged -= OnThemeChanged;
+        Closed += (_, _) =>
+        {
+            _themes.ThemeChanged -= OnThemeChanged;
+            DialogLayer.Close(false);
+        };
     }
+
+    /// <summary>Messages affichés par-dessus la fenêtre (voir <see cref="AppDialog"/>).</summary>
+    internal DialogOverlay Dialogs => DialogLayer;
 
     private void ApplyBackdrop()
     {

@@ -6,6 +6,42 @@
              xmlns:local="clr-namespace:PcSensorStudio.App.Widgets"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:WidgetsViewModel}">
+  <UserControl.Resources>
+    <!-- Carte du catalogue (widgets et panneaux) -->
+    <DataTemplate x:Key="CatalogCard" DataType="{x:Type local:CatalogEntry}">
+      <Border Margin="0,0,12,12" Padding="18" Style="{StaticResource GlassCard}">
+        <DockPanel>
+          <Button Margin="0,14,0,0"
+                  HorizontalAlignment="Left"
+                  AutomationProperties.Name="{Binding Title, StringFormat='Ajouter : {0}'}"
+                  Command="{Binding AddCommand}"
+                  DockPanel.Dock="Bottom"
+                  Style="{StaticResource AccentButton}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
+              <TextBlock Text="Ajouter" />
+            </StackPanel>
+          </Button>
+          <StackPanel>
+            <Border Width="36"
+                    Height="36"
+                    HorizontalAlignment="Left"
+                    CornerRadius="10"
+                    Background="{DynamicResource SelectionBrush}">
+              <TextBlock HorizontalAlignment="Center"
+                         Style="{StaticResource IconText}"
+                         FontSize="17"
+                         Foreground="{DynamicResource AccentBlueBrush}"
+                         Text="{Binding Glyph}" />
+            </Border>
+            <TextBlock Margin="0,12,0,0" Style="{StaticResource SectionTitleText}" Text="{Binding Title}" />
+            <TextBlock Margin="0,4,0,0" Style="{StaticResource BodyText}" Text="{Binding Description}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
   <Grid>
   <ContentControl Content="{Binding Editor}" Focusable="False" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
     <ContentControl.ContentTemplate>
@@ -14,7 +50,7 @@
       </DataTemplate>
     </ContentControl.ContentTemplate>
   </ContentControl>
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+  <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
     <StackPanel MaxWidth="980" HorizontalAlignment="Left">
 
       <!-- Mode édition et masquage -->
@@ -25,6 +61,10 @@
             <ColumnDefinition Width="32" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
           <StackPanel>
             <CheckBox Content="Mode édition" FontWeight="SemiBold" IsChecked="{Binding IsEditMode, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
             <TextBlock Margin="50,4,0,0"
@@ -37,51 +77,36 @@
                        Style="{StaticResource BodyText}"
                        Text="Cache temporairement les widgets, sans rien perdre : ils réapparaissent au même endroit." />
           </StackPanel>
+          <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,16,0,0">
+            <CheckBox Content="Simuler les capteurs" FontWeight="SemiBold" IsChecked="{Binding IsSimulating, Mode=TwoWay}" IsEnabled="{Binding CanSimulate}" Style="{StaticResource SwitchToggle}" />
+            <TextBlock Margin="50,4,0,0"
+                       Style="{StaticResource BodyText}"
+                       Text="Des valeurs inventées font bouger tous les widgets, au rythme d'actualisation choisi dans Paramètres, pour régler leurs courbes sans lancer de jeu. Un petit triangle rappelle qu'elles sont fausses. Désactivez-le pour revoir les vraies." />
+          </StackPanel>
         </Grid>
       </Border>
 
       <!-- Catalogue -->
       <TextBlock Margin="2,22,0,10" Style="{StaticResource SectionTitleText}" Text="Ajouter un widget" />
-      <ItemsControl ItemsSource="{Binding Catalog}">
+      <ItemsControl ItemTemplate="{StaticResource CatalogCard}" ItemsSource="{Binding Catalog}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <UniformGrid Columns="3" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="{x:Type local:CatalogEntry}">
-            <Border Margin="0,0,12,12" Padding="18" Style="{StaticResource GlassCard}">
-              <DockPanel>
-                <Button Margin="0,14,0,0"
-                        HorizontalAlignment="Left"
-                        AutomationProperties.Name="{Binding Title, StringFormat='Ajouter : {0}'}"
-                        Command="{Binding AddCommand}"
-                        DockPanel.Dock="Bottom"
-                        Style="{StaticResource AccentButton}">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
-                    <TextBlock Text="Ajouter" />
-                  </StackPanel>
-                </Button>
-                <StackPanel>
-                  <Border Width="36"
-                          Height="36"
-                          HorizontalAlignment="Left"
-                          CornerRadius="10"
-                          Background="{DynamicResource SelectionBrush}">
-                    <TextBlock HorizontalAlignment="Center"
-                               Style="{StaticResource IconText}"
-                               FontSize="17"
-                               Foreground="{DynamicResource AccentBlueBrush}"
-                               Text="{Binding Glyph}" />
-                  </Border>
-                  <TextBlock Margin="0,12,0,0" Style="{StaticResource SectionTitleText}" Text="{Binding Title}" />
-                  <TextBlock Margin="0,4,0,0" Style="{StaticResource BodyText}" Text="{Binding Description}" />
-                </StackPanel>
-              </DockPanel>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Panneaux -->
+      <TextBlock Margin="2,14,0,0" Style="{StaticResource SectionTitleText}" Text="Ajouter un panneau" />
+      <TextBlock Margin="2,4,0,10"
+                 Style="{StaticResource BodyText}"
+                 Text="Un panneau réunit plusieurs capteurs, que vous placez où vous voulez. Il n'a pas de fond : ajoutez un « Fond » et étirez-le derrière vos panneaux." />
+      <ItemsControl ItemTemplate="{StaticResource CatalogCard}" ItemsSource="{Binding PanelCatalog}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="3" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
       </ItemsControl>
 
       <!-- Mes widgets -->
@@ -96,24 +121,39 @@
                      Style="{StaticResource BodyText}"
                      Text="Aucun widget pour l'instant. Ajoutez-en un depuis le catalogue ci-dessus : il apparaîtra sur votre écran principal."
                      Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
-          <ItemsControl ItemsSource="{Binding Entries}" Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisibility}}">
+          <ItemsControl x:Name="EntryList" ItemsSource="{Binding Entries}" Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisibility}}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type local:WidgetEntry}">
-                <Border x:Name="Row" Padding="14,12" CornerRadius="10" Background="Transparent">
+                <Border x:Name="Row" Padding="4,12,14,12" CornerRadius="10" Background="Transparent">
                   <Grid>
                     <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Margin="0,2,14,0"
+                    <!-- Poignée : on la tire pour changer la place du widget dans la liste. -->
+                    <Button Width="24"
+                            Height="26"
+                            Margin="0,-2,6,0"
+                            VerticalAlignment="Top"
+                            AutomationProperties.Name="{Binding Name, StringFormat='Déplacer {0} dans la liste'}"
+                            Content="&#xE76F;"
+                            Cursor="SizeNS"
+                            Foreground="{DynamicResource TextTertiaryBrush}"
+                            KeyDown="OnHandleKeyDown"
+                            PreviewMouseLeftButtonDown="OnHandlePressed"
+                            Style="{StaticResource IconButton}"
+                            ToolTip="Tirer pour changer l'ordre (ou flèches haut et bas du clavier)" />
+                    <TextBlock Grid.Column="1"
+                               Margin="0,2,14,0"
                                VerticalAlignment="Top"
                                Style="{StaticResource IconText}"
                                Foreground="{DynamicResource AccentBlueBrush}"
                                Text="{Binding Glyph}" />
-                    <StackPanel Grid.Column="1">
+                    <StackPanel Grid.Column="2">
                       <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Name}" />
                       <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding Summary}" />
                       <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Items}">
@@ -147,7 +187,7 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
                     </StackPanel>
-                    <CheckBox Grid.Column="2"
+                    <CheckBox Grid.Column="3"
                               Margin="16,2,8,0"
                               VerticalAlignment="Top"
                               AutomationProperties.Name="{Binding Name, StringFormat='Afficher {0}'}"
@@ -155,7 +195,7 @@
                               FontSize="12.5"
                               IsChecked="{Binding IsVisible, Mode=TwoWay}"
                               Style="{StaticResource SwitchToggle}" />
-                    <Button Grid.Column="3"
+                    <Button Grid.Column="4"
                             Margin="4,-4,0,0"
                             VerticalAlignment="Top"
                             AutomationProperties.Name="{Binding Name, StringFormat='Modifier {0}'}"
@@ -166,7 +206,7 @@
                         <TextBlock Text="Modifier" />
                       </StackPanel>
                     </Button>
-                    <Button Grid.Column="4"
+                    <Button Grid.Column="5"
                             Margin="4,-2,0,0"
                             VerticalAlignment="Top"
                             AutomationProperties.Name="{Binding Name, StringFormat='Options de {0}'}"
@@ -180,6 +220,9 @@
                   <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
                     <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}" />
                   </Trigger>
+                  <DataTrigger Binding="{Binding IsDragged}" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                  </DataTrigger>
                 </DataTemplate.Triggers>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -190,7 +233,7 @@
       <TextBlock Margin="2,0,0,24"
                  Style="{StaticResource BodyText}"
                  Foreground="{DynamicResource TextTertiaryBrush}"
-                 Text="Pour choisir les capteurs, les couleurs ou la police d'un widget : bouton « Modifier ». Depuis la section Capteurs, le bouton « + » au bout d'une ligne ajoute aussi ce capteur à un widget." />
+                 Text="Pour changer l'ordre de la liste : tirez la poignée au début d'une ligne. Pour choisir les capteurs, les couleurs ou la police d'un widget : bouton « Modifier ». Depuis la section Capteurs, le bouton « + » au bout d'une ligne ajoute aussi ce capteur à un widget." />
     </StackPanel>
   </ScrollViewer>
   </Grid>

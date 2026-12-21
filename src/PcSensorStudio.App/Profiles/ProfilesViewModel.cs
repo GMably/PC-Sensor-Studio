@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using PcSensorStudio.App.Infrastructure;
+using PcSensorStudio.App.Presentation;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Widgets;
 using PcSensorStudio.Core.Configuration;
@@ -58,7 +59,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
 
     public string CurrentSummary => string.Create(
         CultureInfo.CurrentCulture,
-        $"Disposition actuelle : {WidgetCountText(_widgets.Widgets.Count)}, thème {(_themes.Current == AppTheme.Light ? "clair" : "sombre")}.");
+        $"Disposition actuelle : {WidgetCountText(_widgets.Widgets.Count)}, {ThemeText(_themes.Current, _themes.Custom)}.");
 
     public string NewProfileName
     {
@@ -97,6 +98,9 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         _widgets.WidgetsChanged -= OnWidgetsChanged;
     }
 
+    internal static string ThemeText(AppTheme theme, CustomTheme? custom) =>
+        custom is not null ? $"thème « {custom.Name} »" : theme == AppTheme.Light ? "thème clair" : "thème sombre";
+
     internal static string WidgetCountText(int count) => count switch
     {
         0 => "aucun widget",
@@ -104,25 +108,29 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         _ => string.Create(CultureInfo.CurrentCulture, $"{count} widgets"),
     };
 
-    internal void Apply(WidgetProfile profile, string? fileName)
+    internal async void Apply(WidgetProfile profile, string? fileName)
     {
-        var answer = MessageBox.Show(
-            $"Appliquer le profil « {profile.Name} » ?\n\nVos widgets actuels seront remplacés par ceux du profil ({WidgetCountText(profile.Widgets.Count)}). " +
+        if (!await AppDialog.ConfirmAsync(
+            $"Appliquer le profil « {profile.Name} » ?",
+            $"Vos widgets actuels seront remplacés par ceux du profil ({WidgetCountText(profile.Widgets.Count)}). " +
             "Pour les garder, enregistrez-les d'abord comme profil.",
-            "PC Sensor Studio",
-            MessageBoxButton.OKCancel,
-            MessageBoxImage.Question,
-            MessageBoxResult.Cancel);
-        if (answer != MessageBoxResult.OK)
+            "Appliquer"))
         {
             return;
         }
 
         _widgets.ReplaceAll(profile.InstantiateWidgets());
-        if (profile.Theme is { } theme && theme != _themes.Current)
+        if (profile.CustomTheme is { } custom)
         {
+            // Thème déjà présent, peut-être retouché depuis : la version de l'utilisateur est gardée.
+            var wanted = _settings.Current.CustomThemes.FirstOrDefault(t => t.Id == custom.Id) ?? custom;
+            _settings.Update(s => s.WithTheme(wanted));
+            _themes.Apply(_settings.Current);
+        }
+        else if (profile.Theme is { } theme && (theme != _themes.Current || _themes.Custom is not null))
+        {
+            _settings.Update(s => s.WithTheme(theme));
             _themes.Apply(theme);
-            _settings.Update(s => s with { Theme = theme });
         }
 
         _settings.Update(s => s with { ActiveProfile = fileName });
@@ -131,15 +139,12 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         Reload();
     }
 
-    internal void Overwrite(StoredProfile stored)
+    internal async void Overwrite(StoredProfile stored)
     {
-        var answer = MessageBox.Show(
-            $"Remplacer le contenu du profil « {stored.Profile.Name} » par la disposition actuelle ({WidgetCountText(_widgets.Widgets.Count)}) ?",
-            "PC Sensor Studio",
-            MessageBoxButton.OKCancel,
-            MessageBoxImage.Question,
-            MessageBoxResult.Cancel);
-        if (answer != MessageBoxResult.OK)
+        if (!await AppDialog.ConfirmAsync(
+            $"Remplacer le profil « {stored.Profile.Name} » ?",
+            $"Son contenu sera remplacé par la disposition actuelle ({WidgetCountText(_widgets.Widgets.Count)}).",
+            "Remplacer"))
         {
             return;
         }
@@ -150,6 +155,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
             {
                 UpdatedAt = DateTimeOffset.Now,
                 Theme = stored.Profile.Theme is null ? null : _themes.Current,
+                CustomTheme = stored.Profile.Theme is null ? null : _themes.Custom,
                 Widgets = _widgets.Snapshot(),
             };
             _store.Save(profile, stored.FilePath);
@@ -180,15 +186,13 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         }
     }
 
-    internal void Delete(StoredProfile stored)
+    internal async void Delete(StoredProfile stored)
     {
-        var answer = MessageBox.Show(
-            $"Supprimer le profil « {stored.Profile.Name} » ? Vos widgets actuels ne sont pas modifiés.",
-            "PC Sensor Studio",
-            MessageBoxButton.OKCancel,
-            MessageBoxImage.Warning,
-            MessageBoxResult.Cancel);
-        if (answer != MessageBoxResult.OK)
+        if (!await AppDialog.ConfirmAsync(
+            $"Supprimer le profil « {stored.Profile.Name} » ?",
+            "Vos widgets actuels ne sont pas modifiés.",
+            "Supprimer",
+            isDanger: true))
         {
             return;
         }
@@ -231,6 +235,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
                 CreatedAt = now,
                 UpdatedAt = now,
                 Theme = _includeTheme ? _themes.Current : null,
+                CustomTheme = _includeTheme ? _themes.Custom : null,
                 Widgets = _widgets.Snapshot(),
             });
             _settings.Update(s => s with { ActiveProfile = stored.FileName });
@@ -372,7 +377,7 @@ public sealed class ProfileEntry
             var parts = new List<string> { ProfilesViewModel.WidgetCountText(profile.Widgets.Count) };
             if (profile.Theme is { } theme)
             {
-                parts.Add(theme == AppTheme.Light ? "thème clair" : "thème sombre");
+                parts.Add(ProfilesViewModel.ThemeText(theme, profile.CustomTheme));
             }
 
             if (profile.UpdatedAt != default)

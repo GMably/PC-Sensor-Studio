@@ -11,7 +11,7 @@
   <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
   <Style x:Key="PageTitleText" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
     <Setter Property="FontSize" Value="26" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -24,7 +24,7 @@
   </Style>
 
   <Style x:Key="SectionTitleText" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
     <Setter Property="FontSize" Value="15" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -239,6 +239,38 @@
     </Setter>
   </Style>
 
+  <!-- Même carte, dans une liste de choix -->
+  <Style x:Key="CardListItem" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Chrome"
+                  CornerRadius="14"
+                  Padding="12"
+                  Background="{DynamicResource InputBrush}"
+                  BorderBrush="{DynamicResource InputBorderBrush}"
+                  BorderThickness="1.5">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlueBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Champ de recherche -->
   <Style x:Key="SearchBox" TargetType="TextBox">
     <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -319,11 +351,12 @@
 
   <!-- Bouton principal (action recommandée) -->
   <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+    <Setter Property="Background" Value="{DynamicResource AccentBlueBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Chrome" CornerRadius="8" Padding="14,6" Background="{DynamicResource AccentBlueBrush}">
+          <Border x:Name="Chrome" CornerRadius="8" Padding="14,6" Background="{TemplateBinding Background}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
@@ -337,6 +370,12 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+
+  <!-- Bouton d'une action destructrice (suppression) -->
+  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
+    <Setter Property="Background" Value="{DynamicResource CloseHoverBrush}" />
+    <Setter Property="Foreground" Value="White" />
   </Style>
 
   <!-- Bouton icône seule (petites actions dans les listes) -->
@@ -422,7 +461,7 @@
     <Setter Property="OverridesDefaultStyle" Value="True" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
     <Setter Property="HasDropShadow" Value="False" />
-    <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource TextFont}" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Template">
@@ -566,6 +605,17 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+
+  <!-- Valeur d'un curseur, à côté de lui : elle s'écrit aussi au clavier -->
+  <Style x:Key="ValueBox" TargetType="TextBox" BasedOn="{StaticResource InputBox}">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="ToolTip" Value="Cliquez pour écrire une valeur, puis Entrée. Flèches haut et bas : un de plus ou de moins." />
   </Style>
 
   <!-- Liste de choix sous forme de pastilles (un seul choix) -->

@@ -19,10 +19,6 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 {
     private const int MaxSearchResults = 40;
 
-    /// <summary>Polices proposées (seules celles installées sur ce PC sont affichées).</summary>
-    private static readonly string[] FontCandidates =
-        ["Segoe UI", "Bahnschrift", "Cascadia Mono", "Consolas", "Calibri", "Arial", "Verdana", "Trebuchet MS", "Georgia"];
-
     private readonly WidgetManager _manager;
     private readonly SensorHub _hub;
     private readonly Action _close;
@@ -31,11 +27,14 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     private string _gaugeMinimumText;
     private string _gaugeMaximumText;
     private string? _gaugeError;
+    private string? _positionError;
     private IReadOnlyList<WidgetItem>? _itemsSource;
     private long _searchLayout = -1;
     private bool _isCustomColorOpen;
     private string _lastCustomColor = WidgetAppearance.AccentColors[0];
     private IReadOnlyList<AccentOption> _otherColors = [];
+    private PanelEditorViewModel? _panel;
+    private string _lastBackgroundColor = "#181818";
 
     public WidgetEditorViewModel(WidgetManager manager, SensorHub hub, Guid id, Action close)
     {
@@ -49,20 +48,16 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         _gaugeMinimumText = FormatNumber(definition.GaugeMinimum);
         _gaugeMaximumText = FormatNumber(definition.GaugeMaximum);
 
-        Kinds = WidgetKinds.All;
+        Kinds = WidgetKinds.Choices;
         Durations = WidgetDefinition.HistoryDurations.Select(s => new DurationOption(s, WidgetViewModel.DurationText(s))).ToList();
         Accents =
         [
-            new AccentOption(null, "Couleur de chaque catégorie", null, this),
+            new AccentOption(null, "Couleur automatique", null, this),
             .. WidgetAppearance.AccentColors.Select(c => new AccentOption(c, c, WidgetViewModel.BrushFor(c), this)),
         ];
 
-        var installed = Fonts.SystemFontFamilies.Select(f => f.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        FontOptions =
-        [
-            new FontOption(null, "Segoe UI Variable (par défaut)"),
-            .. FontCandidates.Where(installed.Contains).Select(f => new FontOption(f, f)),
-        ];
+        FontOptions = CreateFontOptions();
+        FontLibrary.Changed += OnFontsChanged;
 
         CloseCommand = new RelayCommand(_close);
         AddClockCommand = new RelayCommand(() => Change(d => d with { Items = [WidgetItem.Clock(), .. d.Items] }));
@@ -85,8 +80,11 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         DeleteCommand = new RelayCommand(Delete);
 
         _manager.WidgetsChanged += OnWidgetsChanged;
+        _manager.PropertyChanged += OnManagerPropertyChanged;
         _hub.SnapshotUpdated += OnSnapshotUpdated;
+        _lastBackgroundColor = definition.Appearance.BackgroundColor ?? _lastBackgroundColor;
         RebuildItems();
+        SyncPanel();
         RefreshSearch();
     }
 
@@ -128,10 +126,111 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
                 Change(d => d with
                 {
                     Kind = value.Kind,
-                    Items = value.Kind is WidgetKind.Panoramic or WidgetKind.Custom
-                        ? d.Items
+                    Items = value.Kind == WidgetKind.Panel ? d.Items
+                        : value.Kind is WidgetKind.Panoramic or WidgetKind.Custom ? d.Items.Where(i => i.Kind != WidgetItemKind.Text).ToList()
                         : d.Items.Where(i => i.Kind == WidgetItemKind.Sensor).ToList(),
                 });
+            }
+        }
+    }
+
+    // ---- Panneau et fond ----
+
+    /// <summary>Éléments du panneau (null pour les autres types de widgets).</summary>
+    public PanelEditorViewModel? Panel
+    {
+        get => _panel;
+        private set => SetProperty(ref _panel, value);
+    }
+
+    public bool IsPanel => Definition.Kind == WidgetKind.Panel;
+
+    public bool IsBackdrop => Definition.Kind == WidgetKind.Backdrop;
+
+    public bool IsVolume => Definition.Kind == WidgetKind.Volume;
+
+    /// <summary>Tout sauf un fond, qui ne contient rien.</summary>
+    public bool HasContent => !IsBackdrop;
+
+    /// <summary>Le widget peut afficher des capteurs (tout sauf un fond ou le volume).</summary>
+    public bool HasSensors => HasContent && !IsVolume;
+
+    /// <summary>Les dimensions se règlent (panneau, fond, volume) au lieu de suivre le contenu.</summary>
+    public bool HasSize => IsPanel || IsBackdrop || IsVolume;
+
+    /// <summary>Liste ordonnée des capteurs ; un panneau a la sienne.</summary>
+    public bool HasSensorList => !HasSize;
+
+    public bool ShowsNoSensorHint => HasSensorList && !HasItems;
+
+    public string SensorsTitle => IsPanel ? "Ajouter un capteur au panneau" : "Capteurs affichés";
+
+    public string PreviewTitle => IsPanel ? "Disposition" : "Aperçu";
+
+    public string PreviewHint => IsPanel
+        ? "Cliquez sur un élément pour le choisir, faites-le glisser pour le placer. Il s'aligne sur les autres ; maintenez Maj pour l'éviter. "
+            + "Flèches du clavier : un pixel. Suppr : retirer. Le panneau du bureau change en même temps."
+        : IsVolume
+        ? "Vous pouvez l'essayer ici (hors mode édition) : c'est le vrai volume de Windows. Molette : un point par cran. Clic sur la barre : aller "
+            + "directement à ce niveau. L'icône du son apparaît quand la souris est sur le widget."
+        : "Le widget du bureau change en même temps. Tout est enregistré automatiquement.";
+
+    public string AccentHint => IsPanel
+        ? "La pastille multicolore suit la couleur d'accent du thème. Elle sert aux éléments réglés sur « Accent », comme les courbes."
+        : IsVolume
+        ? "Couleur de la barre. La pastille multicolore lui donne celle du texte."
+        : "La pastille multicolore garde la couleur de chaque catégorie (processeur en bleu, carte graphique en violet…).";
+
+    public double MaxSliderWidth => IsBackdrop ? 2600 : 800;
+
+    public double MaxSliderHeight => IsBackdrop ? 1500 : IsVolume ? 120 : 600;
+
+    public int PanelWidth
+    {
+        get => (int)PanelLayout.CleanWidth(Definition.Width);
+        set => Change(d => d with { Width = value });
+    }
+
+    public int PanelHeight
+    {
+        get => (int)PanelLayout.CleanHeight(Definition.Height);
+        set => Change(d => d with { Height = value });
+    }
+
+    public bool ThemeBackground
+    {
+        get => Definition.Appearance.BackgroundColor is null;
+        set
+        {
+            if (value)
+            {
+                ChangeAppearance(a => a with { BackgroundColor = null });
+            }
+        }
+    }
+
+    public bool CustomBackground
+    {
+        get => !ThemeBackground;
+        set
+        {
+            if (value && ThemeBackground)
+            {
+                // Un panneau n'a pas de fond au départ : choisir une couleur doit la montrer.
+                ChangeAppearance(a => a with { BackgroundColor = _lastBackgroundColor, BackgroundOpacity = a.BackgroundOpacity == 0 ? 1 : a.BackgroundOpacity });
+            }
+        }
+    }
+
+    public string BackgroundColor
+    {
+        get => Definition.Appearance.BackgroundColor ?? _lastBackgroundColor;
+        set
+        {
+            if (CustomBackground && ColorMath.TryParseHex(value, out var color) && color != Definition.Appearance.BackgroundColor)
+            {
+                _lastBackgroundColor = color;
+                ChangeAppearance(a => a with { BackgroundColor = color });
             }
         }
     }
@@ -200,7 +299,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
     // ---- Courbes ----
 
-    public bool UsesHistory => Definition.Kind is WidgetKind.Graph or WidgetKind.Detailed or WidgetKind.Custom;
+    public bool UsesHistory => Definition.Kind is WidgetKind.Graph or WidgetKind.Detailed or WidgetKind.Custom or WidgetKind.Panel;
 
     public IReadOnlyList<DurationOption> Durations { get; }
 
@@ -277,7 +376,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    public IReadOnlyList<FontOption> FontOptions { get; }
+    public IReadOnlyList<FontOption> FontOptions { get; private set; }
 
     public FontOption? SelectedFont
     {
@@ -322,13 +421,38 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         set => Change(d => d with { Scale = value });
     }
 
-    public string ScaleText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Scale * 100:0} %");
+    // ---- Position ----
 
-    public string OpacityText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Opacity * 100:0} %");
+    public bool CanMove => !IsLocked;
 
-    public string BackgroundText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Appearance.BackgroundOpacity * 100:0} %");
+    /// <summary>Position horizontale de ce qu'on voit du widget, en pixels de l'écran.</summary>
+    public int PositionX
+    {
+        get => _manager.PositionOf(Id).X;
+        set => MoveTo(value, PositionY);
+    }
 
-    public string CornerText => string.Create(CultureInfo.CurrentCulture, $"{Definition.Appearance.CornerRadius:0} px");
+    public int PositionY
+    {
+        get => _manager.PositionOf(Id).Y;
+        set => MoveTo(PositionX, value);
+    }
+
+    public string? PositionError
+    {
+        get => _positionError;
+        private set => SetProperty(ref _positionError, value);
+    }
+
+    // ---- Simulation ----
+
+    public bool CanSimulate => _manager.CanSimulate;
+
+    public bool IsSimulating
+    {
+        get => _manager.IsSimulating;
+        set => _manager.IsSimulating = value;
+    }
 
     // ---- Comportement ----
 
@@ -372,8 +496,11 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        FontLibrary.Changed -= OnFontsChanged;
         _manager.WidgetsChanged -= OnWidgetsChanged;
+        _manager.PropertyChanged -= OnManagerPropertyChanged;
         _hub.SnapshotUpdated -= OnSnapshotUpdated;
+        _panel?.Dispose();
     }
 
     internal void SelectAccent(string? color) => ChangeAppearance(a => a with { Accent = color });
@@ -404,6 +531,20 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     }
 
     internal void Change(Func<WidgetDefinition, WidgetDefinition> change) => _manager.Update(Id, change);
+
+    private void MoveTo(int x, int y)
+    {
+        var moved = (x, y) == _manager.PositionOf(Id) || _manager.TryMoveTo(Id, x, y);
+        PositionError = moved ? null : string.Create(CultureInfo.CurrentCulture, $"La position X {x}, Y {y} est en dehors de vos écrans : le widget n'a pas bougé.");
+    }
+
+    private void OnManagerPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WidgetManager.IsSimulating) or nameof(WidgetManager.CanSimulate))
+        {
+            OnPropertyChanged(e.PropertyName);
+        }
+    }
 
     private static string FormatNumber(double? value) =>
         value is { } number ? number.ToString("0.###", CultureInfo.CurrentCulture) : string.Empty;
@@ -469,15 +610,26 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         Change(d => d with { GaugeMinimum = minimum, GaugeMaximum = maximum });
     }
 
-    private void Delete()
+    private static IReadOnlyList<FontOption> CreateFontOptions() =>
+        FontLibrary.Options("Police de l'application", FontLibrary.Resolve(null));
+
+    private void OnFontsChanged(object? sender, EventArgs e)
     {
-        var result = System.Windows.MessageBox.Show(
-            $"Supprimer le widget « {Definition.Name} » ? Cette action est définitive.",
-            "PC Sensor Studio",
-            System.Windows.MessageBoxButton.OKCancel,
-            System.Windows.MessageBoxImage.Warning,
-            System.Windows.MessageBoxResult.Cancel);
-        if (result == System.Windows.MessageBoxResult.OK)
+        if (Preview is not null)
+        {
+            FontOptions = CreateFontOptions();
+            OnPropertyChanged(nameof(FontOptions));
+            OnPropertyChanged(nameof(SelectedFont));
+        }
+    }
+
+    private async void Delete()
+    {
+        if (await Presentation.AppDialog.ConfirmAsync(
+            $"Supprimer le widget « {Definition.Name} » ?",
+            "Cette action est définitive.",
+            "Supprimer",
+            isDanger: true))
         {
             _manager.Remove(Id);
         }
@@ -493,15 +645,19 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         }
 
         RebuildItems();
+        SyncPanel();
 
         // Tout sauf les champs de saisie, pour ne pas déplacer le curseur pendant la frappe.
         foreach (var property in new[]
         {
             nameof(Preview), nameof(SelectedKind), nameof(CanAddClock), nameof(IsCustom), nameof(IsGauge), nameof(UsesHistory),
             nameof(SelectedDuration), nameof(ThemeAuto), nameof(ThemeDark), nameof(ThemeLight), nameof(Accent), nameof(SelectedFont),
-            nameof(BackgroundOpacity), nameof(CornerRadius), nameof(ShowBorder), nameof(WidgetOpacity), nameof(Scale), nameof(ScaleText),
-            nameof(OpacityText), nameof(BackgroundText), nameof(CornerText), nameof(LayerDesktop), nameof(LayerNormal), nameof(LayerTopmost),
+            nameof(BackgroundOpacity), nameof(CornerRadius), nameof(ShowBorder), nameof(WidgetOpacity), nameof(Scale),
+            nameof(PositionX), nameof(PositionY), nameof(CanMove), nameof(LayerDesktop), nameof(LayerNormal), nameof(LayerTopmost),
             nameof(IsLocked), nameof(ClickThrough), nameof(IsVisible),
+            nameof(IsPanel), nameof(IsBackdrop), nameof(HasContent), nameof(HasSize), nameof(HasSensorList), nameof(ShowsNoSensorHint), nameof(SensorsTitle),
+            nameof(PreviewTitle), nameof(PreviewHint), nameof(AccentHint), nameof(MaxSliderWidth), nameof(MaxSliderHeight), nameof(PanelWidth), nameof(PanelHeight),
+            nameof(ThemeBackground), nameof(CustomBackground), nameof(BackgroundColor),
         })
         {
             OnPropertyChanged(property);
@@ -529,6 +685,18 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         {
             RefreshSearch();
         }
+    }
+
+    private void SyncPanel()
+    {
+        if (ReferenceEquals(Preview, _panel?.Widget))
+        {
+            _panel?.Sync();
+            return;
+        }
+
+        _panel?.Dispose();
+        Panel = Preview is PanelWidgetViewModel widget ? new PanelEditorViewModel(this, widget) : null;
     }
 
     private void RebuildItems()
@@ -592,7 +760,8 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
                 reading.Label,
                 $"{device} · {ValueFormatter.FormatValue(reading.Value, reading.Unit, CultureInfo.CurrentCulture)} {ValueFormatter.FormatUnit(reading.Unit)}".TrimEnd(),
                 Palette.ForCategory(reading.Category),
-                new RelayCommand(() => AddReading(captured))));
+                new RelayCommand(() => AddReading(captured)),
+                new RelayCommand(() => ReplaceReading(captured))));
         }
 
         SearchSummary = matches.Count switch
@@ -613,12 +782,26 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         }
 
         var item = WidgetItemFactory.FromReading(snapshot, reading);
+        if (Panel is { } panel)
+        {
+            panel.Add(item);
+            return;
+        }
+
         if (Definition.Kind == WidgetKind.Custom)
         {
             item = item with { Display = reading.Unit is "%" or "°C" ? WidgetItemDisplay.Bar : WidgetItemDisplay.Value };
         }
 
         Change(d => d with { Items = [.. d.Items, item] });
+    }
+
+    private void ReplaceReading(SensorReading reading)
+    {
+        if (_hub.Snapshot is { } snapshot)
+        {
+            Panel?.ReplaceSensor(WidgetItemFactory.FromReading(snapshot, reading));
+        }
     }
 }
 
@@ -648,7 +831,7 @@ public sealed class EditorItem : ObservableObject
 
     public bool IsClock => Item.Kind == WidgetItemKind.Clock;
 
-    public bool IsSensor => !IsClock;
+    public bool IsSensor => Item.Kind == WidgetItemKind.Sensor;
 
     public string Title => IsClock ? "Heure et date" : Item.LabelHint ?? "Capteur";
 
@@ -759,14 +942,8 @@ public sealed record DurationOption(int Seconds, string Title);
 /// <summary>Affichage proposé pour un capteur d'un widget personnalisé.</summary>
 public sealed record DisplayOption(WidgetItemDisplay Display, string Title);
 
-/// <summary>Police proposée (null : police par défaut).</summary>
-public sealed record FontOption(string? Name, string Title)
-{
-    public FontFamily Family => Name is null ? WidgetViewModel.DefaultFont : new FontFamily(Name);
-}
-
 /// <summary>Capteur trouvé par la recherche de l'éditeur.</summary>
-public sealed record SensorChoice(string Title, string Detail, Brush Accent, ICommand AddCommand);
+public sealed record SensorChoice(string Title, string Detail, Brush Accent, ICommand AddCommand, ICommand ReplaceCommand);
 
 /// <summary>Pastille de couleur d'accent.</summary>
 public sealed class AccentOption : ObservableObject

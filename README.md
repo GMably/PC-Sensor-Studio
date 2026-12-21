@@ -9,8 +9,8 @@ Les capteurs proviennent exclusivement de la mémoire partagée de HWiNFO.
 - SDK .NET 10 (version figée dans `global.json`)
 - HWiNFO64 lancé, avec l'option « Shared Memory Support » activée.
   Dans la version gratuite de HWiNFO, cette option se désactive au bout de 12 heures
-  et doit être réactivée à la main. PC Sensor Studio le signale par une notification Windows
-  (désactivable dans Paramètres), puis une autre au retour des données ; il se reconnecte tout seul.
+  et doit être réactivée à la main. Les widgets qui affichent un capteur le signalent alors
+  (« Contact perdu avec HWiNFO ») ; l'application se reconnecte toute seule.
 
 ## Installer
 
@@ -27,6 +27,18 @@ l'inscrit dans **Paramètres › Applications › Applications installées**, d'
   développement lancée depuis le projet ne le détourne pas.
 - L'application installée utilise le « .NET Desktop Runtime 10 », fourni avec le SDK .NET 10. Sur un autre PC
   sans SDK, ce runtime doit être installé.
+
+## Mode live (développement)
+
+Double-cliquer sur **`Mode live.cmd`** : la version « PC Sensor Studio Dev » s'ouvre et suit les modifications du
+code, soit à chaud, soit en se relançant toute seule. Elle tourne à côté de la version installée, avec ses propres
+réglages et widgets (`%APPDATA%\PC Sensor Studio Dev`, copiés de la version installée au premier lancement).
+Toute compilation Debug est une version Dev. Une fois le résultat validé, relancer l'installation.
+
+À chaque relance, la fenêtre s'ouvre derrière les autres pour ne pas interrompre l'utilisateur.
+
+Pour tester l'interface sans déranger, `tools\Invoke-HiddenTest.ps1 -Script <test.ps1> -Out <dossier>` ouvre une copie de la
+version Dev sur un bureau Windows invisible, avec ses propres réglages (effacés à la fin).
 
 ## Compiler et tester
 
@@ -56,6 +68,10 @@ les paramètres de compilation communs dans `Directory.Build.props`.
 
 - Paramètres : `%APPDATA%\PC Sensor Studio\settings.json`
 - Widgets : `%APPDATA%\PC Sensor Studio\widgets.json` (position en pixels de l'écran, taille, capteurs affichés, apparence)
+- Thèmes personnalisés : dans `settings.json` (six couleurs « #RRVVBB » par thème, les autres en sont déduites) ;
+  un profil enregistré avec le thème de l'application contient aussi son thème personnalisé
+- Polices ajoutées depuis un fichier : `%APPDATA%\PC Sensor Studio\fonts` (un sous-dossier par police, sans installation
+  dans Windows). Un profil exporté ne contient pas les polices.
 - Profils : un fichier JSON par profil dans `%APPDATA%\PC Sensor Studio\profiles`
   (format `pc-sensor-studio-profile`, version de schéma 1 ; c'est aussi le format des fichiers exportés)
 - Historique des courbes : en mémoire uniquement (3 600 mesures au plus par capteur affiché, soit une heure
@@ -84,11 +100,15 @@ trois widgets (panoramique, jauge, texte), fenêtre principale fermée :
 | Mémoire privée | 122 → 145 Mo (en dents de scie) | 99 à 109 Mo, stable |
 | Mémoire privée après fermeture de la fenêtre principale | 176 Mo | 118 Mo |
 
+Avec cinq panneaux (31 éléments, dont cinq courbes d'une heure déjà pleines), la date, un fond et le volume, fenêtre principale
+fermée, sur 8 minutes : ≈ 0,36 % d'un cœur (0,55 % avant de ne redessiner que les courbes qui changent) et 117 à 126 Mo de mémoire
+privée, stable.
+
 - La lecture de HWiNFO est presque gratuite (widgets masqués : moins de 0,01 % d'un cœur) : seuls les
   relevés dont la description a changé sont décodés à nouveau.
 - Les widgets sont dessinés par le processeur : pour une petite fenêtre transparente, c'est moins coûteux que
   le dessin par la carte graphique suivi d'une recopie à chaque image.
-- Seuls les widgets affichés sont mis à jour, et seulement les textes dont la valeur a changé.
+- Seuls les widgets affichés sont mis à jour, et seulement les textes et les courbes qui ont changé.
 - Quand seule la partie widgets tourne, l'application fait le ménage de sa mémoire une fois par minute
   (environ 10 ms) et rend à Windows celle de la fenêtre principale à sa fermeture.
 
@@ -101,4 +121,8 @@ trois widgets (panoramique, jauge, texte), fenêtre principale fermée :
       icône dans la zone de notification, démarrage automatique en arrière-plan
 - [x] Phase 3 : éditeur de widget, courbes (historique), fiche détaillée, widget personnalisé,
       apparence par widget (thème, couleur proposée ou libre, police, fond, coins), profils (modèles, export, import)
+- [x] Panneaux : plusieurs capteurs, courbes lissées, textes et dates placés à la souris dans un même widget,
+      modèles prêts à l'emploi (processeur, carte graphique, mémoires, date), et « fonds » à étirer derrière eux ;
+      échelle et dégradé des courbes, réglages et position au clavier, simulation des capteurs
+- [x] Volume de Windows : barre réglable à la molette ou d'un clic, icône au survol pour couper le son
 - [x] Phase 4 : écrans débranchés et rebranchés, optimisations mesurées (processeur, carte graphique, mémoire)

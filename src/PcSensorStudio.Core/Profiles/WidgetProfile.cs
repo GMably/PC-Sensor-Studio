@@ -28,6 +28,9 @@ public sealed record WidgetProfile
     /// <summary>Thème de l'application appliqué avec le profil. Vide : le thème n'est pas modifié.</summary>
     public AppTheme? Theme { get; init; }
 
+    /// <summary>Thème personnalisé appliqué avec le profil (inclus en entier, pour suivre le profil sur un autre PC).</summary>
+    public CustomTheme? CustomTheme { get; init; }
+
     public IReadOnlyList<WidgetDefinition> Widgets { get; init; } = [];
 
     public WidgetProfile Normalize() => this with
@@ -35,6 +38,7 @@ public sealed record WidgetProfile
         Name = WidgetDefinition.CleanText(Name) ?? "Profil",
         Description = WidgetDefinition.CleanText(Description, MaxDescriptionLength),
         Theme = Theme is { } theme && Enum.IsDefined(theme) ? theme : null,
+        CustomTheme = CustomTheme?.Normalize(),
         Widgets = Widgets?
             .Where(w => w is not null)
             .Take(MaxWidgets)

@@ -15,22 +15,29 @@
         ResizeMode="NoResize"
         SizeToContent="WidthAndHeight"
         WindowStartupLocation="Manual"
-        FontFamily="{StaticResource TextFont}"
+        FontFamily="{DynamicResource TextFont}"
         UseLayoutRounding="True"
         Opacity="{Binding WidgetOpacity}">
   <!--
     Fenêtre d'un widget : sans bordure, transparente autour de la carte, absente de la barre des tâches
-    et de Alt+Tab. La taille suit le contenu ; l'échelle agrandit l'ensemble sans le déformer.
+    et de Alt+Tab. La taille suit le contenu ; l'échelle agrandit le contenu sans le déformer.
     La marge laisse la place au contour du mode édition.
   -->
   <Grid x:Name="Root" Margin="6" w:WidgetThemeScope.Theme="{Binding Theme}">
-    <Grid.LayoutTransform>
-      <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />
-    </Grid.LayoutTransform>
+    <!-- Windows laisse passer les clics là où rien n'est dessiné : ce voile invisible rend un widget sans fond déplaçable. -->
+    <Border Background="#01000000" Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
 
-    <ContentPresenter Content="{Binding}" />
+    <ContentPresenter Content="{Binding}">
+      <ContentPresenter.LayoutTransform>
+        <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />
+      </ContentPresenter.LayoutTransform>
+    </ContentPresenter>
 
-    <!-- Mode édition : contour pointillé, nom du widget et poignée de redimensionnement -->
+    <!--
+      Mode édition : contour pointillé, nom du widget et poignée de redimensionnement. Ils restent hors de l'échelle :
+      quand la taille mise à l'échelle est arrondie vers le bas, WPF découpe ce qui dépasse du contenu, et le contour
+      (dessiné juste autour) disparaissait à certaines tailles.
+    -->
     <Grid Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}">
       <Rectangle Margin="-3"
                  IsHitTestVisible="False"
@@ -39,23 +46,20 @@
                  Stroke="{DynamicResource WidgetEditBrush}"
                  StrokeDashArray="4 3"
                  StrokeThickness="1.5" />
-      <Border Margin="12,-1,0,0"
-              Padding="7,1,7,2"
-              HorizontalAlignment="Left"
-              VerticalAlignment="Top"
-              CornerRadius="0,0,6,6"
-              Background="{DynamicResource WidgetEditBrush}"
-              IsHitTestVisible="False">
-        <StackPanel Orientation="Horizontal">
-          <TextBlock Margin="0,0,4,0"
-                     Style="{StaticResource IconText}"
-                     FontSize="10"
-                     Foreground="{DynamicResource TextOnAccentBrush}"
-                     Text="&#xE72E;"
-                     Visibility="{Binding IsLocked, Converter={StaticResource BoolToVisibility}}" />
-          <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextOnAccentBrush}" Text="{Binding Name}" />
-        </StackPanel>
-      </Border>
+      <!-- Canvas : un nom long ne doit pas élargir la fenêtre d'un petit widget. -->
+      <Canvas HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+        <Border Canvas.Left="12" Canvas.Top="-1" Padding="7,1,7,2" CornerRadius="0,0,6,6" Background="{DynamicResource WidgetEditBrush}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Margin="0,0,4,0"
+                       Style="{StaticResource IconText}"
+                       FontSize="10"
+                       Foreground="{DynamicResource TextOnAccentBrush}"
+                       Text="&#xE72E;"
+                       Visibility="{Binding IsLocked, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextOnAccentBrush}" Text="{Binding Name}" />
+          </StackPanel>
+        </Border>
+      </Canvas>
       <Thumb x:Name="ResizeGrip"
              Width="18"
              Height="18"
