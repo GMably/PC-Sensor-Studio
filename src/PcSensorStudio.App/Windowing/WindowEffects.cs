@@ -19,6 +19,7 @@ internal static partial class WindowEffects
     private const int DwmwaSystemBackdropType = 38;
     private const int DwmsbtMainWindow = 2;   // Mica
     private const int DwmwcpRound = 2;
+    private const int FrameHeight = 10000;    // Plus haut que n'importe quelle fenêtre
 
     /// <summary>Active le fond Mica. Retourne <c>false</c> si le système ne le permet pas.</summary>
     public static bool TryEnableMica(Window window, bool dark)
@@ -41,7 +42,8 @@ internal static partial class WindowEffects
         var corner = DwmwcpRound;
         _ = DwmSetWindowAttribute(handle, DwmwaWindowCornerPreference, ref corner, sizeof(int));
 
-        var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
+        // Cadre prolongé depuis le bas, sur toute la hauteur : depuis le haut, Windows dessinerait aussi ses boutons.
+        var margins = new Margins { Bottom = FrameHeight };
         if (DwmExtendFrameIntoClientArea(handle, ref margins) < 0)
         {
             return false;

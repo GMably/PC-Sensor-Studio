@@ -27,15 +27,15 @@
 
   <!--
     Cadre personnalisé : la barre de titre fait partie du contenu, le fond Mica couvre toute la fenêtre.
-    Les boutons Réduire / Agrandir / Fermer sont ceux de Windows 11 (dessinés par DWM) : ils suivent le thème,
-    et le survol du bouton Agrandir propose les dispositions d'ancrage de Windows.
+    Les boutons Réduire / Agrandir / Fermer sont dans le contenu (CaptionButtons). Le cadre est prolongé depuis le bas
+    et non depuis le haut : Windows ne dessine donc pas les siens en dessous (même valeur que WindowEffects).
   -->
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="44"
                   CornerRadius="0"
-                  GlassFrameThickness="-1"
+                  GlassFrameThickness="0,0,0,10000"
                   ResizeBorderThickness="6"
-                  UseAeroCaptionButtons="True" />
+                  UseAeroCaptionButtons="False" />
   </WindowChrome.WindowChrome>
 
   <Window.Resources>
@@ -151,7 +151,7 @@
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Rangée 0 : barre de titre (zone de déplacement ; boutons de fenêtre fournis par Windows). -->
+        <!-- Rangée 0 : barre de titre (zone de déplacement ; boutons de fenêtre : CaptionButtons). -->
 
         <!-- Titre de la section -->
         <StackPanel Grid.Row="1" Margin="32,0,32,18">
@@ -165,5 +165,7 @@
 
     <!-- Confirmations et erreurs, par-dessus toute la fenêtre -->
     <presentation:DialogOverlay x:Name="DialogLayer" />
+
+    <shell:CaptionButtons HorizontalAlignment="Right" VerticalAlignment="Top" />
   </Grid>
 </Window>

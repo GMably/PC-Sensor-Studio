@@ -21,6 +21,13 @@ internal static partial class NativeMethods
     public const int WmEnterSizeMove = 0x0231;
     public const int WmContextMenu = 0x007B;
     public const int WmMouseActivate = 0x0021;
+    public const int WmNcHitTest = 0x0084;
+    public const int WmNcMouseMove = 0x00A0;
+    public const int WmNcLButtonDown = 0x00A1;
+    public const int WmNcLButtonUp = 0x00A2;
+    public const int WmNcLButtonDoubleClick = 0x00A3;
+    public const int WmNcMouseLeave = 0x02A2;
+    public const int HtMaxButton = 9;
     public const int WmApp = 0x8000;
     public const int MaNoActivate = 3;
 
@@ -44,6 +51,8 @@ internal static partial class NativeMethods
     public const int VkShift = 0x10;
 
     private const uint GwHwndNext = 2;
+    private const uint TmeLeave = 0x00000002;
+    private const uint TmeNonClient = 0x00000010;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct Point
@@ -86,7 +95,27 @@ internal static partial class NativeMethods
         public uint Flags;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TrackMouse
+    {
+        public int Size;
+        public uint Flags;
+        public IntPtr Hwnd;
+        public uint HoverTime;
+    }
+
     public delegate bool MonitorEnumProc(IntPtr monitor, IntPtr hdc, ref Rect rect, IntPtr data);
+
+    /// <summary>Demande à Windows de prévenir (WM_NCMOUSELEAVE) quand la souris quitte le cadre de la fenêtre.</summary>
+    public static void TrackNonClientLeave(IntPtr hwnd)
+    {
+        var track = new TrackMouse { Size = Marshal.SizeOf<TrackMouse>(), Flags = TmeLeave | TmeNonClient, Hwnd = hwnd };
+        _ = TrackMouseEvent(ref track);
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool TrackMouseEvent(ref TrackMouse track);
 
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     public static partial IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
