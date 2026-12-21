@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Outils de la version Dev : gardés sur le PC, pas publiés
+/Mode live.cmd
+/tools/Start-LiveMode.ps1
+/tools/Invoke-HiddenTest.ps1

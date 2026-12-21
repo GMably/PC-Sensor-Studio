@@ -28,18 +28,6 @@ l'inscrit dans **Paramètres › Applications › Applications installées**, d'
 - L'application installée utilise le « .NET Desktop Runtime 10 », fourni avec le SDK .NET 10. Sur un autre PC
   sans SDK, ce runtime doit être installé.
 
-## Mode live (développement)
-
-Double-cliquer sur **`Mode live.cmd`** : la version « PC Sensor Studio Dev » s'ouvre et suit les modifications du
-code, soit à chaud, soit en se relançant toute seule. Elle tourne à côté de la version installée, avec ses propres
-réglages et widgets (`%APPDATA%\PC Sensor Studio Dev`, copiés de la version installée au premier lancement).
-Toute compilation Debug est une version Dev. Une fois le résultat validé, relancer l'installation.
-
-À chaque relance, la fenêtre s'ouvre derrière les autres pour ne pas interrompre l'utilisateur.
-
-Pour tester l'interface sans déranger, `tools\Invoke-HiddenTest.ps1 -Script <test.ps1> -Out <dossier>` ouvre une copie de la
-version Dev sur un bureau Windows invisible, avec ses propres réglages (effacés à la fin).
-
 ## Compiler et tester
 
 ```powershell
