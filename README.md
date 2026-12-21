@@ -1,7 +1,67 @@
 # PC Sensor Studio
 
-Application Windows de widgets de bureau pour le monitoring matériel.
-Les capteurs proviennent exclusivement de la mémoire partagée de HWiNFO.
+Application Windows qui affiche les capteurs de votre PC directement sur le bureau, dans des widgets que vous composez
+vous-même : températures, utilisation, fréquences, consommation, FPS, mémoire, réseau, heure et volume.
+Les mesures proviennent exclusivement de la mémoire partagée de HWiNFO.
+
+![Bureau composé de panneaux : date et heure, processeur, carte graphique, mémoires, FPS et volume](docs/images/bureau.png)
+
+## Ce que l'application sait faire
+
+### Des widgets pour chaque usage
+
+![Barre panoramique, fiche détaillée, courbes, jauge, valeurs texte, panneaux et volume](docs/images/widgets.png)
+
+- **Barre panoramique** : l'heure et les mesures essentielles côte à côte.
+- **Jauge**, **valeurs texte**, **courbes** et **fiche détaillée** (minimum, moyenne, maximum).
+- **Panneau** : plusieurs capteurs, des textes, l'heure et des courbes, placés où vous voulez dans un même cadre.
+- **Fond** : un cadre à étirer derrière plusieurs panneaux pour les réunir.
+- **Volume** : le son de Windows, réglable à la molette ou d'un clic, avec une icône au survol pour le couper.
+- **Personnalisé** : pour chaque capteur, une valeur, une barre ou une courbe.
+
+Chaque widget se déplace et s'agrandit à la souris, peut être verrouillé, rester sur le bureau ou au-dessus des autres
+fenêtres, et laisser passer les clics.
+
+### Un éditeur à la souris
+
+![Éditeur d'un panneau : éléments, position et disposition](docs/images/editeur.png)
+
+- Les éléments d'un panneau se placent à la souris, s'alignent entre eux et se règlent au pixel près avec le clavier.
+- Les courbes couvrent de 1 minute à 1 heure, lissées ou non, avec un dégradé et une échelle réglables.
+- « Simuler les capteurs » fait bouger les widgets avec des valeurs inventées, pour les régler sans lancer de jeu.
+
+### Tous les capteurs de HWiNFO
+
+![Liste des capteurs, classés par composant](docs/images/capteurs.png)
+
+- Recherche et filtres par composant, avec valeur actuelle, minimum, maximum et moyenne.
+- Un capteur s'ajoute à un widget directement depuis la liste.
+- Actualisation toutes les 0,5, 1, 2 ou 5 secondes.
+- Si HWiNFO ne répond plus, les widgets concernés le signalent, puis l'application se reconnecte toute seule.
+
+### Une apparence à votre goût
+
+![Page Apparence : thèmes sombre et clair, thèmes personnalisés et polices](docs/images/apparence.png)
+
+- Thèmes sombre et clair, et vos propres thèmes en six couleurs.
+- Polices du PC ou ajoutées depuis un fichier.
+- Pour chaque widget : thème, couleurs, police, transparence et arrondi des coins.
+
+### Des profils pour changer de bureau
+
+![Page Profils : profils enregistrés et profils prêts à l'emploi](docs/images/profils.png)
+
+- Un profil garde tous les widgets, avec leur position, leur taille et leur apparence, et le thème si vous le souhaitez.
+- Cinq profils prêts à l'emploi : Minimaliste, Monitoring complet, Gaming, Bureau et Températures.
+- Export et import dans un fichier.
+
+### Discrète au quotidien
+
+- Démarre avec Windows, sans fenêtre : seuls les widgets et une icône près de l'horloge apparaissent.
+- Environ 0,4 % d'un cœur du processeur, mesuré avec huit widgets (voir « Consommation »).
+- Gère plusieurs écrans, même débranchés puis rebranchés.
+
+*Les courbes et les FPS de ces images sont des exemples.*
 
 ## Prérequis
 
@@ -81,7 +141,7 @@ est rebranché. Un widget provisoire déplacé à la main prend sa nouvelle plac
 Mesurée en version Release (`dotnet build -c Release`) sur Ryzen 7 7800X3D, HWiNFO actualisé chaque seconde,
 trois widgets (panoramique, jauge, texte), fenêtre principale fermée :
 
-| | Avant la phase 4 | Après |
+| | Avant optimisation | Après |
 |---|---|---|
 | Processeur (moyenne sur 8 à 12 minutes) | ≈ 0,9 % d'un cœur | ≈ 0,35 % d'un cœur |
 | Carte graphique | 0,04 % | 0 % |
@@ -99,18 +159,3 @@ privée, stable.
 - Seuls les widgets affichés sont mis à jour, et seulement les textes et les courbes qui ont changé.
 - Quand seule la partie widgets tourne, l'application fait le ménage de sa mémoire une fois par minute
   (environ 10 ms) et rend à Windows celle de la fenêtre principale à sa fermeture.
-
-## Avancement
-
-- [x] Phase 0 : structure de la solution
-- [x] Phase 1 : lecture HWiNFO (interface 2), détection et catégorisation des capteurs,
-      reconnexion automatique, fenêtre principale (thèmes sombre et clair), section Capteurs en temps réel
-- [x] Phase 2 : widgets (fenêtres indépendantes, panoramique, jauge, texte),
-      icône dans la zone de notification, démarrage automatique en arrière-plan
-- [x] Phase 3 : éditeur de widget, courbes (historique), fiche détaillée, widget personnalisé,
-      apparence par widget (thème, couleur proposée ou libre, police, fond, coins), profils (modèles, export, import)
-- [x] Panneaux : plusieurs capteurs, courbes lissées, textes et dates placés à la souris dans un même widget,
-      modèles prêts à l'emploi (processeur, carte graphique, mémoires, date), et « fonds » à étirer derrière eux ;
-      échelle et dégradé des courbes, réglages et position au clavier, simulation des capteurs
-- [x] Volume de Windows : barre réglable à la molette ou d'un clic, icône au survol pour couper le son
-- [x] Phase 4 : écrans débranchés et rebranchés, optimisations mesurées (processeur, carte graphique, mémoire)
