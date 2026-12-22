@@ -1,0 +1,22 @@
+OK     installation : l'installateur se termine sans erreur (code 0)
+OK     programme en version 1.0.1
+OK     raccourci du menu Démarrer
+OK     entrée des applications installées
+OK     ancienne entrée retirée
+OK     anciens fichiers retirés
+OK     réglages conservés
+OK     démarrage avec Windows vers la version installée
+OK     l'application s'ouvre et reste ouverte
+        2026-12-22 17:57:50.454 [INFO ] Démarrage de PC Sensor Studio (arrière-plan).
+        2026-12-22 17:57:50.638 [INFO ] 0 widget(s) chargé(s).
+        2026-12-22 17:57:50.644 [INFO ] HWiNFO : SourceNotRunning — HWiNFO n'est pas lancé.
+OK     mise-a-jour : l'installateur se termine sans erreur (code 0)
+OK     l'application ouverte a été fermée pour la mise à jour
+OK     programme toujours présent
+OK     une seule entrée dans les applications installées
+OK     désinstallation : application fermée
+OK     désinstallation : dossier retiré
+OK     désinstallation : raccourci et entrée retirés
+OK     désinstallation : démarrage avec Windows retiré
+OK     désinstallation : réglages conservés
+Installateur vérifié.
