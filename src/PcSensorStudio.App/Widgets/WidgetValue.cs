@@ -30,7 +30,7 @@ public sealed class WidgetValue : ObservableObject
     private string _minimumText = ValueFormatter.Unavailable;
     private string _averageText = ValueFormatter.Unavailable;
     private string _maximumText = ValueFormatter.Unavailable;
-    private double[]? _graphPoints;
+    private GraphPoint[]? _graphPoints;
     private string _graphTopText = string.Empty;
     private string _graphBottomText = string.Empty;
     private double? _capacity;
@@ -135,7 +135,7 @@ public sealed class WidgetValue : ObservableObject
     }
 
     /// <summary>Points de la courbe, entre 0 (bas) et 1 (haut) ; NaN : pas de mesure (trou dans la courbe).</summary>
-    public double[]? GraphPoints
+    public GraphPoint[]? GraphPoints
     {
         get => _graphPoints;
         private set => SetProperty(ref _graphPoints, value);
@@ -191,28 +191,18 @@ public sealed class WidgetValue : ObservableObject
     /// <param name="history">Historique des mesures.</param>
     /// <param name="now">Fin de la période affichée.</param>
     /// <param name="duration">Durée affichée.</param>
-    /// <param name="points">Nombre de points de la courbe.</param>
-    /// <param name="keepPeaks">
-    /// Garde les pics au lieu de faire des moyennes, et relie les points de part et d'autre d'un intervalle isolé sans
-    /// mesure (intervalle à peine plus long que la cadence des mesures). Une vraie interruption reste un trou.
-    /// </param>
-    public void UpdateGraph(SensorHistory history, DateTime now, TimeSpan duration, int points, bool keepPeaks = false)
+    /// <param name="points">Nombre d'intervalles de la courbe.</param>
+    /// <param name="interval">Temps entre deux mesures.</param>
+    public void UpdateGraph(SensorHistory history, DateTime now, TimeSpan duration, int points, TimeSpan interval)
     {
         var series = _resolvedKey is { } key ? history.Get(key) : null;
-        var from = now - duration;
-        if (series?.Range(from) is not { } range || Reading is not { } reading)
+        if (series?.Range(now - duration) is not { } range || Reading is not { } reading)
         {
             ClearGraph();
             return;
         }
 
-        var values = series.Resample(from, now, points, keepPeaks);
-        if (keepPeaks)
-        {
-            BridgeSingleGaps(values);
-        }
-
-        ShowGraph(values, reading, range.Minimum, range.Maximum);
+        ShowGraph(series.Trace(now, duration, points, interval, ignoreBriefZeros: reading.Unit == "FPS"), reading, range.Minimum, range.Maximum);
     }
 
     /// <summary>Courbe de valeurs inventées : une étape par point (voir <see cref="SensorSimulator"/>).</summary>
@@ -225,7 +215,8 @@ public sealed class WidgetValue : ObservableObject
         }
 
         var values = SensorSimulator.Series(reading, _capacity, step, points);
-        ShowGraph(values, reading, values.Min(), values.Max());
+        var trace = values.Select((v, i) => new GraphPoint((double)i / Math.Max(1, points - 1), v)).ToArray();
+        ShowGraph(trace, reading, values.Min(), values.Max());
     }
 
     private void ClearGraph()
@@ -236,27 +227,21 @@ public sealed class WidgetValue : ObservableObject
         GraphBottomText = string.Empty;
     }
 
-    private void ShowGraph(double[] values, SensorReading reading, double lowest, double highest)
+    private void ShowGraph(GraphPoint[] points, SensorReading reading, double lowest, double highest)
     {
         var (minimum, maximum) = GraphScale.Override(
             GraphScale.For(reading.Unit, lowest, highest, _capacity),
             ScaleOverride.Minimum,
-            ScaleOverride.Maximum);
+            ScaleOverride.Maximum,
+            points.Where(p => !double.IsNaN(p.Y)).Select(p => p.Y).ToList());
         var span = maximum - minimum;
-        for (var i = 0; i < values.Length; i++)
+        for (var i = 0; i < points.Length; i++)
         {
-            if (!double.IsNaN(values[i]))
-            {
-                values[i] = Math.Clamp((values[i] - minimum) / span, 0, 1);
-            }
+            // NaN (interruption) reste NaN.
+            points[i] = points[i] with { Y = Math.Clamp((points[i].Y - minimum) / span, 0, 1) };
         }
 
-        // Sur une longue durée, la courbe reste souvent la même plusieurs secondes : elle n'est alors pas redessinée.
-        if (GraphPoints is not { } current || !current.AsSpan().SequenceEqual(values))
-        {
-            GraphPoints = values;
-        }
-
+        GraphPoints = points;
         GraphRange = (minimum, maximum);
         var culture = CultureInfo.CurrentCulture;
         GraphTopText = FormatScale(maximum, reading.Unit, culture);
@@ -312,23 +297,6 @@ public sealed class WidgetValue : ObservableObject
             ToolTip = string.Create(
                 culture,
                 $"{reading.Label}\nMin. {ValueFormatter.FormatValue(reading.Minimum, reading.Unit, culture)} · Max. {ValueFormatter.FormatValue(reading.Maximum, reading.Unit, culture)} {ValueFormatter.FormatUnit(reading.Unit)}");
-        }
-    }
-
-    private static void BridgeSingleGaps(double[] values)
-    {
-        for (var i = 1; i < values.Length - 1; i++)
-        {
-            if (double.IsNaN(values[i]) && !double.IsNaN(values[i - 1]) && !double.IsNaN(values[i + 1]))
-            {
-                values[i] = (values[i - 1] + values[i + 1]) / 2;
-            }
-        }
-
-        // Dernier intervalle, tout juste commencé : la courbe va quand même jusqu'au bord.
-        if (values.Length > 1 && double.IsNaN(values[^1]))
-        {
-            values[^1] = values[^2];
         }
     }
 

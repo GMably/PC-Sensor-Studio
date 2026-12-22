@@ -197,7 +197,7 @@ public abstract class WidgetViewModel : ObservableObject
         {
             if (UsesHistory(value))
             {
-                UpdateGraph(value, history, now, duration, interval);
+                value.UpdateGraph(history, now, duration, PointCount(value, duration, interval), interval);
             }
         }
     }
@@ -217,9 +217,6 @@ public abstract class WidgetViewModel : ObservableObject
 
     /// <summary>Nombre de points d'une courbe.</summary>
     protected virtual int PointCount(WidgetValue value, TimeSpan duration, TimeSpan interval) => GraphResolution;
-
-    protected virtual void UpdateGraph(WidgetValue value, SensorHistory history, DateTime now, TimeSpan duration, TimeSpan interval) =>
-        value.UpdateGraph(history, now, duration, PointCount(value, duration, interval));
 
     /// <summary>Appelé chaque seconde (horloge).</summary>
     public virtual void Tick(DateTime now) => Clock?.Update(now);

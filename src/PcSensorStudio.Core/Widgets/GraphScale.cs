@@ -5,6 +5,9 @@ namespace PcSensorStudio.Core.Widgets;
 /// </summary>
 public static class GraphScale
 {
+    /// <summary>Part des points hors d'une borne choisie à partir de laquelle cette borne n'est plus appliquée.</summary>
+    private const double OutsideShare = 0.1;
+
     /// <summary>
     /// Bornes de la courbe. Pourcentages : 0 à 100. Grandeurs qui ne descendent jamais vers zéro (températures,
     /// fréquences, tensions, vitesses de rotation) : échelle resserrée autour des valeurs visibles, pour que les
@@ -65,6 +68,23 @@ public static class GraphScale
         var low = minimum ?? automatic.Minimum;
         var high = maximum ?? automatic.Maximum;
         return high > low ? (low, high) : automatic;
+    }
+
+    /// <summary>
+    /// Même chose, sauf qu'une borne franchement dépassée par plus d'un point sur dix redevient automatique : la courbe
+    /// resterait sinon écrasée contre le bord. Quelques pics isolés, eux, sont simplement coupés.
+    /// </summary>
+    public static (double Minimum, double Maximum) Override(
+        (double Minimum, double Maximum) automatic, double? minimum, double? maximum, IReadOnlyCollection<double> visible)
+    {
+        ArgumentNullException.ThrowIfNull(visible);
+        var (low, high) = Override(automatic, minimum, maximum);
+        var margin = (high - low) * 0.05;
+        var allowed = visible.Count * OutsideShare;
+        return Override(
+            automatic,
+            visible.Count(v => v < low - margin) > allowed ? null : minimum,
+            visible.Count(v => v > high + margin) > allowed ? null : maximum);
     }
 
     /// <summary>Pas arrondi (1, 2, 2,5 ou 5 multiplié par une puissance de dix) proche de <paramref name="value"/>.</summary>

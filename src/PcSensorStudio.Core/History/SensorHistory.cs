@@ -6,6 +6,12 @@ namespace PcSensorStudio.Core.History;
 public readonly record struct HistorySample(DateTime Time, float Value);
 
 /// <summary>
+/// Point d'une courbe : position dans la période affichée (0 à gauche, 1 à droite ; un peu moins de 0 pour le point
+/// qui précède la période) et valeur, NaN pour une interruption.
+/// </summary>
+public readonly record struct GraphPoint(double X, double Y);
+
+/// <summary>
 /// Tampon circulaire de taille fixe : une fois plein, chaque nouvel élément remplace le plus ancien.
 /// La mémoire utilisée ne grossit donc jamais, quelle que soit la durée de fonctionnement.
 /// </summary>
@@ -63,6 +69,12 @@ public sealed class RingBuffer<T>
 /// <summary>Historique d'un relevé, enregistré par l'application depuis son lancement.</summary>
 public sealed class HistorySeries(int capacity)
 {
+    /// <summary>Un pic s'éloigne de la moyenne d'au moins ce nombre de fois l'écart habituel.</summary>
+    private const double PeakFactor = 4;
+
+    /// <summary>Un silence plus court (lecture en retard) n'interrompt pas la courbe.</summary>
+    private static readonly TimeSpan ShortestInterruption = TimeSpan.FromSeconds(5);
+
     private readonly RingBuffer<HistorySample> _samples = new(capacity);
 
     public int Count => _samples.Count;
@@ -108,71 +120,162 @@ public sealed class HistorySeries(int capacity)
     }
 
     /// <summary>
-    /// Ramène l'historique de la période [<paramref name="from"/>, <paramref name="to"/>] à <paramref name="buckets"/>
-    /// valeurs régulièrement espacées dans le temps (moyenne de chaque intervalle). Un intervalle sans mesure vaut NaN :
-    /// la courbe y est interrompue (application lancée depuis peu, HWiNFO arrêté).
+    /// Points de la courbe de la période qui se termine à <paramref name="now"/>. Chaque point est placé à son heure
+    /// exacte : la courbe avance donc à chaque mesure, même quand un point en résume plusieurs, et se termine toujours
+    /// par la dernière mesure.
     /// </summary>
-    /// <param name="from">Début de la période.</param>
-    /// <param name="to">Fin de la période.</param>
-    /// <param name="buckets">Nombre d'intervalles.</param>
-    /// <param name="keepPeaks">
-    /// Garde la mesure la plus éloignée de la moyenne de chaque intervalle, au lieu de la moyenne : un pic d'une seconde
-    /// reste visible, même sur une heure.
+    /// <remarks>
+    /// Sur une longue période, un point résume les mesures d'un intervalle : leur moyenne, ou la plus éloignée quand
+    /// c'est un vrai pic, nettement au-delà des variations habituelles de la période. Garder toujours la plus éloignée
+    /// transformerait une valeur agitée (images par seconde) en dents de scie. Les intervalles commencent toujours aux
+    /// mêmes instants : le relief avance sans se déformer.
+    /// </remarks>
+    /// <param name="now">Fin de la période.</param>
+    /// <param name="duration">Durée de la période.</param>
+    /// <param name="points">Nombre d'intervalles.</param>
+    /// <param name="interval">Temps entre deux mesures.</param>
+    /// <param name="ignoreBriefZeros">
+    /// Ignore les zéros de quelques secondes : pour les images par seconde, HWiNFO envoie parfois 0 pendant une mesure
+    /// alors que le jeu tourne normalement.
     /// </param>
-    public double[] Resample(DateTime from, DateTime to, int buckets, bool keepPeaks = false)
+    public GraphPoint[] Trace(DateTime now, TimeSpan duration, int points, TimeSpan interval, bool ignoreBriefZeros = false)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(buckets, 1);
-        var result = new double[buckets];
-        var counts = new int[buckets];
-        var span = (to - from).Ticks;
-        if (span <= 0)
-        {
-            Array.Fill(result, double.NaN);
-            return result;
-        }
+        ArgumentOutOfRangeException.ThrowIfLessThan(points, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(duration, TimeSpan.Zero);
+        var from = now - duration;
+        var step = Math.Max(1, duration.Ticks / points);
 
-        // Mesures de la période : de la plus récente (last) à la plus ancienne (first).
+        // Pas assez de mesures pour les résumer : un point par mesure.
+        var summarizes = step >= 2 * interval.Ticks;
+
         var last = Count - 1;
-        while (last >= 0 && _samples[last].Time > to)
+        while (last >= 0 && _samples[last].Time > now)
         {
             last--;
         }
 
+        // Un peu avant le début de la période, pour que la courbe commence au bord.
+        var earliest = from.Ticks - (2 * step);
         var first = last + 1;
-        for (var i = last; i >= 0 && _samples[i].Time >= from; i--)
+        while (first > 0 && _samples[first - 1].Time.Ticks >= earliest)
         {
-            var bucket = BucketOf(_samples[i].Time);
-            result[bucket] += _samples[i].Value;
-            counts[bucket]++;
-            first = i;
+            first--;
         }
 
-        for (var i = 0; i < buckets; i++)
+        var silence = Math.Max(3 * interval.Ticks, ShortestInterruption.Ticks);
+        var samples = new List<HistorySample>(last - first + 1);
+        for (var i = first; i <= last; i++)
         {
-            result[i] = counts[i] == 0 ? double.NaN : result[i] / counts[i];
+            samples.Add(_samples[i]);
         }
 
-        if (!keepPeaks)
+        if (ignoreBriefZeros)
         {
-            return result;
+            RemoveBriefZeros(samples, now, silence);
         }
 
-        var peaks = (double[])result.Clone();
-        for (var i = last; i >= first; i--)
+        var groups = new List<(int First, int Last, double Average)>();
+        var deviation = 0.0;
+        for (var start = 0; start < samples.Count;)
         {
-            var bucket = BucketOf(_samples[i].Time);
-            double value = _samples[i].Value;
-            var distance = Math.Abs(value - result[bucket]);
-            var best = Math.Abs(peaks[bucket] - result[bucket]);
-            if (distance > best || (distance == best && value > peaks[bucket]))
+            var end = start;
+            double sum = samples[start].Value;
+            while (summarizes && end < samples.Count - 1 && samples[end + 1].Time.Ticks / step == samples[start].Time.Ticks / step)
             {
-                peaks[bucket] = value;
+                sum += samples[++end].Value;
+            }
+
+            var average = sum / (end - start + 1);
+            for (var i = start; i <= end; i++)
+            {
+                deviation += Math.Abs(samples[i].Value - average);
+            }
+
+            groups.Add((start, end, average));
+            start = end + 1;
+        }
+
+        var peak = PeakFactor * deviation / Math.Max(1, samples.Count);
+        var interruption = Math.Max(step, silence);
+        var trace = new List<GraphPoint>(groups.Count + 1);
+        var previous = DateTime.MinValue;
+        foreach (var group in groups)
+        {
+            var start = samples[group.First].Time;
+            if (group.First > 0 && (start - samples[group.First - 1].Time).Ticks > interruption)
+            {
+                trace.Add(new GraphPoint(Position(start), double.NaN));
+            }
+
+            var farthest = group.First;
+            long elapsed = 0;
+            for (var i = group.First; i <= group.Last; i++)
+            {
+                elapsed += (samples[i].Time - start).Ticks;
+                if (Math.Abs(samples[i].Value - group.Average) > Math.Abs(samples[farthest].Value - group.Average))
+                {
+                    farthest = i;
+                }
+            }
+
+            if (Math.Abs(samples[farthest].Value - group.Average) > peak)
+            {
+                Add(samples[farthest].Time, samples[farthest].Value);
+            }
+            else
+            {
+                Add(start.AddTicks(elapsed / (group.Last - group.First + 1)), group.Average);
             }
         }
 
-        return peaks;
+        if (samples.Count > 0)
+        {
+            Add(samples[^1].Time, samples[^1].Value);
+        }
 
-        int BucketOf(DateTime time) => (int)Math.Min(buckets - 1, (time - from).Ticks * buckets / span);
+        return [.. trace];
+
+        double Position(DateTime time) => (double)(time - from).Ticks / duration.Ticks;
+
+        // Toujours vers la droite, même si l'heure de Windows a été reculée.
+        void Add(DateTime time, double value)
+        {
+            if (time > previous)
+            {
+                trace.Add(new GraphPoint(Position(time), value));
+                previous = time;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Retire les zéros qui durent moins de <paramref name="silence"/> : ce sont des mesures manquées, pas des valeurs.
+    /// Des zéros qui durent (jeu fermé) restent.
+    /// </summary>
+    private static void RemoveBriefZeros(List<HistorySample> samples, DateTime now, long silence)
+    {
+        for (var end = samples.Count - 1; end >= 0; end--)
+        {
+            if (samples[end].Value != 0)
+            {
+                continue;
+            }
+
+            var start = end;
+            while (start > 0 && samples[start - 1].Value == 0)
+            {
+                start--;
+            }
+
+            var before = samples[Math.Max(0, start - 1)].Time;
+            var after = end + 1 < samples.Count ? samples[end + 1].Time : now;
+            if ((after - before).Ticks <= silence)
+            {
+                samples.RemoveRange(start, end - start + 1);
+            }
+
+            end = start;
+        }
     }
 }
 

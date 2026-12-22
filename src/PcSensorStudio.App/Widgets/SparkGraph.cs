@@ -1,17 +1,18 @@
 using System.Windows;
 using System.Windows.Media;
+using PcSensorStudio.Core.History;
 
 namespace PcSensorStudio.App.Widgets;
 
 /// <summary>
-/// Courbe légère : une ligne et un dégradé dessous. Les points valent entre 0 (bas) et 1 (haut), régulièrement
-/// espacés dans le temps ; un point NaN (aucune mesure) interrompt la courbe au lieu d'inventer une valeur.
+/// Courbe légère : une ligne et un dégradé dessous. Les points vont de 0 (à gauche, en bas) à 1 (à droite, en haut) ;
+/// un point dont la valeur est NaN (aucune mesure) interrompt la courbe au lieu d'inventer une valeur.
 /// </summary>
 /// <remarks>Dessin direct, sans élément par point : une mise à jour par seconde ne coûte presque rien.</remarks>
 public sealed class SparkGraph : FrameworkElement
 {
     public static readonly DependencyProperty SamplesProperty = DependencyProperty.Register(
-        nameof(Samples), typeof(IReadOnlyList<double>), typeof(SparkGraph), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        nameof(Samples), typeof(IReadOnlyList<GraphPoint>), typeof(SparkGraph), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
         nameof(Stroke), typeof(Brush), typeof(SparkGraph), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender, OnStrokeChanged));
@@ -35,10 +36,10 @@ public sealed class SparkGraph : FrameworkElement
     private Pen? _gridPen;
     private Brush? _fill;
 
-    /// <summary>Points de la courbe (0 à 1, NaN pour un trou).</summary>
-    public IReadOnlyList<double>? Samples
+    /// <summary>Points de la courbe, de gauche à droite.</summary>
+    public IReadOnlyList<GraphPoint>? Samples
     {
-        get => (IReadOnlyList<double>?)GetValue(SamplesProperty);
+        get => (IReadOnlyList<GraphPoint>?)GetValue(SamplesProperty);
         set => SetValue(SamplesProperty, value);
     }
 
@@ -109,7 +110,6 @@ public sealed class SparkGraph : FrameworkElement
 
         var inset = StrokeThickness / 2;
         var usable = Math.Max(1, height - StrokeThickness);
-        var step = points.Count > 1 ? width / (points.Count - 1) : 0;
 
         var line = new StreamGeometry();
         var area = new StreamGeometry();
@@ -119,7 +119,7 @@ public sealed class SparkGraph : FrameworkElement
             var start = -1;
             for (var i = 0; i <= points.Count; i++)
             {
-                var gap = i == points.Count || double.IsNaN(points[i]);
+                var gap = i == points.Count || double.IsNaN(points[i].Y);
                 if (!gap && start < 0)
                 {
                     start = i;
@@ -134,21 +134,25 @@ public sealed class SparkGraph : FrameworkElement
 
         line.Freeze();
         area.Freeze();
+
+        // Le point qui précède la période est hors du cadre : seul le trait qui en part est visible.
+        drawingContext.PushClip(new RectangleGeometry(new Rect(0, -1, width + StrokeThickness, height + 2)));
         if (IsFilled)
         {
             drawingContext.DrawGeometry(_fill, null, area);
         }
 
         drawingContext.DrawGeometry(null, _pen, line);
+        drawingContext.Pop();
 
-        void DrawSegment(StreamGeometryContext lineContext, StreamGeometryContext areaContext, IReadOnlyList<double> values, int first, int last)
+        void DrawSegment(StreamGeometryContext lineContext, StreamGeometryContext areaContext, IReadOnlyList<GraphPoint> values, int first, int last)
         {
-            Point At(int index) => new(index * step, inset + ((1 - values[index]) * usable));
+            Point At(int index) => new(values[index].X * width, inset + ((1 - values[index].Y) * usable));
 
             // Un point isolé est dessiné comme un petit trait, pour rester visible.
             var single = first == last;
-            var begin = single ? new Point(Math.Max(0, (first * step) - 1.5), At(first).Y) : At(first);
-            var end = single ? new Point(Math.Min(width, (first * step) + 1.5), At(first).Y) : At(last);
+            var begin = single ? new Point(Math.Max(0, At(first).X - 1.5), At(first).Y) : At(first);
+            var end = single ? new Point(Math.Min(width, At(first).X + 1.5), At(first).Y) : At(last);
 
             lineContext.BeginFigure(begin, false, false);
             areaContext.BeginFigure(new Point(begin.X, height), true, true);
@@ -157,13 +161,14 @@ public sealed class SparkGraph : FrameworkElement
             {
                 // Tangentes horizontales à chaque sommet et à chaque creux : pas de dépassement, donc aucune valeur
                 // inventée au-dessus d'un maximum ou sous un minimum.
-                var slopes = Slopes(first, last, index => At(index).Y);
+                var slopes = Slopes(first, last, At);
                 for (var i = first; i < last; i++)
                 {
                     var from = At(i);
                     var to = At(i + 1);
-                    var control1 = new Point(from.X + (step / 3), from.Y + (slopes[i - first] / 3));
-                    var control2 = new Point(to.X - (step / 3), to.Y - (slopes[i + 1 - first] / 3));
+                    var third = (to.X - from.X) / 3;
+                    var control1 = new Point(from.X + third, from.Y + (slopes[i - first] * third));
+                    var control2 = new Point(to.X - third, to.Y - (slopes[i + 1 - first] * third));
                     lineContext.BezierTo(control1, control2, to, true, true);
                     areaContext.BezierTo(control1, control2, to, false, false);
                 }
@@ -187,20 +192,25 @@ public sealed class SparkGraph : FrameworkElement
         }
     }
 
-    /// <summary>Pentes d'une courbe cubique monotone (méthode de Fritsch et Butland), pour des points régulièrement espacés.</summary>
-    private static double[] Slopes(int first, int last, Func<int, double> y)
+    /// <summary>Pentes d'une courbe cubique monotone (méthode de Fritsch et Butland), pour des points de gauche à droite.</summary>
+    private static double[] Slopes(int first, int last, Func<int, Point> at)
     {
         var slopes = new double[last - first + 1];
-        var previous = y(first + 1) - y(first);
-        slopes[0] = previous;
+        var before = at(first + 1) - at(first);
+        slopes[0] = before.Y / before.X;
         for (var i = first + 1; i < last; i++)
         {
-            var next = y(i + 1) - y(i);
-            slopes[i - first] = previous * next <= 0 ? 0 : 2 * previous * next / (previous + next);
-            previous = next;
+            var after = at(i + 1) - at(i);
+            if (before.Y * after.Y > 0)
+            {
+                var (weightBefore, weightAfter) = ((2 * after.X) + before.X, after.X + (2 * before.X));
+                slopes[i - first] = (weightBefore + weightAfter) / ((weightBefore * before.X / before.Y) + (weightAfter * after.X / after.Y));
+            }
+
+            before = after;
         }
 
-        slopes[^1] = previous;
+        slopes[^1] = before.Y / before.X;
         return slopes;
     }
 

@@ -161,13 +161,13 @@ trois widgets (panoramique, jauge, texte), fenêtre principale fermée :
 | Mémoire privée après fermeture de la fenêtre principale | 176 Mo | 118 Mo |
 
 Avec cinq panneaux (31 éléments, dont cinq courbes d'une heure déjà pleines), la date, un fond et le volume, fenêtre principale
-fermée, sur 8 minutes : ≈ 0,36 % d'un cœur (0,55 % avant de ne redessiner que les courbes qui changent) et 117 à 126 Mo de mémoire
-privée, stable.
+fermée, sur 8 minutes : ≈ 0,36 % d'un cœur et 117 à 126 Mo de mémoire privée, stable (version 1.0.0). Depuis la version 1.0.1,
+les courbes sont redessinées à chaque mesure : ≈ 0,6 % d'un cœur, mesuré sur 50 secondes avec des courbes de 30 minutes.
 
 - La lecture de HWiNFO est presque gratuite (widgets masqués : moins de 0,01 % d'un cœur) : seuls les
   relevés dont la description a changé sont décodés à nouveau.
 - Les widgets sont dessinés par le processeur : pour une petite fenêtre transparente, c'est moins coûteux que
   le dessin par la carte graphique suivi d'une recopie à chaque image.
-- Seuls les widgets affichés sont mis à jour, et seulement les textes et les courbes qui ont changé.
+- Seuls les widgets affichés sont mis à jour, et seulement les textes qui ont changé ; les courbes avancent à chaque mesure.
 - Quand seule la partie widgets tourne, l'application fait le ménage de sa mémoire une fois par minute
   (environ 10 ms) et rend à Windows celle de la fenêtre principale à sa fermeture.

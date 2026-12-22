@@ -44,44 +44,101 @@ public class HistoryAndAppearanceTests
         Assert.Equal(42f, series[0].Value);
     }
 
-    [Fact]
-    public void Resample_averages_each_interval_and_leaves_gaps_empty()
+    private static readonly TimeSpan Second = TimeSpan.FromSeconds(1);
+
+    private static HistorySeries Series(int seconds, Func<int, double> value)
     {
-        var series = new HistorySeries(100);
-        // Mesures pendant les 10 premières secondes, puis rien (HWiNFO arrêté), puis à nouveau à la fin.
-        for (var s = 0; s < 10; s++)
+        var series = new HistorySeries(3600);
+        for (var s = 0; s < seconds; s++)
         {
-            series.Add(T0.AddSeconds(s), s < 5 ? 10 : 30);
+            series.Add(T0.AddSeconds(s), value(s));
         }
 
-        series.Add(T0.AddSeconds(38), 50);
-
-        var points = series.Resample(T0, T0.AddSeconds(40), 4);
-
-        Assert.Equal(20, points[0], 6);
-        Assert.True(double.IsNaN(points[1]));
-        Assert.True(double.IsNaN(points[2]));
-        Assert.Equal(50, points[3], 6);
+        return series;
     }
 
     [Fact]
-    public void Resample_can_keep_a_short_peak_instead_of_averaging_it_away()
+    public void Trace_moves_with_every_measure_even_when_points_summarize_many()
     {
-        var series = new HistorySeries(3600);
-        for (var s = 0; s < 120; s++)
+        // 30 minutes en 100 intervalles de 18 s : la courbe doit avancer chaque seconde, sans changer de relief.
+        var series = Series(2000, s => 50 + (30 * Math.Sin(s / 60.0)));
+        var duration = TimeSpan.FromMinutes(30);
+
+        var before = series.Trace(T0.AddSeconds(1990), duration, 100, Second);
+        var after = series.Trace(T0.AddSeconds(1991), duration, 100, Second);
+
+        Assert.Equal(1, before[^1].X, 9);
+        Assert.Equal(1, after[^1].X, 9);
+        Assert.Equal(series[1991].Value, after[^1].Y, 6);
+        var middle = before.Single(p => p.X is >= 0.5 and < 0.51);
+        Assert.Contains(after, p => Math.Abs(p.X - (middle.X - (1 / 1800.0))) < 1e-9 && Math.Abs(p.Y - middle.Y) < 1e-9);
+    }
+
+    [Fact]
+    public void Trace_keeps_real_peaks_but_not_ordinary_noise()
+    {
+        // Valeur qui alterne entre 400 et 420, avec une seule chute à 100.
+        var series = Series(1800, s => s == 905 ? 100 : s % 2 == 0 ? 400 : 420);
+
+        var trace = series.Trace(T0.AddSeconds(1799), TimeSpan.FromMinutes(30), 100, Second);
+
+        Assert.Single(trace, p => p.Y == 100);
+        Assert.All(trace[..^2].Where(p => p.Y != 100), p => Assert.InRange(p.Y, 405, 415));
+    }
+
+    [Theory]
+    [InlineData(60, 60)]
+    [InlineData(1800, 100)]
+    public void Trace_can_ignore_brief_zeros_but_keeps_lasting_ones(int seconds, int points)
+    {
+        // Vu avec HWiNFO : 0 image par seconde pendant une mesure, alors que le jeu tourne à 230.
+        var series = Series(1800, s => s % 50 is 20 or 21 ? 0 : 230);
+        var end = T0.AddSeconds(1799);
+        var duration = TimeSpan.FromSeconds(seconds);
+
+        Assert.Contains(series.Trace(end, duration, points, Second), p => p.Y < 230);
+        Assert.All(series.Trace(end, duration, points, Second, ignoreBriefZeros: true), p => Assert.Equal(230, p.Y));
+
+        // Dernière mesure à 0 : ignorée tant qu'elle ne dure pas.
+        series.Add(end.AddSeconds(1), 0);
+        Assert.Equal(230, series.Trace(end.AddSeconds(1), duration, points, Second, ignoreBriefZeros: true)[^1].Y);
+
+        // Jeu fermé : la courbe descend bien à 0.
+        for (var s = 2; s <= 30; s++)
         {
-            series.Add(T0.AddSeconds(s), s switch { 30 => 80, 95 => 2, _ => 20 });
+            series.Add(end.AddSeconds(s), 0);
         }
 
-        var averages = series.Resample(T0, T0.AddSeconds(180), 3);
-        var peaks = series.Resample(T0, T0.AddSeconds(180), 3, keepPeaks: true);
+        Assert.Equal(0, series.Trace(end.AddSeconds(30), duration, points, Second, ignoreBriefZeros: true)[^1].Y);
+    }
 
-        Assert.Equal(21, averages[0], 6);
-        Assert.Equal((80, 2), (peaks[0], peaks[1]));
-        Assert.True(double.IsNaN(peaks[2]));
+    [Fact]
+    public void Trace_shows_every_measure_on_a_short_period()
+    {
+        // Mesures un peu irrégulières, comme en vrai : aucune n'est fusionnée ni inventée.
+        var series = new HistorySeries(100);
+        for (var s = 0; s < 60; s++)
+        {
+            series.Add(T0.AddSeconds(s * 1.013), s);
+        }
 
-        // Une mesure par intervalle : la courbe passe exactement par les mesures.
-        Assert.Equal([20, 80, 20], series.Resample(T0.AddSeconds(29), T0.AddSeconds(32), 3, keepPeaks: true));
+        var trace = series.Trace(T0.AddSeconds(59 * 1.013), TimeSpan.FromSeconds(60), 60, Second);
+
+        Assert.Equal(Enumerable.Range(0, 60).Select(i => (double)i), trace.Select(p => p.Y));
+        Assert.Equal(trace.OrderBy(p => p.X), trace);
+    }
+
+    [Fact]
+    public void Trace_is_interrupted_while_nothing_is_measured()
+    {
+        var series = Series(10, _ => 20);
+        series.Add(T0.AddSeconds(38), 50);
+        series.Add(T0.AddSeconds(41), 50);
+
+        var trace = series.Trace(T0.AddSeconds(41), TimeSpan.FromSeconds(60), 60, Second);
+
+        Assert.Single(trace, p => double.IsNaN(p.Y));
+        Assert.Empty(new HistorySeries(5).Trace(T0, TimeSpan.FromSeconds(60), 60, Second));
     }
 
     [Fact]

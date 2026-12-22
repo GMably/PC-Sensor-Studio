@@ -198,6 +198,10 @@
                        Text="Automatique : de 0 à 100 pour les pourcentages, de 0 à la mémoire totale pour la RAM et la vRAM, au plus près des valeurs pour les températures, fréquences et tensions, et de 0 au chiffre rond au-dessus du maximum visible pour le reste (watts, FPS…)."
                        TextWrapping="Wrap"
                        Visibility="{Binding AutoScale, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Style="{DynamicResource Hint}"
+                       Text="Si les valeurs dépassent longtemps une limite, elle s'adapte toute seule pour que la courbe ne reste pas écrasée contre le bord."
+                       TextWrapping="Wrap"
+                       Visibility="{Binding CustomScale, Converter={StaticResource BoolToVisibility}}" />
           </StackPanel>
 
           <!-- Couleur -->

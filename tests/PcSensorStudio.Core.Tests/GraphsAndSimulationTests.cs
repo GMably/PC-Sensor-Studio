@@ -80,6 +80,20 @@ public class GraphsAndSimulationTests
         Assert.Equal((expectedLow, expectedHigh), GraphScale.Override((0, 100), low, high));
 
     [Fact]
+    public void A_chosen_bound_gives_way_only_when_values_stay_beyond_it()
+    {
+        double[] Fps(int high) => [.. Enumerable.Repeat(200.0, 100 - high), .. Enumerable.Repeat(413.0, high)];
+
+        // Jeu à 413 images par seconde avec une échelle de 0 à 240 : la courbe resterait collée en haut.
+        Assert.Equal((0, 500), GraphScale.Override((0, 500), 0, 240, Fps(90)));
+
+        // Quelques pics isolés, ou un dépassement infime : l'échelle choisie est gardée.
+        Assert.Equal((0, 240), GraphScale.Override((0, 500), 0, 240, Fps(5)));
+        Assert.Equal((0, 240), GraphScale.Override((0, 250), 0, 240, [241, 241, 241]));
+        Assert.Equal((0, 240), GraphScale.Override((0, 250), 0, 240, []));
+    }
+
+    [Fact]
     public void Graph_style_is_normalized()
     {
         var element = new PanelElement { FillOpacity = 7, ScaleMinimum = double.NaN, ScaleMaximum = 240 }.Normalize();

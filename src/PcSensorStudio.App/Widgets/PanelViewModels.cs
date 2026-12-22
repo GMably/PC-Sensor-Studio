@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Media;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Services;
-using PcSensorStudio.Core.History;
 using PcSensorStudio.Core.Sensors;
 using PcSensorStudio.Core.Widgets;
 
@@ -111,16 +110,6 @@ public sealed class PanelWidgetViewModel(WidgetDefinition definition) : WidgetVi
         // pics, assez large pour qu'ils restent lisibles.
         var width = Elements.FirstOrDefault(e => ReferenceEquals(e.Value, value))?.Layout.Width ?? PanelWidth;
         return (int)Math.Clamp(Math.Min(width / 2, duration / interval), 12, 300);
-    }
-
-    protected override void UpdateGraph(WidgetValue value, SensorHistory history, DateTime now, TimeSpan duration, TimeSpan interval)
-    {
-        var points = PointCount(value, duration, interval);
-
-        // Les intervalles commencent toujours aux mêmes instants : le relief avance sans se déformer.
-        var step = duration.Ticks / points;
-        var end = new DateTime(((now.Ticks / step) + 1) * step, now.Kind);
-        value.UpdateGraph(history, end, duration, points, keepPeaks: true);
     }
 }
 
