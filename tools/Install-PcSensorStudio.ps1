@@ -31,6 +31,7 @@ $PublishDir = Join-Path $Root 'artifacts\publish'
 $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\$AppName"
 $StartMenu = Join-Path ([Environment]::GetFolderPath('Programs')) "$AppName.lnk"
 $UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PCSensorStudio'
+$SetupKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E0C5C0B-4B7D-4C63-9C0F-7A1E5D2B8F31}_is1'
 $RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 
 function Write-Step([string]$text) { Write-Host "`n> $text" -ForegroundColor Cyan }
@@ -70,7 +71,8 @@ try {
     # 4. Copie : le dossier d'installation devient une copie exacte de la compilation.
     Write-Step "Copie vers $InstallDir"
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-    & robocopy $PublishDir $InstallDir /MIR /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null
+    # « unins* » : programme de désinstallation posé par l'installateur (.exe), à garder.
+    & robocopy $PublishDir $InstallDir /MIR /XF unins* /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "La copie a échoué (robocopy, code $LASTEXITCODE)." }
     Copy-Item (Join-Path $PSScriptRoot 'Uninstall-PcSensorStudio.ps1') (Join-Path $InstallDir 'Desinstaller.ps1') -Force
     $exe = Join-Path $InstallDir $ExeName
@@ -104,6 +106,8 @@ try {
     New-ItemProperty -Path $UninstallKey -Name EstimatedSize -Value $size -PropertyType DWord -Force | Out-Null
     New-ItemProperty -Path $UninstallKey -Name NoModify -Value 1 -PropertyType DWord -Force | Out-Null
     New-ItemProperty -Path $UninstallKey -Name NoRepair -Value 1 -PropertyType DWord -Force | Out-Null
+    # Déjà inscrit par l'installateur (.exe) : une seule entrée suffit.
+    if (Test-Path $SetupKey) { Remove-Item $UninstallKey -Recurse -Force }
 
     # 7. Lancement au démarrage de Windows : seulement s'il était déjà activé.
     $run = Get-ItemProperty -Path $RunKey -Name $AppName -ErrorAction SilentlyContinue

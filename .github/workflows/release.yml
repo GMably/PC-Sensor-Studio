@@ -1,0 +1,79 @@
+# Fabrique l'installateur, l'essaie sur une machine Windows neuve, puis le publie dans « Releases ».
+# Nouvelle version : changer <Version> dans Directory.Build.props, compléter installer/NOTES.md, puis envoyer
+# l'étiquette correspondante (par exemple v1.0.1).
+name: Installateur
+
+on:
+  push:
+    tags: ['v*']
+    branches: ['essai-*']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  installateur:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      RAPPORT: ${{ github.workspace }}\artifacts\rapport
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Version
+        run: |
+          New-Item -ItemType Directory -Force $env:RAPPORT | Out-Null
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).SelectSingleNode('//Version').InnerText
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "L'étiquette $env:GITHUB_REF_NAME ne correspond pas à la version $version de Directory.Build.props."
+          }
+
+      - name: Tests automatiques
+        run: |
+          dotnet test PcSensorStudio.slnx --nologo *>&1 | Tee-Object "$env:RAPPORT\tests.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Tests en échec.' }
+
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress *>&1 | Tee-Object "$env:RAPPORT\inno.txt"
+          }
+
+      - name: Fabrication
+        run: ./installer/Build-Installer.ps1 *>&1 | Tee-Object "$env:RAPPORT\fabrication.txt"
+
+      - name: Essai de l'installateur
+        run: ./installer/Test-Installer.ps1 -Report $env:RAPPORT *>&1 | Tee-Object "$env:RAPPORT\essai.txt"
+
+      - name: Publication
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = (Get-ChildItem artifacts\setup -Filter *.exe).FullName
+          gh release create $env:GITHUB_REF_NAME $setup --verify-tag --title "PC Sensor Studio $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file installer/NOTES.md
+          if ($LASTEXITCODE -ne 0) { throw 'La publication a échoué.' }
+          gh release view $env:GITHUB_REF_NAME --json name,tagName,isDraft,isPrerelease,url,assets | Tee-Object "$env:RAPPORT\publication.txt"
+
+      # Compte rendu lisible avec git, sans ouvrir de session sur GitHub : git fetch origin refs/rapports/<nom>
+      - name: Compte rendu
+        if: always()
+        env:
+          RESULTAT: ${{ job.status }}
+          JETON: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force $env:RAPPORT | Out-Null
+          Set-Content "$env:RAPPORT\resultat.txt" "$env:RESULTAT $env:GITHUB_SHA"
+          Set-Location $env:RAPPORT
+          git init -q
+          git add -A -f
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Compte rendu : $env:GITHUB_REF_NAME"
+          git push -q -f "https://x-access-token:$env:JETON@github.com/$env:GITHUB_REPOSITORY" "HEAD:refs/rapports/$env:GITHUB_REF_NAME"

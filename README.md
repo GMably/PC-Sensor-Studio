@@ -74,19 +74,19 @@ fenêtres, et laisser passer les clics.
 
 ## Installer
 
-Double-cliquer sur **`Installer PC Sensor Studio.cmd`** à la racine du projet (ou lancer
-`tools/Install-PcSensorStudio.ps1`). Le script compile la version Release, ferme l'application si elle est
-ouverte, la copie dans `%LOCALAPPDATA%\Programs\PC Sensor Studio`, crée le raccourci du menu Démarrer et
-l'inscrit dans **Paramètres › Applications › Applications installées**, d'où elle se désinstalle
-(`Desinstaller.ps1`, copié dans le dossier de l'application). Aucun droit administrateur n'est nécessaire.
+1. Télécharger **`PC-Sensor-Studio-Setup-….exe`** sur la page
+   [Releases](https://github.com/GMably/PC-Sensor-Studio/releases/latest), puis l'ouvrir.
+2. Si Windows affiche « Windows a protégé votre ordinateur », cliquer sur **Informations complémentaires**, puis sur
+   **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
+3. Suivre l'assistant. Aucun droit administrateur n'est nécessaire, et .NET est inclus.
 
-- Mise à jour : relancer l'installation après une modification du code.
-- Les réglages, widgets et profils (`%APPDATA%\PC Sensor Studio`) ne sont jamais touchés par l'installation ;
-  la désinstallation demande s'il faut les supprimer.
-- Si le lancement au démarrage de Windows est activé, il pointe vers la version installée. Une copie de
-  développement lancée depuis le projet ne le détourne pas.
-- L'application installée utilise le « .NET Desktop Runtime 10 », fourni avec le SDK .NET 10. Sur un autre PC
-  sans SDK, ce runtime doit être installé.
+Il faut Windows 11 (64 bits) et HWiNFO64 ouvert, avec l'option « Shared Memory Support » activée.
+
+- Mise à jour : ouvrir le nouvel installateur, il remplace la version installée (et la ferme si elle est ouverte).
+- Les réglages, widgets et profils (`%APPDATA%\PC Sensor Studio`) ne sont jamais touchés par l'installation.
+- Désinstallation : **Paramètres › Applications › Applications installées**. Elle demande s'il faut aussi supprimer
+  les réglages.
+- Si le lancement au démarrage de Windows est activé, il pointe vers la version installée.
 
 ## Compiler et tester
 
@@ -95,6 +95,17 @@ dotnet build PcSensorStudio.slnx
 dotnet test PcSensorStudio.slnx
 dotnet run --project src/PcSensorStudio.App
 ```
+
+Pour installer directement depuis le code source, sans passer par l'installateur : `Installer PC Sensor Studio.cmd`
+(le SDK .NET 10 est nécessaire).
+
+### Publier une nouvelle version
+
+1. Changer `<Version>` dans `Directory.Build.props` et décrire les nouveautés dans `installer/NOTES.md`.
+2. Envoyer l'étiquette correspondante, par exemple `v1.0.1`.
+
+GitHub lance alors les tests, fabrique l'installateur, l'essaie sur un Windows neuf (installation, mise à jour,
+désinstallation), puis le publie dans « Releases » (`.github/workflows/release.yml`).
 
 ## Structure
 
@@ -106,7 +117,8 @@ dotnet run --project src/PcSensorStudio.App
 | `src/PcSensorStudio.App` | Application WPF : fenêtre principale, widgets, éditeur, thèmes, intégration Windows. |
 | `tests/*` | Tests xUnit. Les tests HWiNFO s'appuient sur une capture réelle de la mémoire partagée. |
 | `tools/Capture-HwinfoSnapshot.ps1` | Capture la mémoire partagée de HWiNFO (lecture seule, numéros de série des disques masqués). |
-| `tools/Install-PcSensorStudio.ps1`, `tools/Uninstall-PcSensorStudio.ps1` | Installation et désinstallation pour l'utilisateur courant (voir « Installer »). |
+| `installer/*` | Installateur (Inno Setup), sa fabrication et son essai automatique. |
+| `tools/Install-PcSensorStudio.ps1`, `tools/Uninstall-PcSensorStudio.ps1` | Installation et désinstallation depuis le code source. |
 | `tools/New-AppIcon.ps1` | Génère l'icône de l'application (`Assets/AppIcon.ico`), à lancer avec PowerShell 7 (`pwsh`). |
 
 Les versions des paquets NuGet sont centralisées dans `Directory.Packages.props`,
