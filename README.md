@@ -58,7 +58,7 @@ fenêtres, et laisser passer les clics.
 ### Discrète au quotidien
 
 - Démarre avec Windows, sans fenêtre : seuls les widgets et une icône près de l'horloge apparaissent.
-- Environ 0,4 % d'un cœur du processeur, mesuré avec huit widgets (voir « Consommation »).
+- Environ 0,6 % d'un cœur du processeur, mesuré avec huit widgets (voir « Consommation »).
 - Gère plusieurs écrans, même débranchés puis rebranchés.
 
 *Les courbes et les FPS de ces images sont des exemples.*
