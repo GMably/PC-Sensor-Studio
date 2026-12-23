@@ -4,7 +4,7 @@ Application Windows qui affiche les capteurs de votre PC directement sur le bure
 vous-même : températures, utilisation, fréquences, consommation, FPS, mémoire, réseau, heure et volume.
 Les mesures proviennent exclusivement de la mémoire partagée de HWiNFO.
 
-
+![Présentation animée : les capteurs choisis arrivent sur le bureau, un widget se compose à la souris, les thèmes changent](docs/images/presentation.webp)
 
 ## Ce que l'application sait faire
 
