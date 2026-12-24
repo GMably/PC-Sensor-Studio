@@ -1,0 +1,1385 @@
+﻿2026-12-24 04:06:17.191   Log opened. (Time zone: UTC+00:00)
+2026-12-24 04:06:17.191   Setup version: Inno Setup version 6.7.1
+2026-12-24 04:06:17.191   Original Setup EXE: D:\a\PC-Sensor-Studio\PC-Sensor-Studio\artifacts\setup\PC-Sensor-Studio-Setup-2.1.0.exe
+2026-12-24 04:06:17.191   Setup command line: /SL5="$300A6,47810443,870400,D:\a\PC-Sensor-Studio\PC-Sensor-Studio\artifacts\setup\PC-Sensor-Studio-Setup-2.1.0.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="D:\a\PC-Sensor-Studio\PC-Sensor-Studio\artifacts\rapport\installation.log"
+2026-12-24 04:06:17.191   Windows version: 10.0.26100
+2026-12-24 04:06:17.191   Windows architecture: x64 (64-bit)
+2026-12-24 04:06:17.191   Machine types supported by system: x86 x64
+2026-12-24 04:06:17.191   User privileges: Administrative
+2026-12-24 04:06:17.193   Administrative install mode: No
+2026-12-24 04:06:17.193   Install mode root key: HKEY_CURRENT_USER
+2026-12-24 04:06:17.193   64-bit install mode: Yes
+2026-12-24 04:06:17.193   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-24 04:06:17.197   Created protected temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-J7CNNA0KT9.tmp
+2026-12-24 04:06:17.487   Starting the installation process.
+2026-12-24 04:06:17.489   Directory for uninstall files: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio
+2026-12-24 04:06:17.489   Creating new uninstall log: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\unins000.dat
+2026-12-24 04:06:17.559   -- File entry --
+2026-12-24 04:06:17.559   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\unins000.exe
+2026-12-24 04:06:17.559   Non-default bitness: 32-bit
+2026-12-24 04:06:17.653   Time stamp of our file: 2026-12-24 04:06:17.144
+2026-12-24 04:06:17.653   Installing the file.
+2026-12-24 04:06:17.663   Successfully installed the file.
+2026-12-24 04:06:17.663   -- File entry --
+2026-12-24 04:06:17.663   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Accessibility.dll
+2026-12-24 04:06:17.663   Time stamp of our file: 2026-11-20 00:31:36.000
+2026-12-24 04:06:17.663   Installing the file.
+2026-12-24 04:06:17.664   Successfully installed the file.
+2026-12-24 04:06:17.664   -- File entry --
+2026-12-24 04:06:17.664   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\BlackSharp.Core.dll
+2026-12-24 04:06:17.664   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:17.664   Installing the file.
+2026-12-24 04:06:17.668   Successfully installed the file.
+2026-12-24 04:06:17.668   -- File entry --
+2026-12-24 04:06:17.668   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\clretwrc.dll
+2026-12-24 04:06:17.668   Time stamp of our file: 2026-11-19 23:25:56.000
+2026-12-24 04:06:17.668   Installing the file.
+2026-12-24 04:06:17.673   Successfully installed the file.
+2026-12-24 04:06:17.674   -- File entry --
+2026-12-24 04:06:17.674   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\clrgc.dll
+2026-12-24 04:06:17.674   Time stamp of our file: 2026-11-19 23:25:10.000
+2026-12-24 04:06:17.674   Installing the file.
+2026-12-24 04:06:17.690   Successfully installed the file.
+2026-12-24 04:06:17.690   -- File entry --
+2026-12-24 04:06:17.690   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\clrgcexp.dll
+2026-12-24 04:06:17.690   Time stamp of our file: 2026-11-19 23:25:10.000
+2026-12-24 04:06:17.690   Installing the file.
+2026-12-24 04:06:17.702   Successfully installed the file.
+2026-12-24 04:06:17.702   -- File entry --
+2026-12-24 04:06:17.702   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\clrjit.dll
+2026-12-24 04:06:17.702   Time stamp of our file: 2026-11-19 23:26:10.000
+2026-12-24 04:06:17.702   Installing the file.
+2026-12-24 04:06:17.749   Successfully installed the file.
+2026-12-24 04:06:17.749   -- File entry --
+2026-12-24 04:06:17.749   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\coreclr.dll
+2026-12-24 04:06:17.749   Time stamp of our file: 2026-11-19 23:27:00.000
+2026-12-24 04:06:17.749   Installing the file.
+2026-12-24 04:06:17.844   Successfully installed the file.
+2026-12-24 04:06:17.844   -- File entry --
+2026-12-24 04:06:17.844   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\createdump.exe
+2026-12-24 04:06:17.844   Time stamp of our file: 2026-11-19 23:25:58.000
+2026-12-24 04:06:17.844   Installing the file.
+2026-12-24 04:06:17.850   Successfully installed the file.
+2026-12-24 04:06:17.850   -- File entry --
+2026-12-24 04:06:17.850   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\D3DCompiler_47_cor3.dll
+2026-12-24 04:06:17.850   Time stamp of our file: 2026-01-27 06:18:40.000
+2026-12-24 04:06:17.850   Installing the file.
+2026-12-24 04:06:17.945   Successfully installed the file.
+2026-12-24 04:06:17.945   -- File entry --
+2026-12-24 04:06:17.945   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\DirectWriteForwarder.dll
+2026-12-24 04:06:17.945   Time stamp of our file: 2026-11-20 01:04:20.000
+2026-12-24 04:06:17.945   Installing the file.
+2026-12-24 04:06:17.956   Successfully installed the file.
+2026-12-24 04:06:17.956   -- File entry --
+2026-12-24 04:06:17.956   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\DiskInfoToolkit.dll
+2026-12-24 04:06:17.956   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:17.956   Installing the file.
+2026-12-24 04:06:17.977   Successfully installed the file.
+2026-12-24 04:06:17.977   -- File entry --
+2026-12-24 04:06:17.977   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\HidSharp.dll
+2026-12-24 04:06:17.977   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:17.977   Installing the file.
+2026-12-24 04:06:17.990   Successfully installed the file.
+2026-12-24 04:06:17.990   -- File entry --
+2026-12-24 04:06:17.990   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\hostfxr.dll
+2026-12-24 04:06:17.992   Time stamp of our file: 2026-11-19 23:43:16.000
+2026-12-24 04:06:17.992   Installing the file.
+2026-12-24 04:06:17.999   Successfully installed the file.
+2026-12-24 04:06:17.999   -- File entry --
+2026-12-24 04:06:17.999   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\hostpolicy.dll
+2026-12-24 04:06:17.999   Time stamp of our file: 2026-11-19 23:43:16.000
+2026-12-24 04:06:17.999   Installing the file.
+2026-12-24 04:06:18.005   Successfully installed the file.
+2026-12-24 04:06:18.005   -- File entry --
+2026-12-24 04:06:18.005   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\libMonoPosixHelper.dll
+2026-12-24 04:06:18.005   Time stamp of our file: 2018-02-28 15:18:54.000
+2026-12-24 04:06:18.005   Installing the file.
+2026-12-24 04:06:18.028   Successfully installed the file.
+2026-12-24 04:06:18.029   -- File entry --
+2026-12-24 04:06:18.029   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\LibreHardwareMonitorLib.dll
+2026-12-24 04:06:18.029   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:18.029   Installing the file.
+2026-12-24 04:06:18.076   Successfully installed the file.
+2026-12-24 04:06:18.076   -- File entry --
+2026-12-24 04:06:18.076   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.CSharp.dll
+2026-12-24 04:06:18.076   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:18.076   Installing the file.
+2026-12-24 04:06:18.099   Successfully installed the file.
+2026-12-24 04:06:18.099   -- File entry --
+2026-12-24 04:06:18.099   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.DiaSymReader.Native.amd64.dll
+2026-12-24 04:06:18.099   Time stamp of our file: 2026-10-14 16:08:44.000
+2026-12-24 04:06:18.099   Installing the file.
+2026-12-24 04:06:18.147   Successfully installed the file.
+2026-12-24 04:06:18.147   -- File entry --
+2026-12-24 04:06:18.147   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.VisualBasic.Core.dll
+2026-12-24 04:06:18.147   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:18.147   Installing the file.
+2026-12-24 04:06:18.175   Successfully installed the file.
+2026-12-24 04:06:18.177   -- File entry --
+2026-12-24 04:06:18.177   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.VisualBasic.dll
+2026-12-24 04:06:18.177   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-24 04:06:18.177   Installing the file.
+2026-12-24 04:06:18.179   Successfully installed the file.
+2026-12-24 04:06:18.179   -- File entry --
+2026-12-24 04:06:18.179   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.Win32.Primitives.dll
+2026-12-24 04:06:18.179   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-24 04:06:18.179   Installing the file.
+2026-12-24 04:06:18.179   Successfully installed the file.
+2026-12-24 04:06:18.179   -- File entry --
+2026-12-24 04:06:18.179   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.Win32.Registry.AccessControl.dll
+2026-12-24 04:06:18.181   Time stamp of our file: 2026-11-20 01:04:02.000
+2026-12-24 04:06:18.181   Installing the file.
+2026-12-24 04:06:18.181   Successfully installed the file.
+2026-12-24 04:06:18.181   -- File entry --
+2026-12-24 04:06:18.181   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.Win32.Registry.dll
+2026-12-24 04:06:18.181   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:18.181   Installing the file.
+2026-12-24 04:06:18.183   Successfully installed the file.
+2026-12-24 04:06:18.183   -- File entry --
+2026-12-24 04:06:18.183   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Microsoft.Win32.SystemEvents.dll
+2026-12-24 04:06:18.183   Time stamp of our file: 2026-11-20 01:04:04.000
+2026-12-24 04:06:18.183   Installing the file.
+2026-12-24 04:06:18.187   Successfully installed the file.
+2026-12-24 04:06:18.187   -- File entry --
+2026-12-24 04:06:18.187   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\Mono.Posix.NETStandard.dll
+2026-12-24 04:06:18.187   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:18.187   Installing the file.
+2026-12-24 04:06:18.197   Successfully installed the file.
+2026-12-24 04:06:18.197   -- File entry --
+2026-12-24 04:06:18.197   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\MonoPosixHelper.dll
+2026-12-24 04:06:18.197   Time stamp of our file: 2018-02-28 15:18:54.000
+2026-12-24 04:06:18.197   Installing the file.
+2026-12-24 04:06:18.201   Successfully installed the file.
+2026-12-24 04:06:18.201   -- File entry --
+2026-12-24 04:06:18.201   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\mscordaccore.dll
+2026-12-24 04:06:18.201   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-24 04:06:18.201   Installing the file.
+2026-12-24 04:06:18.226   Successfully installed the file.
+2026-12-24 04:06:18.226   -- File entry --
+2026-12-24 04:06:18.226   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\mscordaccore_amd64_amd64_10.0.1626.57010.dll
+2026-12-24 04:06:18.226   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-24 04:06:18.226   Installing the file.
+2026-12-24 04:06:18.239   Successfully installed the file.
+2026-12-24 04:06:18.239   -- File entry --
+2026-12-24 04:06:18.239   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\mscordbi.dll
+2026-12-24 04:06:18.239   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-24 04:06:18.239   Installing the file.
+2026-12-24 04:06:18.260   Successfully installed the file.
+2026-12-24 04:06:18.260   -- File entry --
+2026-12-24 04:06:18.260   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\mscorlib.dll
+2026-12-24 04:06:18.260   Time stamp of our file: 2026-11-19 23:47:56.000
+2026-12-24 04:06:18.260   Installing the file.
+2026-12-24 04:06:18.262   Successfully installed the file.
+2026-12-24 04:06:18.262   -- File entry --
+2026-12-24 04:06:18.262   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\mscorrc.dll
+2026-12-24 04:06:18.262   Time stamp of our file: 2026-11-19 23:26:04.000
+2026-12-24 04:06:18.262   Installing the file.
+2026-12-24 04:06:18.264   Successfully installed the file.
+2026-12-24 04:06:18.264   -- File entry --
+2026-12-24 04:06:18.264   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\msquic.dll
+2026-12-24 04:06:18.264   Time stamp of our file: 2026-11-13 00:07:46.000
+2026-12-24 04:06:18.264   Installing the file.
+2026-12-24 04:06:18.276   Successfully installed the file.
+2026-12-24 04:06:18.276   -- File entry --
+2026-12-24 04:06:18.276   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\netstandard.dll
+2026-12-24 04:06:18.276   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-24 04:06:18.276   Installing the file.
+2026-12-24 04:06:18.278   Successfully installed the file.
+2026-12-24 04:06:18.278   -- File entry --
+2026-12-24 04:06:18.278   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.Core.dll
+2026-12-24 04:06:18.278   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:18.278   Installing the file.
+2026-12-24 04:06:18.292   Successfully installed the file.
+2026-12-24 04:06:18.292   -- File entry --
+2026-12-24 04:06:18.292   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.deps.json
+2026-12-24 04:06:18.292   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:18.292   Installing the file.
+2026-12-24 04:06:18.294   Successfully installed the file.
+2026-12-24 04:06:18.294   -- File entry --
+2026-12-24 04:06:18.294   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.dll
+2026-12-24 04:06:18.294   Time stamp of our file: 2026-12-24 04:05:48.000
+2026-12-24 04:06:18.294   Installing the file.
+2026-12-24 04:06:18.319   Successfully installed the file.
+2026-12-24 04:06:18.319   -- File entry --
+2026-12-24 04:06:18.319   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.exe
+2026-12-24 04:06:18.319   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:18.319   Installing the file.
+2026-12-24 04:06:18.323   Successfully installed the file.
+2026-12-24 04:06:18.323   -- File entry --
+2026-12-24 04:06:18.323   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.Hardware.dll
+2026-12-24 04:06:18.323   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:18.323   Installing the file.
+2026-12-24 04:06:18.330   Successfully installed the file.
+2026-12-24 04:06:18.330   -- File entry --
+2026-12-24 04:06:18.330   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.HWiNFO.dll
+2026-12-24 04:06:18.330   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:18.330   Installing the file.
+2026-12-24 04:06:18.332   Successfully installed the file.
+2026-12-24 04:06:18.332   -- File entry --
+2026-12-24 04:06:18.332   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.runtimeconfig.json
+2026-12-24 04:06:18.332   Time stamp of our file: 2026-12-24 04:05:44.000
+2026-12-24 04:06:18.332   Installing the file.
+2026-12-24 04:06:18.333   Successfully installed the file.
+2026-12-24 04:06:18.333   -- File entry --
+2026-12-24 04:06:18.333   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PcSensorStudio.Storage.dll
+2026-12-24 04:06:18.333   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:18.333   Installing the file.
+2026-12-24 04:06:18.333   Successfully installed the file.
+2026-12-24 04:06:18.333   -- File entry --
+2026-12-24 04:06:18.333   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PenImc_cor3.dll
+2026-12-24 04:06:18.335   Time stamp of our file: 2026-11-20 00:48:24.000
+2026-12-24 04:06:18.335   Installing the file.
+2026-12-24 04:06:18.337   Successfully installed the file.
+2026-12-24 04:06:18.337   -- File entry --
+2026-12-24 04:06:18.337   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationCore.dll
+2026-12-24 04:06:18.337   Time stamp of our file: 2026-11-20 01:04:22.000
+2026-12-24 04:06:18.337   Installing the file.
+2026-12-24 04:06:18.508   Successfully installed the file.
+2026-12-24 04:06:18.508   -- File entry --
+2026-12-24 04:06:18.508   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework-SystemCore.dll
+2026-12-24 04:06:18.508   Time stamp of our file: 2026-11-20 01:04:22.000
+2026-12-24 04:06:18.508   Installing the file.
+2026-12-24 04:06:18.508   Successfully installed the file.
+2026-12-24 04:06:18.508   -- File entry --
+2026-12-24 04:06:18.508   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework-SystemData.dll
+2026-12-24 04:06:18.508   Time stamp of our file: 2026-11-20 01:04:22.000
+2026-12-24 04:06:18.508   Installing the file.
+2026-12-24 04:06:18.510   Successfully installed the file.
+2026-12-24 04:06:18.510   -- File entry --
+2026-12-24 04:06:18.510   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework-SystemDrawing.dll
+2026-12-24 04:06:18.510   Time stamp of our file: 2026-11-20 01:04:22.000
+2026-12-24 04:06:18.510   Installing the file.
+2026-12-24 04:06:18.510   Successfully installed the file.
+2026-12-24 04:06:18.510   -- File entry --
+2026-12-24 04:06:18.510   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework-SystemXml.dll
+2026-12-24 04:06:18.510   Time stamp of our file: 2026-11-20 01:04:22.000
+2026-12-24 04:06:18.510   Installing the file.
+2026-12-24 04:06:18.514   Successfully installed the file.
+2026-12-24 04:06:18.514   -- File entry --
+2026-12-24 04:06:18.514   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework-SystemXmlLinq.dll
+2026-12-24 04:06:18.514   Time stamp of our file: 2026-11-20 01:04:24.000
+2026-12-24 04:06:18.514   Installing the file.
+2026-12-24 04:06:18.516   Successfully installed the file.
+2026-12-24 04:06:18.516   -- File entry --
+2026-12-24 04:06:18.516   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.Aero.dll
+2026-12-24 04:06:18.516   Time stamp of our file: 2026-11-20 01:04:24.000
+2026-12-24 04:06:18.516   Installing the file.
+2026-12-24 04:06:18.523   Successfully installed the file.
+2026-12-24 04:06:18.523   -- File entry --
+2026-12-24 04:06:18.523   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.Aero2.dll
+2026-12-24 04:06:18.523   Time stamp of our file: 2026-11-20 01:04:24.000
+2026-12-24 04:06:18.523   Installing the file.
+2026-12-24 04:06:18.529   Successfully installed the file.
+2026-12-24 04:06:18.529   -- File entry --
+2026-12-24 04:06:18.529   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.AeroLite.dll
+2026-12-24 04:06:18.529   Time stamp of our file: 2026-11-20 01:04:24.000
+2026-12-24 04:06:18.529   Installing the file.
+2026-12-24 04:06:18.531   Successfully installed the file.
+2026-12-24 04:06:18.531   -- File entry --
+2026-12-24 04:06:18.531   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.Classic.dll
+2026-12-24 04:06:18.531   Time stamp of our file: 2026-11-20 01:04:24.000
+2026-12-24 04:06:18.531   Installing the file.
+2026-12-24 04:06:18.539   Successfully installed the file.
+2026-12-24 04:06:18.539   -- File entry --
+2026-12-24 04:06:18.539   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.dll
+2026-12-24 04:06:18.539   Time stamp of our file: 2026-11-20 01:04:32.000
+2026-12-24 04:06:18.539   Installing the file.
+2026-12-24 04:06:18.887   Successfully installed the file.
+2026-12-24 04:06:18.887   -- File entry --
+2026-12-24 04:06:18.887   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.Fluent.dll
+2026-12-24 04:06:18.887   Time stamp of our file: 2026-11-20 01:04:24.000
+2026-12-24 04:06:18.887   Installing the file.
+2026-12-24 04:06:18.898   Successfully installed the file.
+2026-12-24 04:06:18.898   -- File entry --
+2026-12-24 04:06:18.898   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.Luna.dll
+2026-12-24 04:06:18.898   Time stamp of our file: 2026-11-20 01:04:26.000
+2026-12-24 04:06:18.898   Installing the file.
+2026-12-24 04:06:18.908   Successfully installed the file.
+2026-12-24 04:06:18.908   -- File entry --
+2026-12-24 04:06:18.908   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationFramework.Royale.dll
+2026-12-24 04:06:18.908   Time stamp of our file: 2026-11-20 01:04:26.000
+2026-12-24 04:06:18.908   Installing the file.
+2026-12-24 04:06:18.912   Successfully installed the file.
+2026-12-24 04:06:18.912   -- File entry --
+2026-12-24 04:06:18.912   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationNative_cor3.dll
+2026-12-24 04:06:18.912   Time stamp of our file: 2026-11-02 05:08:52.000
+2026-12-24 04:06:18.912   Installing the file.
+2026-12-24 04:06:18.940   Successfully installed the file.
+2026-12-24 04:06:18.940   -- File entry --
+2026-12-24 04:06:18.940   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\PresentationUI.dll
+2026-12-24 04:06:18.940   Time stamp of our file: 2026-11-20 01:04:32.000
+2026-12-24 04:06:18.940   Installing the file.
+2026-12-24 04:06:18.967   Successfully installed the file.
+2026-12-24 04:06:18.967   -- File entry --
+2026-12-24 04:06:18.967   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\RAMSPDToolkit-NDD.dll
+2026-12-24 04:06:18.967   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:18.967   Installing the file.
+2026-12-24 04:06:18.976   Successfully installed the file.
+2026-12-24 04:06:18.976   -- File entry --
+2026-12-24 04:06:18.976   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\ReachFramework.dll
+2026-12-24 04:06:18.976   Time stamp of our file: 2026-11-20 01:04:34.000
+2026-12-24 04:06:18.976   Installing the file.
+2026-12-24 04:06:19.010   Successfully installed the file.
+2026-12-24 04:06:19.010   -- File entry --
+2026-12-24 04:06:19.010   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.AppContext.dll
+2026-12-24 04:06:19.010   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-24 04:06:19.010   Installing the file.
+2026-12-24 04:06:19.012   Successfully installed the file.
+2026-12-24 04:06:19.012   -- File entry --
+2026-12-24 04:06:19.012   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Buffers.dll
+2026-12-24 04:06:19.012   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-24 04:06:19.012   Installing the file.
+2026-12-24 04:06:19.012   Successfully installed the file.
+2026-12-24 04:06:19.012   -- File entry --
+2026-12-24 04:06:19.012   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.CodeDom.dll
+2026-12-24 04:06:19.012   Time stamp of our file: 2026-11-20 01:04:04.000
+2026-12-24 04:06:19.012   Installing the file.
+2026-12-24 04:06:19.024   Successfully installed the file.
+2026-12-24 04:06:19.024   -- File entry --
+2026-12-24 04:06:19.024   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Collections.Concurrent.dll
+2026-12-24 04:06:19.024   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:19.024   Installing the file.
+2026-12-24 04:06:19.030   Successfully installed the file.
+2026-12-24 04:06:19.030   -- File entry --
+2026-12-24 04:06:19.030   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Collections.dll
+2026-12-24 04:06:19.030   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:19.030   Installing the file.
+2026-12-24 04:06:19.039   Successfully installed the file.
+2026-12-24 04:06:19.039   -- File entry --
+2026-12-24 04:06:19.039   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Collections.Immutable.dll
+2026-12-24 04:06:19.039   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:19.039   Installing the file.
+2026-12-24 04:06:19.059   Successfully installed the file.
+2026-12-24 04:06:19.059   -- File entry --
+2026-12-24 04:06:19.059   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Collections.NonGeneric.dll
+2026-12-24 04:06:19.059   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:19.059   Installing the file.
+2026-12-24 04:06:19.061   Successfully installed the file.
+2026-12-24 04:06:19.061   -- File entry --
+2026-12-24 04:06:19.061   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Collections.Specialized.dll
+2026-12-24 04:06:19.063   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:19.063   Installing the file.
+2026-12-24 04:06:19.068   Successfully installed the file.
+2026-12-24 04:06:19.068   -- File entry --
+2026-12-24 04:06:19.068   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ComponentModel.Annotations.dll
+2026-12-24 04:06:19.068   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-24 04:06:19.068   Installing the file.
+2026-12-24 04:06:19.073   Successfully installed the file.
+2026-12-24 04:06:19.073   -- File entry --
+2026-12-24 04:06:19.073   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ComponentModel.DataAnnotations.dll
+2026-12-24 04:06:19.073   Time stamp of our file: 2026-11-19 23:48:06.000
+2026-12-24 04:06:19.073   Installing the file.
+2026-12-24 04:06:19.073   Successfully installed the file.
+2026-12-24 04:06:19.073   -- File entry --
+2026-12-24 04:06:19.073   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ComponentModel.dll
+2026-12-24 04:06:19.074   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-24 04:06:19.074   Installing the file.
+2026-12-24 04:06:19.075   Successfully installed the file.
+2026-12-24 04:06:19.075   -- File entry --
+2026-12-24 04:06:19.075   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ComponentModel.EventBasedAsync.dll
+2026-12-24 04:06:19.075   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-24 04:06:19.075   Installing the file.
+2026-12-24 04:06:19.076   Successfully installed the file.
+2026-12-24 04:06:19.076   -- File entry --
+2026-12-24 04:06:19.076   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ComponentModel.Primitives.dll
+2026-12-24 04:06:19.076   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-24 04:06:19.076   Installing the file.
+2026-12-24 04:06:19.080   Successfully installed the file.
+2026-12-24 04:06:19.080   -- File entry --
+2026-12-24 04:06:19.080   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ComponentModel.TypeConverter.dll
+2026-12-24 04:06:19.080   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-24 04:06:19.080   Installing the file.
+2026-12-24 04:06:19.097   Successfully installed the file.
+2026-12-24 04:06:19.097   -- File entry --
+2026-12-24 04:06:19.097   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Configuration.ConfigurationManager.dll
+2026-12-24 04:06:19.097   Time stamp of our file: 2026-11-20 01:04:06.000
+2026-12-24 04:06:19.097   Installing the file.
+2026-12-24 04:06:19.121   Successfully installed the file.
+2026-12-24 04:06:19.121   -- File entry --
+2026-12-24 04:06:19.121   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Configuration.dll
+2026-12-24 04:06:19.121   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-24 04:06:19.121   Installing the file.
+2026-12-24 04:06:19.122   Successfully installed the file.
+2026-12-24 04:06:19.122   -- File entry --
+2026-12-24 04:06:19.122   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Console.dll
+2026-12-24 04:06:19.122   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-24 04:06:19.122   Installing the file.
+2026-12-24 04:06:19.126   Successfully installed the file.
+2026-12-24 04:06:19.126   -- File entry --
+2026-12-24 04:06:19.126   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Core.dll
+2026-12-24 04:06:19.126   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-24 04:06:19.126   Installing the file.
+2026-12-24 04:06:19.127   Successfully installed the file.
+2026-12-24 04:06:19.127   -- File entry --
+2026-12-24 04:06:19.127   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Data.Common.dll
+2026-12-24 04:06:19.127   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-24 04:06:19.127   Installing the file.
+2026-12-24 04:06:19.189   Successfully installed the file.
+2026-12-24 04:06:19.189   -- File entry --
+2026-12-24 04:06:19.189   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Data.DataSetExtensions.dll
+2026-12-24 04:06:19.189   Time stamp of our file: 2026-11-19 23:48:20.000
+2026-12-24 04:06:19.189   Installing the file.
+2026-12-24 04:06:19.191   Successfully installed the file.
+2026-12-24 04:06:19.191   -- File entry --
+2026-12-24 04:06:19.191   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Data.dll
+2026-12-24 04:06:19.191   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-24 04:06:19.191   Installing the file.
+2026-12-24 04:06:19.191   Successfully installed the file.
+2026-12-24 04:06:19.191   -- File entry --
+2026-12-24 04:06:19.191   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.Contracts.dll
+2026-12-24 04:06:19.191   Time stamp of our file: 2026-11-19 23:47:42.000
+2026-12-24 04:06:19.191   Installing the file.
+2026-12-24 04:06:19.192   Successfully installed the file.
+2026-12-24 04:06:19.192   -- File entry --
+2026-12-24 04:06:19.192   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.Debug.dll
+2026-12-24 04:06:19.192   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:19.192   Installing the file.
+2026-12-24 04:06:19.192   Successfully installed the file.
+2026-12-24 04:06:19.192   -- File entry --
+2026-12-24 04:06:19.192   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.DiagnosticSource.dll
+2026-12-24 04:06:19.192   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.192   Installing the file.
+2026-12-24 04:06:19.204   Successfully installed the file.
+2026-12-24 04:06:19.204   -- File entry --
+2026-12-24 04:06:19.204   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.EventLog.dll
+2026-12-24 04:06:19.204   Time stamp of our file: 2026-11-20 01:04:06.000
+2026-12-24 04:06:19.204   Installing the file.
+2026-12-24 04:06:19.212   Successfully installed the file.
+2026-12-24 04:06:19.212   -- File entry --
+2026-12-24 04:06:19.212   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.EventLog.Messages.dll
+2026-12-24 04:06:19.212   Time stamp of our file: 2026-11-19 23:50:56.000
+2026-12-24 04:06:19.212   Installing the file.
+2026-12-24 04:06:19.218   Successfully installed the file.
+2026-12-24 04:06:19.218   -- File entry --
+2026-12-24 04:06:19.218   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.FileVersionInfo.dll
+2026-12-24 04:06:19.218   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.218   Installing the file.
+2026-12-24 04:06:19.220   Successfully installed the file.
+2026-12-24 04:06:19.220   -- File entry --
+2026-12-24 04:06:19.220   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.PerformanceCounter.dll
+2026-12-24 04:06:19.220   Time stamp of our file: 2026-11-20 01:04:06.000
+2026-12-24 04:06:19.220   Installing the file.
+2026-12-24 04:06:19.227   Successfully installed the file.
+2026-12-24 04:06:19.227   -- File entry --
+2026-12-24 04:06:19.227   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.Process.dll
+2026-12-24 04:06:19.227   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.227   Installing the file.
+2026-12-24 04:06:19.234   Successfully installed the file.
+2026-12-24 04:06:19.234   -- File entry --
+2026-12-24 04:06:19.234   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.StackTrace.dll
+2026-12-24 04:06:19.234   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.234   Installing the file.
+2026-12-24 04:06:19.234   Successfully installed the file.
+2026-12-24 04:06:19.234   -- File entry --
+2026-12-24 04:06:19.234   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.TextWriterTraceListener.dll
+2026-12-24 04:06:19.236   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.236   Installing the file.
+2026-12-24 04:06:19.240   Successfully installed the file.
+2026-12-24 04:06:19.240   -- File entry --
+2026-12-24 04:06:19.240   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.Tools.dll
+2026-12-24 04:06:19.240   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-24 04:06:19.240   Installing the file.
+2026-12-24 04:06:19.240   Successfully installed the file.
+2026-12-24 04:06:19.240   -- File entry --
+2026-12-24 04:06:19.240   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.TraceSource.dll
+2026-12-24 04:06:19.240   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.240   Installing the file.
+2026-12-24 04:06:19.245   Successfully installed the file.
+2026-12-24 04:06:19.245   -- File entry --
+2026-12-24 04:06:19.245   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Diagnostics.Tracing.dll
+2026-12-24 04:06:19.245   Time stamp of our file: 2026-11-19 23:44:08.000
+2026-12-24 04:06:19.245   Installing the file.
+2026-12-24 04:06:19.245   Successfully installed the file.
+2026-12-24 04:06:19.245   -- File entry --
+2026-12-24 04:06:19.245   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.DirectoryServices.dll
+2026-12-24 04:06:19.245   Time stamp of our file: 2026-11-20 01:04:08.000
+2026-12-24 04:06:19.245   Installing the file.
+2026-12-24 04:06:19.268   Successfully installed the file.
+2026-12-24 04:06:19.268   -- File entry --
+2026-12-24 04:06:19.268   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.dll
+2026-12-24 04:06:19.268   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-24 04:06:19.268   Installing the file.
+2026-12-24 04:06:19.270   Successfully installed the file.
+2026-12-24 04:06:19.270   -- File entry --
+2026-12-24 04:06:19.270   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Drawing.Common.dll
+2026-12-24 04:06:19.270   Time stamp of our file: 2026-11-20 01:04:10.000
+2026-12-24 04:06:19.270   Installing the file.
+2026-12-24 04:06:19.290   Successfully installed the file.
+2026-12-24 04:06:19.290   -- File entry --
+2026-12-24 04:06:19.290   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Drawing.dll
+2026-12-24 04:06:19.290   Time stamp of our file: 2026-11-19 23:48:04.000
+2026-12-24 04:06:19.290   Installing the file.
+2026-12-24 04:06:19.291   Successfully installed the file.
+2026-12-24 04:06:19.291   -- File entry --
+2026-12-24 04:06:19.291   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Drawing.Primitives.dll
+2026-12-24 04:06:19.291   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.291   Installing the file.
+2026-12-24 04:06:19.294   Successfully installed the file.
+2026-12-24 04:06:19.294   -- File entry --
+2026-12-24 04:06:19.294   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Dynamic.Runtime.dll
+2026-12-24 04:06:19.294   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:19.294   Installing the file.
+2026-12-24 04:06:19.295   Successfully installed the file.
+2026-12-24 04:06:19.295   -- File entry --
+2026-12-24 04:06:19.295   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Formats.Asn1.dll
+2026-12-24 04:06:19.295   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.295   Installing the file.
+2026-12-24 04:06:19.301   Successfully installed the file.
+2026-12-24 04:06:19.301   -- File entry --
+2026-12-24 04:06:19.301   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Formats.Nrbf.dll
+2026-12-24 04:06:19.301   Time stamp of our file: 2026-11-20 01:04:08.000
+2026-12-24 04:06:19.301   Installing the file.
+2026-12-24 04:06:19.303   Successfully installed the file.
+2026-12-24 04:06:19.305   -- File entry --
+2026-12-24 04:06:19.305   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Formats.Tar.dll
+2026-12-24 04:06:19.305   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.305   Installing the file.
+2026-12-24 04:06:19.311   Successfully installed the file.
+2026-12-24 04:06:19.311   -- File entry --
+2026-12-24 04:06:19.311   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Globalization.Calendars.dll
+2026-12-24 04:06:19.311   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:19.311   Installing the file.
+2026-12-24 04:06:19.313   Successfully installed the file.
+2026-12-24 04:06:19.313   -- File entry --
+2026-12-24 04:06:19.313   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Globalization.dll
+2026-12-24 04:06:19.313   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-24 04:06:19.313   Installing the file.
+2026-12-24 04:06:19.313   Successfully installed the file.
+2026-12-24 04:06:19.313   -- File entry --
+2026-12-24 04:06:19.313   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Globalization.Extensions.dll
+2026-12-24 04:06:19.313   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:19.313   Installing the file.
+2026-12-24 04:06:19.313   Successfully installed the file.
+2026-12-24 04:06:19.315   -- File entry --
+2026-12-24 04:06:19.315   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Compression.Brotli.dll
+2026-12-24 04:06:19.315   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.315   Installing the file.
+2026-12-24 04:06:19.315   Successfully installed the file.
+2026-12-24 04:06:19.317   -- File entry --
+2026-12-24 04:06:19.317   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Compression.dll
+2026-12-24 04:06:19.317   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.317   Installing the file.
+2026-12-24 04:06:19.329   Successfully installed the file.
+2026-12-24 04:06:19.329   -- File entry --
+2026-12-24 04:06:19.329   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Compression.FileSystem.dll
+2026-12-24 04:06:19.329   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-24 04:06:19.329   Installing the file.
+2026-12-24 04:06:19.330   Successfully installed the file.
+2026-12-24 04:06:19.330   -- File entry --
+2026-12-24 04:06:19.330   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Compression.Native.dll
+2026-12-24 04:06:19.330   Time stamp of our file: 2026-11-19 23:43:48.000
+2026-12-24 04:06:19.330   Installing the file.
+2026-12-24 04:06:19.350   Successfully installed the file.
+2026-12-24 04:06:19.350   -- File entry --
+2026-12-24 04:06:19.350   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Compression.ZipFile.dll
+2026-12-24 04:06:19.350   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.350   Installing the file.
+2026-12-24 04:06:19.352   Successfully installed the file.
+2026-12-24 04:06:19.352   -- File entry --
+2026-12-24 04:06:19.352   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.dll
+2026-12-24 04:06:19.352   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-24 04:06:19.352   Installing the file.
+2026-12-24 04:06:19.353   Successfully installed the file.
+2026-12-24 04:06:19.353   -- File entry --
+2026-12-24 04:06:19.354   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.FileSystem.AccessControl.dll
+2026-12-24 04:06:19.354   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-24 04:06:19.354   Installing the file.
+2026-12-24 04:06:19.356   Successfully installed the file.
+2026-12-24 04:06:19.356   -- File entry --
+2026-12-24 04:06:19.356   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.FileSystem.dll
+2026-12-24 04:06:19.356   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-24 04:06:19.356   Installing the file.
+2026-12-24 04:06:19.356   Successfully installed the file.
+2026-12-24 04:06:19.356   -- File entry --
+2026-12-24 04:06:19.356   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.FileSystem.DriveInfo.dll
+2026-12-24 04:06:19.356   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.356   Installing the file.
+2026-12-24 04:06:19.358   Successfully installed the file.
+2026-12-24 04:06:19.358   -- File entry --
+2026-12-24 04:06:19.358   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.FileSystem.Primitives.dll
+2026-12-24 04:06:19.358   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-24 04:06:19.358   Installing the file.
+2026-12-24 04:06:19.361   Successfully installed the file.
+2026-12-24 04:06:19.361   -- File entry --
+2026-12-24 04:06:19.361   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.FileSystem.Watcher.dll
+2026-12-24 04:06:19.361   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.361   Installing the file.
+2026-12-24 04:06:19.363   Successfully installed the file.
+2026-12-24 04:06:19.363   -- File entry --
+2026-12-24 04:06:19.363   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.IsolatedStorage.dll
+2026-12-24 04:06:19.363   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.363   Installing the file.
+2026-12-24 04:06:19.366   Successfully installed the file.
+2026-12-24 04:06:19.366   -- File entry --
+2026-12-24 04:06:19.366   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.MemoryMappedFiles.dll
+2026-12-24 04:06:19.366   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.366   Installing the file.
+2026-12-24 04:06:19.368   Successfully installed the file.
+2026-12-24 04:06:19.368   -- File entry --
+2026-12-24 04:06:19.368   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Packaging.dll
+2026-12-24 04:06:19.368   Time stamp of our file: 2026-11-20 01:04:08.000
+2026-12-24 04:06:19.368   Installing the file.
+2026-12-24 04:06:19.375   Successfully installed the file.
+2026-12-24 04:06:19.375   -- File entry --
+2026-12-24 04:06:19.375   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Pipelines.dll
+2026-12-24 04:06:19.375   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.375   Installing the file.
+2026-12-24 04:06:19.379   Successfully installed the file.
+2026-12-24 04:06:19.380   -- File entry --
+2026-12-24 04:06:19.380   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Pipes.AccessControl.dll
+2026-12-24 04:06:19.380   Time stamp of our file: 2026-11-19 23:45:34.000
+2026-12-24 04:06:19.380   Installing the file.
+2026-12-24 04:06:19.380   Successfully installed the file.
+2026-12-24 04:06:19.380   -- File entry --
+2026-12-24 04:06:19.380   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Pipes.dll
+2026-12-24 04:06:19.381   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.381   Installing the file.
+2026-12-24 04:06:19.383   Successfully installed the file.
+2026-12-24 04:06:19.383   -- File entry --
+2026-12-24 04:06:19.383   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.Ports.dll
+2026-12-24 04:06:19.383   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:19.383   Installing the file.
+2026-12-24 04:06:19.387   Successfully installed the file.
+2026-12-24 04:06:19.387   -- File entry --
+2026-12-24 04:06:19.387   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.IO.UnmanagedMemoryStream.dll
+2026-12-24 04:06:19.387   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-24 04:06:19.387   Installing the file.
+2026-12-24 04:06:19.388   Successfully installed the file.
+2026-12-24 04:06:19.388   -- File entry --
+2026-12-24 04:06:19.388   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Linq.AsyncEnumerable.dll
+2026-12-24 04:06:19.388   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.389   Installing the file.
+2026-12-24 04:06:19.412   Successfully installed the file.
+2026-12-24 04:06:19.412   -- File entry --
+2026-12-24 04:06:19.412   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Linq.dll
+2026-12-24 04:06:19.412   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-24 04:06:19.412   Installing the file.
+2026-12-24 04:06:19.427   Successfully installed the file.
+2026-12-24 04:06:19.427   -- File entry --
+2026-12-24 04:06:19.427   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Linq.Expressions.dll
+2026-12-24 04:06:19.427   Time stamp of our file: 2026-11-19 23:59:24.000
+2026-12-24 04:06:19.427   Installing the file.
+2026-12-24 04:06:19.488   Successfully installed the file.
+2026-12-24 04:06:19.488   -- File entry --
+2026-12-24 04:06:19.488   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Linq.Parallel.dll
+2026-12-24 04:06:19.488   Time stamp of our file: 2026-11-19 23:59:24.000
+2026-12-24 04:06:19.488   Installing the file.
+2026-12-24 04:06:19.504   Successfully installed the file.
+2026-12-24 04:06:19.504   -- File entry --
+2026-12-24 04:06:19.504   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Linq.Queryable.dll
+2026-12-24 04:06:19.504   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.504   Installing the file.
+2026-12-24 04:06:19.507   Successfully installed the file.
+2026-12-24 04:06:19.507   -- File entry --
+2026-12-24 04:06:19.507   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Management.dll
+2026-12-24 04:06:19.507   Time stamp of our file: 2026-12-24 04:05:46.000
+2026-12-24 04:06:19.507   Installing the file.
+2026-12-24 04:06:19.525   Successfully installed the file.
+2026-12-24 04:06:19.525   -- File entry --
+2026-12-24 04:06:19.525   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Memory.dll
+2026-12-24 04:06:19.525   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.525   Installing the file.
+2026-12-24 04:06:19.529   Successfully installed the file.
+2026-12-24 04:06:19.529   -- File entry --
+2026-12-24 04:06:19.529   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.dll
+2026-12-24 04:06:19.529   Time stamp of our file: 2026-11-19 23:48:04.000
+2026-12-24 04:06:19.529   Installing the file.
+2026-12-24 04:06:19.530   Successfully installed the file.
+2026-12-24 04:06:19.530   -- File entry --
+2026-12-24 04:06:19.530   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Http.dll
+2026-12-24 04:06:19.530   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.530   Installing the file.
+2026-12-24 04:06:19.570   Successfully installed the file.
+2026-12-24 04:06:19.570   -- File entry --
+2026-12-24 04:06:19.570   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Http.Json.dll
+2026-12-24 04:06:19.570   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.570   Installing the file.
+2026-12-24 04:06:19.573   Successfully installed the file.
+2026-12-24 04:06:19.573   -- File entry --
+2026-12-24 04:06:19.573   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.HttpListener.dll
+2026-12-24 04:06:19.573   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.573   Installing the file.
+2026-12-24 04:06:19.586   Successfully installed the file.
+2026-12-24 04:06:19.586   -- File entry --
+2026-12-24 04:06:19.586   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Mail.dll
+2026-12-24 04:06:19.586   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.586   Installing the file.
+2026-12-24 04:06:19.596   Successfully installed the file.
+2026-12-24 04:06:19.596   -- File entry --
+2026-12-24 04:06:19.597   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.NameResolution.dll
+2026-12-24 04:06:19.597   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.597   Installing the file.
+2026-12-24 04:06:19.599   Successfully installed the file.
+2026-12-24 04:06:19.599   -- File entry --
+2026-12-24 04:06:19.599   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.NetworkInformation.dll
+2026-12-24 04:06:19.599   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.599   Installing the file.
+2026-12-24 04:06:19.603   Successfully installed the file.
+2026-12-24 04:06:19.603   -- File entry --
+2026-12-24 04:06:19.603   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Ping.dll
+2026-12-24 04:06:19.603   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-24 04:06:19.603   Installing the file.
+2026-12-24 04:06:19.605   Successfully installed the file.
+2026-12-24 04:06:19.605   -- File entry --
+2026-12-24 04:06:19.605   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Primitives.dll
+2026-12-24 04:06:19.605   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.605   Installing the file.
+2026-12-24 04:06:19.614   Successfully installed the file.
+2026-12-24 04:06:19.614   -- File entry --
+2026-12-24 04:06:19.614   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Quic.dll
+2026-12-24 04:06:19.614   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.614   Installing the file.
+2026-12-24 04:06:19.622   Successfully installed the file.
+2026-12-24 04:06:19.623   -- File entry --
+2026-12-24 04:06:19.623   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Requests.dll
+2026-12-24 04:06:19.623   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.623   Installing the file.
+2026-12-24 04:06:19.630   Successfully installed the file.
+2026-12-24 04:06:19.630   -- File entry --
+2026-12-24 04:06:19.630   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Security.dll
+2026-12-24 04:06:19.630   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.630   Installing the file.
+2026-12-24 04:06:19.646   Successfully installed the file.
+2026-12-24 04:06:19.646   -- File entry --
+2026-12-24 04:06:19.646   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.ServerSentEvents.dll
+2026-12-24 04:06:19.646   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.646   Installing the file.
+2026-12-24 04:06:19.648   Successfully installed the file.
+2026-12-24 04:06:19.648   -- File entry --
+2026-12-24 04:06:19.648   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.ServicePoint.dll
+2026-12-24 04:06:19.648   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-24 04:06:19.648   Installing the file.
+2026-12-24 04:06:19.648   Successfully installed the file.
+2026-12-24 04:06:19.648   -- File entry --
+2026-12-24 04:06:19.648   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.Sockets.dll
+2026-12-24 04:06:19.648   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.648   Installing the file.
+2026-12-24 04:06:19.661   Successfully installed the file.
+2026-12-24 04:06:19.661   -- File entry --
+2026-12-24 04:06:19.661   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.WebClient.dll
+2026-12-24 04:06:19.661   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.661   Installing the file.
+2026-12-24 04:06:19.665   Successfully installed the file.
+2026-12-24 04:06:19.665   -- File entry --
+2026-12-24 04:06:19.665   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.WebHeaderCollection.dll
+2026-12-24 04:06:19.665   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.665   Installing the file.
+2026-12-24 04:06:19.666   Successfully installed the file.
+2026-12-24 04:06:19.666   -- File entry --
+2026-12-24 04:06:19.666   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.WebProxy.dll
+2026-12-24 04:06:19.666   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.666   Installing the file.
+2026-12-24 04:06:19.668   Successfully installed the file.
+2026-12-24 04:06:19.668   -- File entry --
+2026-12-24 04:06:19.668   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.WebSockets.Client.dll
+2026-12-24 04:06:19.668   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-24 04:06:19.668   Installing the file.
+2026-12-24 04:06:19.670   Successfully installed the file.
+2026-12-24 04:06:19.670   -- File entry --
+2026-12-24 04:06:19.670   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Net.WebSockets.dll
+2026-12-24 04:06:19.670   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-24 04:06:19.670   Installing the file.
+2026-12-24 04:06:19.678   Successfully installed the file.
+2026-12-24 04:06:19.678   -- File entry --
+2026-12-24 04:06:19.678   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Numerics.dll
+2026-12-24 04:06:19.678   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:19.678   Installing the file.
+2026-12-24 04:06:19.678   Successfully installed the file.
+2026-12-24 04:06:19.678   -- File entry --
+2026-12-24 04:06:19.678   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Numerics.Vectors.dll
+2026-12-24 04:06:19.678   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-24 04:06:19.678   Installing the file.
+2026-12-24 04:06:19.678   Successfully installed the file.
+2026-12-24 04:06:19.678   -- File entry --
+2026-12-24 04:06:19.678   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ObjectModel.dll
+2026-12-24 04:06:19.680   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-24 04:06:19.680   Installing the file.
+2026-12-24 04:06:19.682   Successfully installed the file.
+2026-12-24 04:06:19.682   -- File entry --
+2026-12-24 04:06:19.682   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Printing.dll
+2026-12-24 04:06:19.682   Time stamp of our file: 2026-11-20 01:04:34.000
+2026-12-24 04:06:19.682   Installing the file.
+2026-12-24 04:06:19.703   Successfully installed the file.
+2026-12-24 04:06:19.703   -- File entry --
+2026-12-24 04:06:19.703   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.CoreLib.dll
+2026-12-24 04:06:19.703   Time stamp of our file: 2026-11-19 23:30:22.000
+2026-12-24 04:06:19.703   Installing the file.
+2026-12-24 04:06:20.017   Successfully installed the file.
+2026-12-24 04:06:20.017   -- File entry --
+2026-12-24 04:06:20.017   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.DataContractSerialization.dll
+2026-12-24 04:06:20.017   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-24 04:06:20.017   Installing the file.
+2026-12-24 04:06:20.063   Successfully installed the file.
+2026-12-24 04:06:20.063   -- File entry --
+2026-12-24 04:06:20.063   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.Uri.dll
+2026-12-24 04:06:20.063   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-24 04:06:20.063   Installing the file.
+2026-12-24 04:06:20.247   Successfully installed the file.
+2026-12-24 04:06:20.247   -- File entry --
+2026-12-24 04:06:20.247   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.Windows.Core.dll
+2026-12-24 04:06:20.247   Time stamp of our file: 2026-11-20 01:04:12.000
+2026-12-24 04:06:20.247   Installing the file.
+2026-12-24 04:06:20.280   Successfully installed the file.
+2026-12-24 04:06:20.280   -- File entry --
+2026-12-24 04:06:20.280   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.Windows.GdiPlus.dll
+2026-12-24 04:06:20.282   Time stamp of our file: 2026-11-20 01:04:12.000
+2026-12-24 04:06:20.282   Installing the file.
+2026-12-24 04:06:20.288   Successfully installed the file.
+2026-12-24 04:06:20.288   -- File entry --
+2026-12-24 04:06:20.288   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.Xml.dll
+2026-12-24 04:06:20.288   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-24 04:06:20.288   Installing the file.
+2026-12-24 04:06:20.460   Successfully installed the file.
+2026-12-24 04:06:20.460   -- File entry --
+2026-12-24 04:06:20.460   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Private.Xml.Linq.dll
+2026-12-24 04:06:20.460   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-24 04:06:20.460   Installing the file.
+2026-12-24 04:06:20.470   Successfully installed the file.
+2026-12-24 04:06:20.470   -- File entry --
+2026-12-24 04:06:20.470   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.DispatchProxy.dll
+2026-12-24 04:06:20.470   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-24 04:06:20.470   Installing the file.
+2026-12-24 04:06:20.472   Successfully installed the file.
+2026-12-24 04:06:20.472   -- File entry --
+2026-12-24 04:06:20.472   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.dll
+2026-12-24 04:06:20.472   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.472   Installing the file.
+2026-12-24 04:06:20.472   Successfully installed the file.
+2026-12-24 04:06:20.472   -- File entry --
+2026-12-24 04:06:20.472   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.Emit.dll
+2026-12-24 04:06:20.472   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-24 04:06:20.472   Installing the file.
+2026-12-24 04:06:20.480   Successfully installed the file.
+2026-12-24 04:06:20.480   -- File entry --
+2026-12-24 04:06:20.480   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.Emit.ILGeneration.dll
+2026-12-24 04:06:20.480   Time stamp of our file: 2026-11-19 23:44:24.000
+2026-12-24 04:06:20.480   Installing the file.
+2026-12-24 04:06:20.480   Successfully installed the file.
+2026-12-24 04:06:20.482   -- File entry --
+2026-12-24 04:06:20.482   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.Emit.Lightweight.dll
+2026-12-24 04:06:20.482   Time stamp of our file: 2026-11-19 23:44:24.000
+2026-12-24 04:06:20.482   Installing the file.
+2026-12-24 04:06:20.482   Successfully installed the file.
+2026-12-24 04:06:20.482   -- File entry --
+2026-12-24 04:06:20.482   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.Extensions.dll
+2026-12-24 04:06:20.482   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-24 04:06:20.482   Installing the file.
+2026-12-24 04:06:20.482   Successfully installed the file.
+2026-12-24 04:06:20.482   -- File entry --
+2026-12-24 04:06:20.482   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.Metadata.dll
+2026-12-24 04:06:20.482   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.482   Installing the file.
+2026-12-24 04:06:20.510   Successfully installed the file.
+2026-12-24 04:06:20.510   -- File entry --
+2026-12-24 04:06:20.511   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.Primitives.dll
+2026-12-24 04:06:20.511   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-24 04:06:20.511   Installing the file.
+2026-12-24 04:06:20.511   Successfully installed the file.
+2026-12-24 04:06:20.511   -- File entry --
+2026-12-24 04:06:20.511   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Reflection.TypeExtensions.dll
+2026-12-24 04:06:20.511   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.511   Installing the file.
+2026-12-24 04:06:20.513   Successfully installed the file.
+2026-12-24 04:06:20.513   -- File entry --
+2026-12-24 04:06:20.513   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Resources.Extensions.dll
+2026-12-24 04:06:20.513   Time stamp of our file: 2026-11-20 01:04:08.000
+2026-12-24 04:06:20.513   Installing the file.
+2026-12-24 04:06:20.517   Successfully installed the file.
+2026-12-24 04:06:20.517   -- File entry --
+2026-12-24 04:06:20.517   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Resources.Reader.dll
+2026-12-24 04:06:20.517   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.517   Installing the file.
+2026-12-24 04:06:20.518   Successfully installed the file.
+2026-12-24 04:06:20.518   -- File entry --
+2026-12-24 04:06:20.518   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Resources.ResourceManager.dll
+2026-12-24 04:06:20.518   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.518   Installing the file.
+2026-12-24 04:06:20.518   Successfully installed the file.
+2026-12-24 04:06:20.518   -- File entry --
+2026-12-24 04:06:20.518   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Resources.Writer.dll
+2026-12-24 04:06:20.518   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.518   Installing the file.
+2026-12-24 04:06:20.520   Successfully installed the file.
+2026-12-24 04:06:20.520   -- File entry --
+2026-12-24 04:06:20.520   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.CompilerServices.Unsafe.dll
+2026-12-24 04:06:20.520   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.520   Installing the file.
+2026-12-24 04:06:20.520   Successfully installed the file.
+2026-12-24 04:06:20.520   -- File entry --
+2026-12-24 04:06:20.521   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.CompilerServices.VisualC.dll
+2026-12-24 04:06:20.521   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.521   Installing the file.
+2026-12-24 04:06:20.522   Successfully installed the file.
+2026-12-24 04:06:20.522   -- File entry --
+2026-12-24 04:06:20.522   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.dll
+2026-12-24 04:06:20.522   Time stamp of our file: 2026-11-19 23:44:22.000
+2026-12-24 04:06:20.522   Installing the file.
+2026-12-24 04:06:20.523   Successfully installed the file.
+2026-12-24 04:06:20.523   -- File entry --
+2026-12-24 04:06:20.523   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Extensions.dll
+2026-12-24 04:06:20.523   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.523   Installing the file.
+2026-12-24 04:06:20.524   Successfully installed the file.
+2026-12-24 04:06:20.524   -- File entry --
+2026-12-24 04:06:20.524   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Handles.dll
+2026-12-24 04:06:20.524   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-24 04:06:20.524   Installing the file.
+2026-12-24 04:06:20.525   Successfully installed the file.
+2026-12-24 04:06:20.525   -- File entry --
+2026-12-24 04:06:20.525   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.InteropServices.dll
+2026-12-24 04:06:20.525   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.525   Installing the file.
+2026-12-24 04:06:20.527   Successfully installed the file.
+2026-12-24 04:06:20.527   -- File entry --
+2026-12-24 04:06:20.527   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.InteropServices.JavaScript.dll
+2026-12-24 04:06:20.527   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.527   Installing the file.
+2026-12-24 04:06:20.529   Successfully installed the file.
+2026-12-24 04:06:20.529   -- File entry --
+2026-12-24 04:06:20.529   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.InteropServices.RuntimeInformation.dll
+2026-12-24 04:06:20.529   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-24 04:06:20.529   Installing the file.
+2026-12-24 04:06:20.529   Successfully installed the file.
+2026-12-24 04:06:20.530   -- File entry --
+2026-12-24 04:06:20.530   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Intrinsics.dll
+2026-12-24 04:06:20.530   Time stamp of our file: 2026-11-19 23:44:18.000
+2026-12-24 04:06:20.530   Installing the file.
+2026-12-24 04:06:20.530   Successfully installed the file.
+2026-12-24 04:06:20.530   -- File entry --
+2026-12-24 04:06:20.530   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Loader.dll
+2026-12-24 04:06:20.531   Time stamp of our file: 2026-11-19 23:44:22.000
+2026-12-24 04:06:20.531   Installing the file.
+2026-12-24 04:06:20.531   Successfully installed the file.
+2026-12-24 04:06:20.531   -- File entry --
+2026-12-24 04:06:20.531   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Numerics.dll
+2026-12-24 04:06:20.531   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.531   Installing the file.
+2026-12-24 04:06:20.540   Successfully installed the file.
+2026-12-24 04:06:20.540   -- File entry --
+2026-12-24 04:06:20.540   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Serialization.dll
+2026-12-24 04:06:20.540   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-24 04:06:20.540   Installing the file.
+2026-12-24 04:06:20.541   Successfully installed the file.
+2026-12-24 04:06:20.541   -- File entry --
+2026-12-24 04:06:20.541   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Serialization.Formatters.dll
+2026-12-24 04:06:20.541   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.541   Installing the file.
+2026-12-24 04:06:20.543   Successfully installed the file.
+2026-12-24 04:06:20.544   -- File entry --
+2026-12-24 04:06:20.544   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Serialization.Json.dll
+2026-12-24 04:06:20.544   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-24 04:06:20.544   Installing the file.
+2026-12-24 04:06:20.547   Successfully installed the file.
+2026-12-24 04:06:20.547   -- File entry --
+2026-12-24 04:06:20.547   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Serialization.Primitives.dll
+2026-12-24 04:06:20.547   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.547   Installing the file.
+2026-12-24 04:06:20.547   Successfully installed the file.
+2026-12-24 04:06:20.547   -- File entry --
+2026-12-24 04:06:20.547   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Runtime.Serialization.Xml.dll
+2026-12-24 04:06:20.547   Time stamp of our file: 2026-11-19 23:47:54.000
+2026-12-24 04:06:20.547   Installing the file.
+2026-12-24 04:06:20.548   Successfully installed the file.
+2026-12-24 04:06:20.548   -- File entry --
+2026-12-24 04:06:20.548   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.AccessControl.dll
+2026-12-24 04:06:20.549   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.549   Installing the file.
+2026-12-24 04:06:20.553   Successfully installed the file.
+2026-12-24 04:06:20.553   -- File entry --
+2026-12-24 04:06:20.553   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Claims.dll
+2026-12-24 04:06:20.553   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-24 04:06:20.553   Installing the file.
+2026-12-24 04:06:20.556   Successfully installed the file.
+2026-12-24 04:06:20.556   -- File entry --
+2026-12-24 04:06:20.556   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Algorithms.dll
+2026-12-24 04:06:20.556   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-24 04:06:20.556   Installing the file.
+2026-12-24 04:06:20.557   Successfully installed the file.
+2026-12-24 04:06:20.557   -- File entry --
+2026-12-24 04:06:20.557   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Cng.dll
+2026-12-24 04:06:20.557   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-24 04:06:20.557   Installing the file.
+2026-12-24 04:06:20.557   Successfully installed the file.
+2026-12-24 04:06:20.557   -- File entry --
+2026-12-24 04:06:20.557   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Csp.dll
+2026-12-24 04:06:20.557   Time stamp of our file: 2026-11-19 23:47:40.000
+2026-12-24 04:06:20.557   Installing the file.
+2026-12-24 04:06:20.559   Successfully installed the file.
+2026-12-24 04:06:20.559   -- File entry --
+2026-12-24 04:06:20.559   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.dll
+2026-12-24 04:06:20.559   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-24 04:06:20.559   Installing the file.
+2026-12-24 04:06:20.610   Successfully installed the file.
+2026-12-24 04:06:20.610   -- File entry --
+2026-12-24 04:06:20.610   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Encoding.dll
+2026-12-24 04:06:20.610   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-24 04:06:20.610   Installing the file.
+2026-12-24 04:06:20.612   Successfully installed the file.
+2026-12-24 04:06:20.612   -- File entry --
+2026-12-24 04:06:20.612   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.OpenSsl.dll
+2026-12-24 04:06:20.612   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-24 04:06:20.612   Installing the file.
+2026-12-24 04:06:20.612   Successfully installed the file.
+2026-12-24 04:06:20.612   -- File entry --
+2026-12-24 04:06:20.612   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Pkcs.dll
+2026-12-24 04:06:20.612   Time stamp of our file: 2026-11-20 01:04:08.000
+2026-12-24 04:06:20.612   Installing the file.
+2026-12-24 04:06:20.628   Successfully installed the file.
+2026-12-24 04:06:20.628   -- File entry --
+2026-12-24 04:06:20.628   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Primitives.dll
+2026-12-24 04:06:20.628   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-24 04:06:20.628   Installing the file.
+2026-12-24 04:06:20.631   Successfully installed the file.
+2026-12-24 04:06:20.632   -- File entry --
+2026-12-24 04:06:20.632   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.ProtectedData.dll
+2026-12-24 04:06:20.632   Time stamp of our file: 2026-11-20 01:04:10.000
+2026-12-24 04:06:20.632   Installing the file.
+2026-12-24 04:06:20.633   Successfully installed the file.
+2026-12-24 04:06:20.633   -- File entry --
+2026-12-24 04:06:20.633   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.X509Certificates.dll
+2026-12-24 04:06:20.633   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-24 04:06:20.633   Installing the file.
+2026-12-24 04:06:20.635   Successfully installed the file.
+2026-12-24 04:06:20.635   -- File entry --
+2026-12-24 04:06:20.635   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Cryptography.Xml.dll
+2026-12-24 04:06:20.635   Time stamp of our file: 2026-11-20 01:04:10.000
+2026-12-24 04:06:20.635   Installing the file.
+2026-12-24 04:06:20.649   Successfully installed the file.
+2026-12-24 04:06:20.649   -- File entry --
+2026-12-24 04:06:20.649   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.dll
+2026-12-24 04:06:20.649   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-24 04:06:20.649   Installing the file.
+2026-12-24 04:06:20.651   Successfully installed the file.
+2026-12-24 04:06:20.651   -- File entry --
+2026-12-24 04:06:20.651   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Permissions.dll
+2026-12-24 04:06:20.651   Time stamp of our file: 2026-11-20 01:04:10.000
+2026-12-24 04:06:20.651   Installing the file.
+2026-12-24 04:06:20.655   Successfully installed the file.
+2026-12-24 04:06:20.655   -- File entry --
+2026-12-24 04:06:20.655   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Principal.dll
+2026-12-24 04:06:20.655   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.655   Installing the file.
+2026-12-24 04:06:20.655   Successfully installed the file.
+2026-12-24 04:06:20.655   -- File entry --
+2026-12-24 04:06:20.655   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.Principal.Windows.dll
+2026-12-24 04:06:20.655   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-24 04:06:20.655   Installing the file.
+2026-12-24 04:06:20.659   Successfully installed the file.
+2026-12-24 04:06:20.659   -- File entry --
+2026-12-24 04:06:20.659   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Security.SecureString.dll
+2026-12-24 04:06:20.659   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.659   Installing the file.
+2026-12-24 04:06:20.660   Successfully installed the file.
+2026-12-24 04:06:20.660   -- File entry --
+2026-12-24 04:06:20.660   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ServiceModel.Web.dll
+2026-12-24 04:06:20.661   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-24 04:06:20.661   Installing the file.
+2026-12-24 04:06:20.661   Successfully installed the file.
+2026-12-24 04:06:20.661   -- File entry --
+2026-12-24 04:06:20.661   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ServiceProcess.dll
+2026-12-24 04:06:20.661   Time stamp of our file: 2026-11-19 23:47:42.000
+2026-12-24 04:06:20.661   Installing the file.
+2026-12-24 04:06:20.661   Successfully installed the file.
+2026-12-24 04:06:20.661   -- File entry --
+2026-12-24 04:06:20.662   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Text.Encoding.CodePages.dll
+2026-12-24 04:06:20.662   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-24 04:06:20.662   Installing the file.
+2026-12-24 04:06:20.678   Successfully installed the file.
+2026-12-24 04:06:20.678   -- File entry --
+2026-12-24 04:06:20.678   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Text.Encoding.dll
+2026-12-24 04:06:20.679   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.679   Installing the file.
+2026-12-24 04:06:20.679   Successfully installed the file.
+2026-12-24 04:06:20.679   -- File entry --
+2026-12-24 04:06:20.679   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Text.Encoding.Extensions.dll
+2026-12-24 04:06:20.679   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-24 04:06:20.679   Installing the file.
+2026-12-24 04:06:20.679   Successfully installed the file.
+2026-12-24 04:06:20.679   -- File entry --
+2026-12-24 04:06:20.679   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Text.Encodings.Web.dll
+2026-12-24 04:06:20.679   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-24 04:06:20.679   Installing the file.
+2026-12-24 04:06:20.683   Successfully installed the file.
+2026-12-24 04:06:20.683   -- File entry --
+2026-12-24 04:06:20.683   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Text.Json.dll
+2026-12-24 04:06:20.683   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-24 04:06:20.683   Installing the file.
+2026-12-24 04:06:20.721   Successfully installed the file.
+2026-12-24 04:06:20.721   -- File entry --
+2026-12-24 04:06:20.721   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Text.RegularExpressions.dll
+2026-12-24 04:06:20.721   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.721   Installing the file.
+2026-12-24 04:06:20.745   Successfully installed the file.
+2026-12-24 04:06:20.745   -- File entry --
+2026-12-24 04:06:20.745   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.AccessControl.dll
+2026-12-24 04:06:20.745   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.745   Installing the file.
+2026-12-24 04:06:20.747   Successfully installed the file.
+2026-12-24 04:06:20.747   -- File entry --
+2026-12-24 04:06:20.747   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Channels.dll
+2026-12-24 04:06:20.747   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.747   Installing the file.
+2026-12-24 04:06:20.751   Successfully installed the file.
+2026-12-24 04:06:20.751   -- File entry --
+2026-12-24 04:06:20.751   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.dll
+2026-12-24 04:06:20.752   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.752   Installing the file.
+2026-12-24 04:06:20.754   Successfully installed the file.
+2026-12-24 04:06:20.754   -- File entry --
+2026-12-24 04:06:20.754   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Overlapped.dll
+2026-12-24 04:06:20.754   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-24 04:06:20.754   Installing the file.
+2026-12-24 04:06:20.754   Successfully installed the file.
+2026-12-24 04:06:20.754   -- File entry --
+2026-12-24 04:06:20.754   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Tasks.Dataflow.dll
+2026-12-24 04:06:20.754   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.754   Installing the file.
+2026-12-24 04:06:20.764   Successfully installed the file.
+2026-12-24 04:06:20.764   -- File entry --
+2026-12-24 04:06:20.764   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Tasks.dll
+2026-12-24 04:06:20.764   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-24 04:06:20.764   Installing the file.
+2026-12-24 04:06:20.765   Successfully installed the file.
+2026-12-24 04:06:20.765   -- File entry --
+2026-12-24 04:06:20.765   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Tasks.Extensions.dll
+2026-12-24 04:06:20.765   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.765   Installing the file.
+2026-12-24 04:06:20.766   Successfully installed the file.
+2026-12-24 04:06:20.766   -- File entry --
+2026-12-24 04:06:20.766   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Tasks.Parallel.dll
+2026-12-24 04:06:20.766   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.766   Installing the file.
+2026-12-24 04:06:20.770   Successfully installed the file.
+2026-12-24 04:06:20.770   -- File entry --
+2026-12-24 04:06:20.770   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Thread.dll
+2026-12-24 04:06:20.770   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-24 04:06:20.770   Installing the file.
+2026-12-24 04:06:20.770   Successfully installed the file.
+2026-12-24 04:06:20.770   -- File entry --
+2026-12-24 04:06:20.770   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.ThreadPool.dll
+2026-12-24 04:06:20.770   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-24 04:06:20.770   Installing the file.
+2026-12-24 04:06:20.771   Successfully installed the file.
+2026-12-24 04:06:20.771   -- File entry --
+2026-12-24 04:06:20.771   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Threading.Timer.dll
+2026-12-24 04:06:20.771   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.771   Installing the file.
+2026-12-24 04:06:20.772   Successfully installed the file.
+2026-12-24 04:06:20.772   -- File entry --
+2026-12-24 04:06:20.772   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Transactions.dll
+2026-12-24 04:06:20.772   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-24 04:06:20.772   Installing the file.
+2026-12-24 04:06:20.773   Successfully installed the file.
+2026-12-24 04:06:20.773   -- File entry --
+2026-12-24 04:06:20.773   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Transactions.Local.dll
+2026-12-24 04:06:20.773   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.773   Installing the file.
+2026-12-24 04:06:20.792   Successfully installed the file.
+2026-12-24 04:06:20.792   -- File entry --
+2026-12-24 04:06:20.792   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.ValueTuple.dll
+2026-12-24 04:06:20.792   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.792   Installing the file.
+2026-12-24 04:06:20.793   Successfully installed the file.
+2026-12-24 04:06:20.793   -- File entry --
+2026-12-24 04:06:20.793   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Web.dll
+2026-12-24 04:06:20.793   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-24 04:06:20.793   Installing the file.
+2026-12-24 04:06:20.794   Successfully installed the file.
+2026-12-24 04:06:20.794   -- File entry --
+2026-12-24 04:06:20.794   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Web.HttpUtility.dll
+2026-12-24 04:06:20.794   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.794   Installing the file.
+2026-12-24 04:06:20.796   Successfully installed the file.
+2026-12-24 04:06:20.796   -- File entry --
+2026-12-24 04:06:20.796   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Windows.Controls.Ribbon.dll
+2026-12-24 04:06:20.796   Time stamp of our file: 2026-11-20 01:04:36.000
+2026-12-24 04:06:20.796   Installing the file.
+2026-12-24 04:06:20.823   Successfully installed the file.
+2026-12-24 04:06:20.823   -- File entry --
+2026-12-24 04:06:20.823   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Windows.dll
+2026-12-24 04:06:20.823   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-24 04:06:20.823   Installing the file.
+2026-12-24 04:06:20.823   Successfully installed the file.
+2026-12-24 04:06:20.823   -- File entry --
+2026-12-24 04:06:20.823   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Windows.Extensions.dll
+2026-12-24 04:06:20.825   Time stamp of our file: 2026-11-20 01:04:10.000
+2026-12-24 04:06:20.825   Installing the file.
+2026-12-24 04:06:20.827   Successfully installed the file.
+2026-12-24 04:06:20.827   -- File entry --
+2026-12-24 04:06:20.827   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Windows.Input.Manipulations.dll
+2026-12-24 04:06:20.827   Time stamp of our file: 2026-11-20 01:04:36.000
+2026-12-24 04:06:20.827   Installing the file.
+2026-12-24 04:06:20.830   Successfully installed the file.
+2026-12-24 04:06:20.830   -- File entry --
+2026-12-24 04:06:20.830   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Windows.Presentation.dll
+2026-12-24 04:06:20.830   Time stamp of our file: 2026-11-20 01:04:36.000
+2026-12-24 04:06:20.830   Installing the file.
+2026-12-24 04:06:20.831   Successfully installed the file.
+2026-12-24 04:06:20.831   -- File entry --
+2026-12-24 04:06:20.831   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Windows.Primitives.dll
+2026-12-24 04:06:20.831   Time stamp of our file: 2026-11-20 01:04:36.000
+2026-12-24 04:06:20.831   Installing the file.
+2026-12-24 04:06:20.837   Successfully installed the file.
+2026-12-24 04:06:20.837   -- File entry --
+2026-12-24 04:06:20.837   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xaml.dll
+2026-12-24 04:06:20.837   Time stamp of our file: 2026-11-20 01:04:36.000
+2026-12-24 04:06:20.837   Installing the file.
+2026-12-24 04:06:20.867   Successfully installed the file.
+2026-12-24 04:06:20.867   -- File entry --
+2026-12-24 04:06:20.867   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.dll
+2026-12-24 04:06:20.867   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-24 04:06:20.867   Installing the file.
+2026-12-24 04:06:20.867   Successfully installed the file.
+2026-12-24 04:06:20.867   -- File entry --
+2026-12-24 04:06:20.867   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.Linq.dll
+2026-12-24 04:06:20.867   Time stamp of our file: 2026-11-19 23:47:46.000
+2026-12-24 04:06:20.867   Installing the file.
+2026-12-24 04:06:20.869   Successfully installed the file.
+2026-12-24 04:06:20.869   -- File entry --
+2026-12-24 04:06:20.869   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.ReaderWriter.dll
+2026-12-24 04:06:20.869   Time stamp of our file: 2026-11-19 23:46:48.000
+2026-12-24 04:06:20.869   Installing the file.
+2026-12-24 04:06:20.870   Successfully installed the file.
+2026-12-24 04:06:20.870   -- File entry --
+2026-12-24 04:06:20.870   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.Serialization.dll
+2026-12-24 04:06:20.870   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-24 04:06:20.870   Installing the file.
+2026-12-24 04:06:20.872   Successfully installed the file.
+2026-12-24 04:06:20.872   -- File entry --
+2026-12-24 04:06:20.872   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.XDocument.dll
+2026-12-24 04:06:20.872   Time stamp of our file: 2026-11-19 23:47:46.000
+2026-12-24 04:06:20.872   Installing the file.
+2026-12-24 04:06:20.872   Successfully installed the file.
+2026-12-24 04:06:20.872   -- File entry --
+2026-12-24 04:06:20.872   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.XmlDocument.dll
+2026-12-24 04:06:20.872   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-24 04:06:20.872   Installing the file.
+2026-12-24 04:06:20.872   Successfully installed the file.
+2026-12-24 04:06:20.872   -- File entry --
+2026-12-24 04:06:20.872   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.XmlSerializer.dll
+2026-12-24 04:06:20.872   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-24 04:06:20.872   Installing the file.
+2026-12-24 04:06:20.874   Successfully installed the file.
+2026-12-24 04:06:20.874   -- File entry --
+2026-12-24 04:06:20.874   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.XPath.dll
+2026-12-24 04:06:20.874   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-24 04:06:20.874   Installing the file.
+2026-12-24 04:06:20.874   Successfully installed the file.
+2026-12-24 04:06:20.874   -- File entry --
+2026-12-24 04:06:20.874   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\System.Xml.XPath.XDocument.dll
+2026-12-24 04:06:20.874   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-24 04:06:20.874   Installing the file.
+2026-12-24 04:06:20.876   Successfully installed the file.
+2026-12-24 04:06:20.876   -- File entry --
+2026-12-24 04:06:20.876   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\UIAutomationClient.dll
+2026-12-24 04:06:20.876   Time stamp of our file: 2026-11-20 01:04:36.000
+2026-12-24 04:06:20.876   Installing the file.
+2026-12-24 04:06:20.885   Successfully installed the file.
+2026-12-24 04:06:20.885   -- File entry --
+2026-12-24 04:06:20.885   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\UIAutomationClientSideProviders.dll
+2026-12-24 04:06:20.885   Time stamp of our file: 2026-11-20 01:04:38.000
+2026-12-24 04:06:20.885   Installing the file.
+2026-12-24 04:06:20.903   Successfully installed the file.
+2026-12-24 04:06:20.903   -- File entry --
+2026-12-24 04:06:20.903   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\UIAutomationProvider.dll
+2026-12-24 04:06:20.903   Time stamp of our file: 2026-11-20 01:04:38.000
+2026-12-24 04:06:20.903   Installing the file.
+2026-12-24 04:06:20.908   Successfully installed the file.
+2026-12-24 04:06:20.908   -- File entry --
+2026-12-24 04:06:20.908   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\UIAutomationTypes.dll
+2026-12-24 04:06:20.909   Time stamp of our file: 2026-11-20 01:04:38.000
+2026-12-24 04:06:20.909   Installing the file.
+2026-12-24 04:06:20.914   Successfully installed the file.
+2026-12-24 04:06:20.914   -- File entry --
+2026-12-24 04:06:20.914   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\vcruntime140_cor3.dll
+2026-12-24 04:06:20.914   Time stamp of our file: 2026-11-03 22:37:42.000
+2026-12-24 04:06:20.914   Installing the file.
+2026-12-24 04:06:20.916   Successfully installed the file.
+2026-12-24 04:06:20.916   -- File entry --
+2026-12-24 04:06:20.916   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\WindowsBase.dll
+2026-12-24 04:06:20.916   Time stamp of our file: 2026-11-20 01:04:38.000
+2026-12-24 04:06:20.916   Installing the file.
+2026-12-24 04:06:20.965   Successfully installed the file.
+2026-12-24 04:06:20.965   -- File entry --
+2026-12-24 04:06:20.965   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\wpfgfx_cor3.dll
+2026-12-24 04:06:20.965   Time stamp of our file: 2026-11-20 00:48:42.000
+2026-12-24 04:06:20.965   Installing the file.
+2026-12-24 04:06:21.004   Successfully installed the file.
+2026-12-24 04:06:21.004   -- File entry --
+2026-12-24 04:06:21.004   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\PresentationCore.resources.dll
+2026-12-24 04:06:21.004   Time stamp of our file: 2026-11-20 00:49:06.000
+2026-12-24 04:06:21.004   Installing the file.
+2026-12-24 04:06:21.004   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr
+2026-12-24 04:06:21.007   Successfully installed the file.
+2026-12-24 04:06:21.007   -- File entry --
+2026-12-24 04:06:21.007   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\PresentationFramework.resources.dll
+2026-12-24 04:06:21.007   Time stamp of our file: 2026-11-20 00:49:54.000
+2026-12-24 04:06:21.007   Installing the file.
+2026-12-24 04:06:21.011   Successfully installed the file.
+2026-12-24 04:06:21.011   -- File entry --
+2026-12-24 04:06:21.011   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\PresentationUI.resources.dll
+2026-12-24 04:06:21.011   Time stamp of our file: 2026-11-20 00:50:28.000
+2026-12-24 04:06:21.011   Installing the file.
+2026-12-24 04:06:21.013   Successfully installed the file.
+2026-12-24 04:06:21.013   -- File entry --
+2026-12-24 04:06:21.013   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\ReachFramework.resources.dll
+2026-12-24 04:06:21.013   Time stamp of our file: 2026-11-20 00:49:12.000
+2026-12-24 04:06:21.013   Installing the file.
+2026-12-24 04:06:21.015   Successfully installed the file.
+2026-12-24 04:06:21.015   -- File entry --
+2026-12-24 04:06:21.015   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\System.Windows.Controls.Ribbon.resources.dll
+2026-12-24 04:06:21.015   Time stamp of our file: 2026-11-20 00:51:00.000
+2026-12-24 04:06:21.015   Installing the file.
+2026-12-24 04:06:21.015   Successfully installed the file.
+2026-12-24 04:06:21.015   -- File entry --
+2026-12-24 04:06:21.015   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\System.Windows.Input.Manipulations.resources.dll
+2026-12-24 04:06:21.015   Time stamp of our file: 2026-11-20 00:47:32.000
+2026-12-24 04:06:21.015   Installing the file.
+2026-12-24 04:06:21.016   Successfully installed the file.
+2026-12-24 04:06:21.016   -- File entry --
+2026-12-24 04:06:21.016   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\System.Xaml.resources.dll
+2026-12-24 04:06:21.016   Time stamp of our file: 2026-11-20 00:47:38.000
+2026-12-24 04:06:21.016   Installing the file.
+2026-12-24 04:06:21.017   Successfully installed the file.
+2026-12-24 04:06:21.017   -- File entry --
+2026-12-24 04:06:21.017   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\UIAutomationClient.resources.dll
+2026-12-24 04:06:21.017   Time stamp of our file: 2026-11-20 00:49:10.000
+2026-12-24 04:06:21.017   Installing the file.
+2026-12-24 04:06:21.018   Successfully installed the file.
+2026-12-24 04:06:21.018   -- File entry --
+2026-12-24 04:06:21.018   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\UIAutomationClientSideProviders.resources.dll
+2026-12-24 04:06:21.018   Time stamp of our file: 2026-11-20 00:49:14.000
+2026-12-24 04:06:21.018   Installing the file.
+2026-12-24 04:06:21.019   Successfully installed the file.
+2026-12-24 04:06:21.019   -- File entry --
+2026-12-24 04:06:21.019   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\UIAutomationProvider.resources.dll
+2026-12-24 04:06:21.019   Time stamp of our file: 2026-11-20 00:48:26.000
+2026-12-24 04:06:21.019   Installing the file.
+2026-12-24 04:06:21.020   Successfully installed the file.
+2026-12-24 04:06:21.020   -- File entry --
+2026-12-24 04:06:21.020   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\UIAutomationTypes.resources.dll
+2026-12-24 04:06:21.020   Time stamp of our file: 2026-11-20 00:48:20.000
+2026-12-24 04:06:21.020   Installing the file.
+2026-12-24 04:06:21.020   Successfully installed the file.
+2026-12-24 04:06:21.020   -- File entry --
+2026-12-24 04:06:21.020   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\PC Sensor Studio\fr\WindowsBase.resources.dll
+2026-12-24 04:06:21.020   Time stamp of our file: 2026-11-20 00:48:18.000
+2026-12-24 04:06:21.020   Installing the file.
+2026-12-24 04:06:21.022   Successfully installed the file.
+2026-12-24 04:06:21.022   -- Icon entry --
+2026-12-24 04:06:21.022   Dest filename: C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\PC Sensor Studio.lnk
+2026-12-24 04:06:21.023   Creating the icon.
+2026-12-24 04:06:21.347   Successfully created the icon.
+2026-12-24 04:06:21.350   -- Registry entry --
+2026-12-24 04:06:21.350   Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\PCSensorStudio
+2026-12-24 04:06:21.350   Deleting the key.
+2026-12-24 04:06:21.350   Successfully deleted the key.
+2026-12-24 04:06:21.350   Saving uninstall information.
+2026-12-24 04:06:21.351   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E0C5C0B-4B7D-4C63-9C0F-7A1E5D2B8F31}_is1
+2026-12-24 04:06:21.351   Writing uninstall key values.
+2026-12-24 04:06:21.351   Detected previous administrative 64-bit install? No
+2026-12-24 04:06:21.351   Detected previous administrative 32-bit install? No
+2026-12-24 04:06:21.374   Installation process succeeded.
+2026-12-24 04:06:21.374   Need to restart Windows? No
+2026-12-24 04:06:21.376   Deinitializing Setup.
+2026-12-24 04:06:21.379   Log closed.

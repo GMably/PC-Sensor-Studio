@@ -1,0 +1,24 @@
+OK     installation : l'installateur se termine sans erreur (code 0)
+OK     programme en version 2.1.0
+OK     raccourci du menu Démarrer
+OK     entrée des applications installées
+OK     ancienne entrée retirée
+OK     anciens fichiers retirés
+OK     réglages conservés
+OK     démarrage avec Windows vers la version installée
+OK     l'application s'ouvre et reste ouverte
+        2026-12-24 04:06:21.811 [INFO ] Démarrage de PC Sensor Studio (arrière-plan).
+        2026-12-24 04:06:21.989 [INFO ] 0 widget(s) chargé(s).
+        2026-12-24 04:06:22.276 [INFO ] Capteurs : Connected — Sensors read directly by PC Sensor Studio
+OK     mise-a-jour : l'installateur se termine sans erreur (code 0)
+OK     l'application ouverte a été fermée pour la mise à jour
+OK     programme toujours présent
+OK     mise-a-jour-depuis-l-application : l'installateur se termine sans erreur (code 0)
+OK     l'application s'est rouverte après la mise à jour
+OK     une seule entrée dans les applications installées
+OK     désinstallation : application fermée
+OK     désinstallation : dossier retiré
+OK     désinstallation : raccourci et entrée retirés
+OK     désinstallation : démarrage avec Windows retiré
+OK     désinstallation : réglages conservés
+Installateur vérifié.
