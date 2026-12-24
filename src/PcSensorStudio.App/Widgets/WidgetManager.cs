@@ -27,6 +27,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     private readonly SensorHub _hub;
     private readonly SettingsService _settings;
     private readonly Dictionary<Guid, WidgetWindow> _windows = [];
+    private readonly List<WidgetWindow> _copies = [];
     private readonly SensorHistory _history = new();
     private readonly DispatcherTimer _saveTimer;
     private readonly DispatcherTimer _clockTimer;
@@ -93,7 +94,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
 
             // Les fonds se placent par rapport aux autres widgets : ils passent au premier plan en dernier, et
             // retournent sur le bureau en premier.
-            foreach (var window in _windows.Values.OrderBy(w => w.ViewModel.IsBackdrop == value).ToList())
+            foreach (var window in AllWindows.OrderBy(w => w.ViewModel.IsBackdrop == value).ToList())
             {
                 window.ApplyBehavior();
             }
@@ -250,7 +251,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
 
         widget.ApplyDefinition(updated);
-        if (_windows.TryGetValue(id, out var window))
+        foreach (var window in AllWindows.Where(w => w.ViewModel == widget).ToList())
         {
             window.ApplyBehavior();
         }
@@ -447,11 +448,11 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
     }
 
-    void IWidgetHost.ReportPosition(Guid id, int left, int top)
+    void IWidgetHost.ReportPosition(Guid id, int left, int top, int? taskbarScreen)
     {
         if (Find(id) is { } widget && (widget.Definition.Left != left || widget.Definition.Top != top))
         {
-            widget.ApplyDefinition(widget.Definition with { Left = left, Top = top });
+            widget.ApplyDefinition(widget.Definition with { Left = left, Top = top, TaskbarScreen = taskbarScreen ?? widget.Definition.TaskbarScreen });
             Changed();
         }
     }
@@ -483,13 +484,13 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     }
 
     IReadOnlyCollection<IntPtr> IWidgetHost.Handles(bool backdrops, WidgetLayer layer) =>
-        _windows.Values
+        AllWindows
             .Where(w => w.IsVisible && w.Handle != IntPtr.Zero && w.ViewModel.IsBackdrop == backdrops && w.Layer == layer)
             .Select(w => w.Handle)
             .ToHashSet();
 
     IReadOnlyList<PixelRect> IWidgetHost.Frames(Guid except) =>
-        _windows.Values
+        AllWindows
             .Where(w => w.IsVisible && w.ViewModel.Id != except)
             .Select(w => w.Frame())
             .OfType<PixelRect>()
@@ -524,6 +525,37 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         return widget;
     }
 
+    /// <summary>Fenêtres des widgets, avec celles en plus des widgets affichés dans toutes les barres des tâches.</summary>
+    private IEnumerable<WidgetWindow> AllWindows => _windows.Values.Concat(_copies);
+
+    /// <summary>
+    /// Widgets affichés sur tous les écrans : une fenêtre de plus par barre des tâches au-delà de la principale. Refait chaque
+    /// seconde, car une barre apparaît ou disparaît avec son écran, ou avec un réglage de Windows.
+    /// </summary>
+    private void SyncCopies()
+    {
+        var shared = Widgets
+            .Where(w => w.IsInTaskbar && w.Definition.TaskbarScreen == 0 && _windows.TryGetValue(w.Id, out var main) && main.IsVisible)
+            .ToList();
+        var bars = shared.Count == 0 ? 0 : Windowing.NativeMethods.Taskbars().Count;
+        foreach (var copy in _copies.Where(c => c.Bar >= bars || !shared.Contains(c.ViewModel)).ToList())
+        {
+            _copies.Remove(copy);
+            copy.Close();
+        }
+
+        foreach (var widget in shared)
+        {
+            for (var bar = 1; bar < bars; bar++)
+            {
+                if (!_copies.Exists(c => c.ViewModel == widget && c.Bar == bar))
+                {
+                    OpenWindow(widget, bar);
+                }
+            }
+        }
+    }
+
     /// <summary>Ouvre, montre ou masque les fenêtres selon l'état de chaque widget.</summary>
     private void SyncWindows()
     {
@@ -554,18 +586,27 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
                 window.Hide();
             }
         }
+
+        SyncCopies();
     }
 
     /// <summary>Ouvre la fenêtre d'un widget. Un widget qui ne peut pas s'afficher est signalé sans gêner les autres.</summary>
-    private void OpenWindow(WidgetViewModel widget)
+    private void OpenWindow(WidgetViewModel widget, int bar = 0)
     {
-        var window = new WidgetWindow(widget, this);
+        var window = new WidgetWindow(widget, this, bar);
         try
         {
             RefreshWidget(widget);
             widget.Tick(DateTime.Now);
             window.Show();
-            _windows[widget.Id] = window;
+            if (bar == 0)
+            {
+                _windows[widget.Id] = window;
+            }
+            else
+            {
+                _copies.Add(window);
+            }
         }
         catch (Exception ex) when (ex is System.Windows.Markup.XamlParseException or InvalidOperationException)
         {
@@ -579,6 +620,12 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         if (_windows.Remove(id, out var window))
         {
             window.Close();
+        }
+
+        foreach (var copy in _copies.Where(c => c.ViewModel.Id == id).ToList())
+        {
+            _copies.Remove(copy);
+            copy.Close();
         }
     }
 
@@ -686,11 +733,13 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
             if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible)
             {
                 widget.Tick(now);
-                if (widget.IsInTaskbar)
-                {
-                    window.FollowTaskbar();
-                }
             }
+        }
+
+        SyncCopies();
+        foreach (var window in AllWindows.Where(w => w.IsVisible && w.ViewModel.IsInTaskbar).ToList())
+        {
+            window.FollowTaskbar();
         }
 
         ScheduleClock();
@@ -719,7 +768,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         _screenTimer.Stop();
         var monitors = Windowing.NativeMethods.MonitorRects();
         AppLog.Info($"Écrans modifiés : {monitors.Count} écran(s) branché(s).");
-        foreach (var window in _windows.Values.Where(w => w.IsVisible))
+        foreach (var window in AllWindows.Where(w => w.IsVisible))
         {
             window.CheckScreens(monitors);
         }

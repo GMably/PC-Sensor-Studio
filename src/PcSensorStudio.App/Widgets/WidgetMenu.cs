@@ -40,6 +40,12 @@ public static class WidgetMenu
         if (widget.IsInTaskbar)
         {
             menu.Items.Add(Item(L.T("Replacer à côté de l'horloge"), "\uE90E", () => Update(d => d with { Left = null, Top = null }), isEnabled: definition.Left is not null));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Header(L.T("Écran")));
+            foreach (var screen in TaskbarScreen.Choices(definition.TaskbarScreen))
+            {
+                menu.Items.Add(Item(screen.Title, "\uE7F4", () => Update(d => d with { TaskbarScreen = screen.Number }), definition.TaskbarScreen == screen.Number));
+            }
         }
         else
         {

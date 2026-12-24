@@ -149,6 +149,12 @@ public sealed record WidgetDefinition
     /// <summary>Position du coin supérieur gauche, en pixels de l'écran.</summary>
     public int? Top { get; init; }
 
+    /// <summary>
+    /// Écran du widget de la barre des tâches : 1 pour le principal, puis les autres de gauche à droite ; 0 pour tous.
+    /// Un écran débranché ne change pas ce choix.
+    /// </summary>
+    public int TaskbarScreen { get; init; } = 1;
+
     /// <summary>Échelle d'affichage (1 = taille normale).</summary>
     public double Scale { get; init; } = 1.0;
 
@@ -234,6 +240,7 @@ public sealed record WidgetDefinition
         Kind = Enum.IsDefined(Kind) ? Kind : WidgetKind.Text,
         Layer = Enum.IsDefined(Layer) ? Layer : WidgetLayer.Desktop,
         Name = CleanText(Name) ?? "Widget",
+        TaskbarScreen = TaskbarScreen >= 0 ? TaskbarScreen : 1,
         Scale = double.IsFinite(Scale) ? Math.Clamp(Math.Round(Scale, 2), MinScale, MaxScale) : 1.0,
         Opacity = double.IsFinite(Opacity) ? Math.Clamp(Opacity, 0.2, 1.0) : 1.0,
         Items = Items?.Where(i => i is not null).Take(MaxItems).Select(NormalizeItem).ToList() ?? [],

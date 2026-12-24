@@ -282,7 +282,7 @@ internal static partial class NativeMethods
         }
     }
 
-    /// <summary>Barres des tâches de Windows, la principale en premier. Vide pendant un redémarrage de l'Explorateur.</summary>
+    /// <summary>Barres des tâches de Windows, la principale en premier puis de gauche à droite. Vide pendant un redémarrage de l'Explorateur.</summary>
     public static IReadOnlyList<(IntPtr Handle, PcSensorStudio.Core.Widgets.PixelRect Bounds)> Taskbars()
     {
         var bars = new List<(IntPtr, PcSensorStudio.Core.Widgets.PixelRect)>();
@@ -297,7 +297,8 @@ internal static partial class NativeMethods
             }
         }
 
-        return bars;
+        // La principale est la première trouvée ; Windows donne les autres dans l'ordre des fenêtres, qui change.
+        return [.. bars.Take(1), .. bars.Skip(1).OrderBy(b => b.Item2.Left).ThenBy(b => b.Item2.Top)];
     }
 
     /// <summary>Bord gauche de la zone de l'horloge et des icônes dans la barre des tâches principale.</summary>

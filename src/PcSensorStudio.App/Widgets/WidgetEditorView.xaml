@@ -518,6 +518,13 @@
                 <RadioButton Content="{l:T 'Normale'}" GroupName="WidgetLayer" IsChecked="{Binding LayerNormal, Mode=TwoWay}" Style="{StaticResource ChipRadio}" Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}" />
                 <RadioButton Content="{l:T 'Toujours au premier plan'}" GroupName="WidgetLayer" IsChecked="{Binding LayerTopmost, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
               </WrapPanel>
+              <StackPanel Visibility="{Binding HasFreePlace, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Écran'}" />
+                <ListBox AutomationProperties.Name="{l:T 'Écran'}" DisplayMemberPath="Title" ItemsSource="{Binding Screens}" SelectedItem="{Binding SelectedScreen, Mode=TwoWay}" Style="{StaticResource ChipList}" />
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="{l:T 'Si l\'écran choisi est débranché ou n\'a pas de barre des tâches, le widget attend sur l\'écran principal. Windows décide où elle s\'affiche : Paramètres Windows › Personnalisation › Barre des tâches.'}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
               <CheckBox Margin="0,12,0,0" Content="{l:T 'Affiché sur le bureau'}" IsChecked="{Binding IsVisible, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
               <CheckBox Margin="0,10,0,0" Content="{l:T 'Verrouiller la position et la taille'}" IsChecked="{Binding IsLocked, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
               <StackPanel Visibility="{Binding IsVolume, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">

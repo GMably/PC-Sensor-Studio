@@ -5,7 +5,7 @@ The app now reads the sensors itself: HWiNFO is no longer needed. / L'applicatio
 **What's new**
 
 - The app reads the sensors on its own: no other program, no driver and no administrator rights.
-- New **Taskbar** widget: a few values inside the Windows taskbar, on any monitor.
+- New **Taskbar** widget: a few values inside the Windows taskbar, on the monitor of your choice or on all of them.
 
 **Before you update**
 
@@ -31,7 +31,7 @@ An installed version is updated: your settings, widgets and profiles are kept.
 **Nouveautés**
 
 - L'application lit les capteurs toute seule : sans autre logiciel, sans pilote et sans droits administrateur.
-- Nouveau widget **Barre des tâches** : quelques valeurs dans la barre des tâches de Windows, sur l'écran de votre choix.
+- Nouveau widget **Barre des tâches** : quelques valeurs dans la barre des tâches de Windows, sur l'écran de votre choix ou sur tous.
 
 **Avant de mettre à jour**
 

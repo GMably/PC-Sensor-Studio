@@ -63,34 +63,35 @@ public static class TaskbarPlacement
     /// Centré en hauteur dans la barre. Sans place choisie : à gauche de la zone de l'horloge, puis des autres widgets.
     /// </summary>
     /// <param name="bars">Barres des tâches (une par écran), la principale en premier.</param>
-    /// <param name="clockLeft">Bord gauche de la zone de l'horloge, sur la barre principale.</param>
-    /// <param name="wanted">Coin choisi par l'utilisateur. Ignoré si l'écran correspondant est débranché.</param>
+    /// <param name="index">Numéro de la barre où placer le widget.</param>
+    /// <param name="clockLeft">
+    /// Bord gauche de la zone de l'horloge, sur la barre principale. Windows ne donne pas celui des autres barres : la même
+    /// largeur y est réservée.
+    /// </param>
+    /// <param name="wanted">
+    /// Coin choisi par l'utilisateur, sur n'importe quelle barre : la distance au bord droit est gardée d'une barre à l'autre.
+    /// Ignoré si l'écran correspondant est débranché.
+    /// </param>
     /// <param name="width">Largeur du widget.</param>
     /// <param name="height">Hauteur du widget.</param>
     /// <param name="others">Autres widgets affichés.</param>
-    /// <returns>Numéro de la barre et coin supérieur gauche du widget.</returns>
-    public static (int Bar, int Left, int Top) Find(
-        IReadOnlyList<PixelRect> bars, int clockLeft, (int Left, int Top)? wanted, int width, int height, IReadOnlyCollection<PixelRect> others)
+    /// <returns>Coin supérieur gauche du widget.</returns>
+    public static (int Left, int Top) Find(
+        IReadOnlyList<PixelRect> bars, int index, int clockLeft, (int Left, int Top)? wanted, int width, int height, IReadOnlyCollection<PixelRect> others)
     {
         ArgumentNullException.ThrowIfNull(bars);
         ArgumentNullException.ThrowIfNull(others);
 
-        var index = 0;
-        var left = clockLeft - Gap - width;
-        var center = wanted?.Left + (width / 2);
-        var chosen = Enumerable.Range(0, bars.Count)
-            .Where(i => center >= bars[i].Left && center < bars[i].Right)
-            .OrderBy(i => Math.Abs(bars[i].Top - wanted!.Value.Top))
-            .ToList();
-        if (chosen.Count > 0)
+        var bar = bars[index];
+        var left = bar.Right - (bars[0].Right - clockLeft) - Gap - width;
+        if (wanted is { } corner && BarAt(bars, corner, width) is { } chosen)
         {
-            index = chosen[0];
-            left = wanted!.Value.Left;
+            left = bar.Right - (bars[chosen].Right - corner.Left);
         }
         else
         {
             // De droite à gauche : chaque widget rencontré pousse la place un peu plus loin.
-            foreach (var other in others.Where(o => o.Top < bars[0].Bottom && o.Bottom > bars[0].Top).OrderByDescending(o => o.Right))
+            foreach (var other in others.Where(o => o.Top < bar.Bottom && o.Bottom > bar.Top).OrderByDescending(o => o.Right))
             {
                 if (other.Left < left + width && other.Right > left)
                 {
@@ -99,8 +100,19 @@ public static class TaskbarPlacement
             }
         }
 
-        var bar = bars[index];
-        return (index, Math.Max(bar.Left, Math.Min(left, bar.Right - width)), bar.Top + ((bar.Height - height) / 2));
+        return (Math.Max(bar.Left, Math.Min(left, bar.Right - width)), bar.Top + ((bar.Height - height) / 2));
+    }
+
+    /// <summary>Numéro de la barre où se trouve un widget (son milieu). Vide : aucune, son écran est débranché.</summary>
+    public static int? BarAt(IReadOnlyList<PixelRect> bars, (int Left, int Top) corner, int width)
+    {
+        ArgumentNullException.ThrowIfNull(bars);
+        var center = corner.Left + (width / 2);
+        return Enumerable.Range(0, bars.Count)
+            .Where(i => center >= bars[i].Left && center < bars[i].Right)
+            .OrderBy(i => Math.Abs(bars[i].Top - corner.Top))
+            .Select(i => (int?)i)
+            .FirstOrDefault();
     }
 }
 

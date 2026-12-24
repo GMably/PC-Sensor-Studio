@@ -17,7 +17,8 @@ The app reads the sensors itself: no other program, no driver and no administrat
 - **Panel**: several sensors, texts, the time and graphs, placed wherever you like in a single frame.
 - **Background**: a frame you stretch behind several panels to bring them together.
 - **Volume**: the Windows volume, adjusted with the mouse wheel or a click, with a mute icon on hover.
-- **Taskbar**: a few values inside the Windows taskbar, next to the clock or anywhere along it, on any monitor.
+- **Taskbar**: a few values inside the Windows taskbar, next to the clock or anywhere along it, on the monitor of your
+  choice or on all of them.
 - **Custom**: a value, a bar or a graph for each sensor.
 
 Every widget can be moved and resized with the mouse, locked, kept on the desktop or above other windows, and set to let

@@ -14,8 +14,8 @@ namespace PcSensorStudio.App.Widgets;
 /// <summary>Ce que la fenêtre d'un widget demande au gestionnaire des widgets.</summary>
 internal interface IWidgetHost
 {
-    /// <summary>Le widget a été déplacé (position en pixels de l'écran).</summary>
-    void ReportPosition(Guid id, int left, int top);
+    /// <summary>Le widget a été déplacé (position en pixels de l'écran, et écran choisi dans la barre des tâches s'il change).</summary>
+    void ReportPosition(Guid id, int left, int top, int? taskbarScreen = null);
 
     /// <summary>L'échelle du widget a été changée à la souris.</summary>
     void ReportScale(Guid id, double scale);
@@ -48,7 +48,8 @@ internal interface IWidgetHost
 /// <para>Un fond reste toujours derrière les autres widgets de sa couche, même quand on clique dessus.</para>
 /// <para>Barre des tâches : le widget se replace au-dessus de la barre chaque seconde et à chaque changement de fenêtre active,
 /// et se cache quand elle passe derrière un plein écran. Il ne quitte jamais le premier plan : essayé, posé juste au-dessus de la
-/// barre parmi les fenêtres normales, il empêchait Windows de la remettre au premier plan ensuite.</para>
+/// barre parmi les fenêtres normales, il empêchait Windows de la remettre au premier plan ensuite. Affiché sur tous les écrans,
+/// il a une fenêtre par barre, avec le même contenu.</para>
 /// </remarks>
 public partial class WidgetWindow : Window
 {
@@ -72,9 +73,10 @@ public partial class WidgetWindow : Window
     private NativeMethods.WinEventProc? _onForegroundChanged;
     private IntPtr _foregroundHook;
 
-    internal WidgetWindow(WidgetViewModel viewModel, IWidgetHost host)
+    internal WidgetWindow(WidgetViewModel viewModel, IWidgetHost host, int bar = 0)
     {
         ViewModel = viewModel;
+        Bar = bar;
         _host = host;
         DataContext = viewModel;
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(L.Culture.IetfLanguageTag);
@@ -90,6 +92,9 @@ public partial class WidgetWindow : Window
     }
 
     public WidgetViewModel ViewModel { get; }
+
+    /// <summary>Numéro de la barre des tâches de cette fenêtre, quand le widget est affiché sur tous les écrans (0 : la principale).</summary>
+    internal int Bar { get; }
 
     /// <summary>Couche actuelle (au premier plan pour tous en mode édition).</summary>
     internal WidgetLayer Layer => _layer;
@@ -186,23 +191,36 @@ public partial class WidgetWindow : Window
 
     /// <summary>Barre des tâches du widget, et place de sa fenêtre dedans. Vide si l'Explorateur redémarre.</summary>
     /// <param name="wanted">Place choisie à la souris (vide : à côté de l'horloge).</param>
-    private (IntPtr Bar, int Left, int Top)? TaskbarSpot((int Left, int Top)? wanted)
+    /// <param name="isDragged">Le widget suit la souris, y compris vers la barre d'un autre écran s'il n'est pas déjà sur tous.</param>
+    private (IntPtr Bar, int Index, int Left, int Top)? TaskbarSpot((int Left, int Top)? wanted, bool isDragged = false)
     {
         var bars = NativeMethods.Taskbars();
-        if (bars.Count == 0 || Frame() is not { } frame)
+        if (Bar >= bars.Count || Frame() is not { } frame)
         {
             return null;
         }
 
         var margin = (int)Math.Round(FrameMargin * DpiScale);
-        var (index, left, top) = TaskbarPlacement.Find(
-            [.. bars.Select(b => b.Bounds)],
-            NativeMethods.ClockAreaLeft(bars[0].Handle) ?? bars[0].Bounds.Right,
-            wanted is { } corner ? (corner.Left + margin, corner.Top + margin) : null,
+        PixelRect[] bounds = [.. bars.Select(b => b.Bounds)];
+        (int Left, int Top)? corner = wanted is { } place ? (place.Left + margin, place.Top + margin) : null;
+        var screen = ViewModel.Definition.TaskbarScreen;
+        var index = screen == 0 ? Bar : screen - 1;
+        if (isDragged && screen != 0 && corner is { } dragged)
+        {
+            index = TaskbarPlacement.BarAt(bounds, dragged, frame.Width) ?? index;
+        }
+
+        // Écran choisi débranché, ou sans barre des tâches : sur l'écran principal en attendant.
+        index = index < bounds.Length ? index : 0;
+        var (left, top) = TaskbarPlacement.Find(
+            bounds,
+            index,
+            NativeMethods.ClockAreaLeft(bars[0].Handle) ?? bounds[0].Right,
+            corner,
             frame.Width,
             frame.Height,
             _host.Frames(ViewModel.Id));
-        return (bars[index].Handle, left - margin, top - margin);
+        return (bars[index].Handle, index, left - margin, top - margin);
     }
 
     /// <summary>
@@ -321,7 +339,7 @@ public partial class WidgetWindow : Window
         NativeMethods.SetExStyle(_hwnd, style);
 
         var definition = ViewModel.Definition;
-        if (definition.Left is { } left && definition.Top is { } top
+        if (!ViewModel.IsInTaskbar && definition.Left is { } left && definition.Top is { } top
             && ScreenTracking.IsOnScreen(left, top, NativeMethods.MonitorRects()))
         {
             MoveTo(left, top);
@@ -388,7 +406,8 @@ public partial class WidgetWindow : Window
 
             // Déplacé à la main : ce nouvel emplacement devient sa place, même s'il était provisoire.
             IsProvisional = false;
-            _host.ReportPosition(ViewModel.Id, rect.Left, rect.Top);
+            var spot = ViewModel.IsInTaskbar && ViewModel.Definition.TaskbarScreen != 0 ? TaskbarSpot((rect.Left, rect.Top), isDragged: true) : null;
+            _host.ReportPosition(ViewModel.Id, rect.Left, rect.Top, spot?.Index + 1);
             if (ViewModel.IsInTaskbar)
             {
                 FollowTaskbar();
@@ -459,7 +478,7 @@ public partial class WidgetWindow : Window
                 break;
 
             case NativeMethods.WmMoving when ViewModel.IsInTaskbar:
-                if (NativeMethods.GetCursorPos(out var cursor) && TaskbarSpot((cursor.X - _moveOffset.X, cursor.Y)) is { } spot)
+                if (NativeMethods.GetCursorPos(out var cursor) && TaskbarSpot((cursor.X - _moveOffset.X, cursor.Y), isDragged: true) is { } spot)
                 {
                     var bounds = Marshal.PtrToStructure<NativeMethods.Rect>(lParam);
                     Marshal.StructureToPtr(
