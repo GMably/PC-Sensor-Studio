@@ -1,17 +1,24 @@
-The app can now update itself. / L'application peut maintenant se mettre à jour en un clic.
+The app now reads the sensors itself: HWiNFO is no longer needed. / L'application lit maintenant les capteurs elle-même : HWiNFO n'est plus nécessaire.
 
 ## English
 
 **What's new**
 
-- New **Update** card in Settings: the app looks for the latest version on GitHub, downloads it, checks it, installs it and
-  reopens. Your settings, widgets and profiles are kept.
-- The app only contacts GitHub when you click **Check for updates**.
-- Version 1.1.0 and earlier do not have this button: install this version by hand one last time.
+- The app reads the sensors on its own: no other program, no driver and no administrator rights.
+- New **Taskbar** widget: a few values inside the Windows taskbar, on any monitor.
+
+**Before you update**
+
+- **No longer available: processor temperature and voltage, motherboard sensors, case and processor fans, FPS.** They came from
+  HWiNFO, and Windows does not provide them without a driver. If you rely on them, stay on version 1.2.0.
+- Your widgets are all kept. They find their sensors again when the match is certain; otherwise the value shows "—" and you can
+  pick another sensor in the editor. This mostly concerns network speeds on a PC with several network cards.
+- The app uses more processor time than before, since it now does the reading: a few percent of one core.
 
 **Install**
 
-1. Download **PC-Sensor-Studio-Setup-1.2.0.exe** below, then open it (the installer itself is in French).
+1. From version 1.2.0: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.0.0.exe** below, then
+   open it (the installer itself is in French).
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the installer does not have a
    paid signature, so Windows does not know who made it.
 3. Follow the wizard. No administrator rights are needed, and .NET is included.
@@ -23,14 +30,21 @@ An installed version is updated: your settings, widgets and profiles are kept.
 
 **Nouveautés**
 
-- Nouvelle carte **Mise à jour** dans Paramètres : l'application cherche la dernière version sur GitHub, la télécharge, la vérifie,
-  l'installe et se rouvre. Vos réglages, widgets et profils sont conservés.
-- L'application ne contacte GitHub que si vous cliquez sur **Rechercher une mise à jour**.
-- Les versions 1.1.0 et précédentes n'ont pas ce bouton : installez celle-ci à la main une dernière fois.
+- L'application lit les capteurs toute seule : sans autre logiciel, sans pilote et sans droits administrateur.
+- Nouveau widget **Barre des tâches** : quelques valeurs dans la barre des tâches de Windows, sur l'écran de votre choix.
+
+**Avant de mettre à jour**
+
+- **Ne sont plus disponibles : température et tension du processeur, capteurs de la carte mère, ventilateurs du boîtier et du
+  processeur, FPS.** Ils venaient de HWiNFO, et Windows ne les donne pas sans pilote. Si vous y tenez, restez en version 1.2.0.
+- Vos widgets sont tous conservés. Ils retrouvent leurs capteurs quand la correspondance est sûre ; sinon la valeur affiche « — »
+  et vous pouvez choisir un autre capteur dans l'éditeur. Cela concerne surtout le débit réseau sur un PC à plusieurs cartes réseau.
+- L'application utilise plus de processeur qu'avant, puisqu'elle fait maintenant la lecture : quelques pour cent d'un cœur.
 
 **Installer**
 
-1. Téléchargez **PC-Sensor-Studio-Setup-1.2.0.exe** ci-dessous, puis ouvrez-le.
+1. Depuis la version 1.2.0 : **Paramètres › Mise à jour** dans l'application. Sinon, téléchargez
+   **PC-Sensor-Studio-Setup-2.0.0.exe** ci-dessous, puis ouvrez-le.
 2. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur
    **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
 3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire, et .NET est inclus.
