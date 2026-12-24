@@ -38,7 +38,7 @@ public static class ColorMath
     {
         if (!TryParseHex(color, out var normalized))
         {
-            throw new FormatException($"Code couleur invalide : « {color} ».");
+            throw new FormatException(L.T("Code couleur invalide : « {0} ».", color));
         }
 
         var number = int.Parse(normalized.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);

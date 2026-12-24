@@ -22,7 +22,7 @@ public sealed class PanelEditorViewModel : ObservableObject, IDisposable
     {
         _editor = editor;
         Widget = widget;
-        AddTextCommand = new RelayCommand(() => Add(new WidgetItem { Kind = WidgetItemKind.Text, Label = "Texte" }));
+        AddTextCommand = new RelayCommand(() => Add(new WidgetItem { Kind = WidgetItemKind.Text, Label = L.T("Texte") }));
         AddClockCommand = new RelayCommand(() => Add(WidgetItem.Clock()));
         RemoveCommand = new RelayCommand(RemoveSelected);
         DuplicateCommand = new RelayCommand(DuplicateSelected);
@@ -211,7 +211,7 @@ public sealed class PanelEntry : ObservableObject
     {
         Title = item.Kind switch
         {
-            WidgetItemKind.Text => $"« {item.Label ?? "Texte"} »",
+            WidgetItemKind.Text => L.T("« {0} »", item.Label ?? L.T("Texte")),
             WidgetItemKind.Clock => PanelText.ForClock(item.Panel ?? new PanelElement(), DateTime.Now, CultureInfo.CurrentCulture),
             _ => WidgetKinds.LabelFor(item),
         };
@@ -252,7 +252,7 @@ public sealed class PanelElementEditor : ObservableObject
         _format = Element.Format ?? PanelText.DefaultClockFormat;
         _lastColor = Element.Color ?? CustomColorStart;
 
-        FontOptions = FontLibrary.Options("Celle du widget", panel.Widget.WidgetFont);
+        FontOptions = FontLibrary.Options(L.T("Celle du widget"), panel.Widget.WidgetFont);
         PlaceLeftCommand = new RelayCommand(() => PlaceHorizontally(PanelAlignment.Left));
         PlaceCenterCommand = new RelayCommand(() => PlaceHorizontally(PanelAlignment.Center));
         PlaceRightCommand = new RelayCommand(() => PlaceHorizontally(PanelAlignment.Right));
@@ -286,9 +286,9 @@ public sealed class PanelElementEditor : ObservableObject
 
     public string Title => Item.Kind switch
     {
-        WidgetItemKind.Text => "Texte",
-        WidgetItemKind.Clock => "Heure ou date",
-        _ => Item.Label ?? Item.LabelHint ?? "Capteur",
+        WidgetItemKind.Text => L.T("Texte"),
+        WidgetItemKind.Clock => L.T("Heure ou date"),
+        _ => Item.Label ?? Item.LabelHint ?? L.T("Capteur"),
     };
 
     /// <summary>Nom du capteur dans HWiNFO et son composant.</summary>
@@ -298,9 +298,9 @@ public sealed class PanelElementEditor : ObservableObject
 
     public IReadOnlyList<DisplayOption> Displays { get; } =
     [
-        new(WidgetItemDisplay.Value, "Valeur"),
-        new(WidgetItemDisplay.Graph, "Courbe"),
-        new(WidgetItemDisplay.Bar, "Barre"),
+        new(WidgetItemDisplay.Value, L.T("Valeur")),
+        new(WidgetItemDisplay.Graph, L.T("Courbe")),
+        new(WidgetItemDisplay.Bar, L.T("Barre")),
     ];
 
     public DisplayOption? SelectedDisplay
@@ -373,7 +373,7 @@ public sealed class PanelElementEditor : ObservableObject
     }
 
     public IReadOnlyList<PanelChoice<int?>> DecimalOptions { get; } =
-        [new(null, "Auto"), new(0, "0"), new(1, "1"), new(2, "2"), new(3, "3")];
+        [new(null, L.T("Auto")), new(0, "0"), new(1, "1"), new(2, "2"), new(3, "3")];
 
     public PanelChoice<int?>? SelectedDecimals
     {
@@ -391,7 +391,8 @@ public sealed class PanelElementEditor : ObservableObject
 
     /// <summary>Formats courants, chacun montré avec la date du jour.</summary>
     public IReadOnlyList<PanelChoice<string>> Formats { get; } =
-        new[] { "HH:mm", "HH:mm:ss", "dddd", "d MMMM yyyy", "d MMMM, yyyy", "dddd d MMMM", "dd/MM/yyyy" }
+        new[] { "HH:mm", "HH:mm:ss", "dddd", L.T("d MMMM yyyy"), "d MMMM yyyy", "d MMMM, yyyy", "dddd d MMMM", "dd/MM/yyyy" }
+            .Distinct()
             .Select(f => new PanelChoice<string>(f, PanelText.ForClock(new PanelElement { Format = f }, DateTime.Now, CultureInfo.CurrentCulture)))
             .ToList();
 
@@ -421,9 +422,9 @@ public sealed class PanelElementEditor : ObservableObject
 
     public IReadOnlyList<PanelChoice<PanelTextCase>> Cases { get; } =
     [
-        new(PanelTextCase.Capitalized, "Majuscule À Chaque Mot"),
-        new(PanelTextCase.Normal, "sans majuscule"),
-        new(PanelTextCase.Upper, "TOUT EN MAJUSCULES"),
+        new(PanelTextCase.Capitalized, L.T("Majuscule À Chaque Mot")),
+        new(PanelTextCase.Normal, L.T("sans majuscule")),
+        new(PanelTextCase.Upper, L.T("TOUT EN MAJUSCULES")),
     ];
 
     public PanelChoice<PanelTextCase>? SelectedCase
@@ -469,11 +470,11 @@ public sealed class PanelElementEditor : ObservableObject
     /// <summary>Couleurs du thème, puis couleur libre (null).</summary>
     public IReadOnlyList<PanelChoice<PanelTone?>> Colors { get; } =
     [
-        new(PanelTone.Primary, "Principale"),
-        new(PanelTone.Secondary, "Secondaire"),
-        new(PanelTone.Tertiary, "Discrète"),
-        new(PanelTone.Accent, "Accent"),
-        new(null, "Personnalisée"),
+        new(PanelTone.Primary, L.T("Principale")),
+        new(PanelTone.Secondary, L.T("Secondaire")),
+        new(PanelTone.Tertiary, L.T("Discrète")),
+        new(PanelTone.Accent, L.T("Accent")),
+        new(null, L.T("Personnalisée")),
     ];
 
     public PanelChoice<PanelTone?>? SelectedColor
@@ -574,7 +575,7 @@ public sealed class PanelElementEditor : ObservableObject
     public string ScaleUnit => Value?.Reading?.Unit ?? string.Empty;
 
     public string? ScaleError => Element is { ScaleMinimum: { } low, ScaleMaximum: { } high } && high <= low
-        ? "La valeur du haut doit être plus grande que celle du bas. En attendant, l'échelle reste automatique."
+        ? L.T("La valeur du haut doit être plus grande que celle du bas. En attendant, l'échelle reste automatique.")
         : null;
 
     // ---- Place ----
@@ -604,7 +605,7 @@ public sealed class PanelElementEditor : ObservableObject
     }
 
     public IReadOnlyList<PanelChoice<PanelAlignment>> Alignments { get; } =
-        [new(PanelAlignment.Left, "À gauche"), new(PanelAlignment.Center, "Au centre"), new(PanelAlignment.Right, "À droite")];
+        [new(PanelAlignment.Left, L.T("À gauche")), new(PanelAlignment.Center, L.T("Au centre")), new(PanelAlignment.Right, L.T("À droite"))];
 
     /// <summary>Côté qui reste en place quand le texte s'allonge. Changer de côté ne déplace pas l'élément.</summary>
     public PanelChoice<PanelAlignment>? SelectedAlignment

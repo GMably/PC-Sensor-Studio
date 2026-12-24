@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Markup;
 using PcSensorStudio.App.Presentation;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Windowing;
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
     public MainWindow(ThemeManager themes)
     {
         _themes = themes;
+        ApplyLanguage();
         InitializeComponent();
         SourceInitialized += (_, _) => ApplyBackdrop();
         StateChanged += (_, _) => OnWindowStateChanged();
@@ -30,6 +32,9 @@ public partial class MainWindow : Window
 
     /// <summary>Messages affichés par-dessus la fenêtre (voir <see cref="AppDialog"/>).</summary>
     internal DialogOverlay Dialogs => DialogLayer;
+
+    /// <summary>Choisit les caractères propres à la langue (chinois et japonais partagent les leurs, dessinés différemment).</summary>
+    public void ApplyLanguage() => Language = XmlLanguage.GetLanguage(L.Culture.IetfLanguageTag);
 
     private void ApplyBackdrop()
     {

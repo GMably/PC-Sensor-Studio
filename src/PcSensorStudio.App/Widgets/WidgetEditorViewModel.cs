@@ -52,7 +52,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         Durations = WidgetDefinition.HistoryDurations.Select(s => new DurationOption(s, WidgetViewModel.DurationText(s))).ToList();
         Accents =
         [
-            new AccentOption(null, "Couleur automatique", null, this),
+            new AccentOption(null, L.T("Couleur automatique"), null, this),
             .. WidgetAppearance.AccentColors.Select(c => new AccentOption(c, c, WidgetViewModel.BrushFor(c), this)),
         ];
 
@@ -163,23 +163,21 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
     public bool ShowsNoSensorHint => HasSensorList && !HasItems;
 
-    public string SensorsTitle => IsPanel ? "Ajouter un capteur au panneau" : "Capteurs affichés";
+    public string SensorsTitle => IsPanel ? L.T("Ajouter un capteur au panneau") : L.T("Capteurs affichés");
 
-    public string PreviewTitle => IsPanel ? "Disposition" : "Aperçu";
+    public string PreviewTitle => IsPanel ? L.T("Disposition") : L.T("Aperçu");
 
     public string PreviewHint => IsPanel
-        ? "Cliquez sur un élément pour le choisir, faites-le glisser pour le placer. Il s'aligne sur les autres ; maintenez Maj pour l'éviter. "
-            + "Flèches du clavier : un pixel. Suppr : retirer. Le panneau du bureau change en même temps."
+        ? L.T("Cliquez sur un élément pour le choisir, faites-le glisser pour le placer. Il s'aligne sur les autres ; maintenez Maj pour l'éviter. Flèches du clavier : un pixel. Suppr : retirer. Le panneau du bureau change en même temps.")
         : IsVolume
-        ? "Vous pouvez l'essayer ici (hors mode édition) : c'est le vrai volume de Windows. Molette : un point par cran. Clic sur la barre : aller "
-            + "directement à ce niveau. L'icône du son apparaît quand la souris est sur le widget."
-        : "Le widget du bureau change en même temps. Tout est enregistré automatiquement.";
+        ? L.T("Vous pouvez l'essayer ici (hors mode édition) : c'est le vrai volume de Windows. Molette : un point par cran. Clic sur la barre : aller directement à ce niveau. L'icône du son apparaît quand la souris est sur le widget.")
+        : L.T("Le widget du bureau change en même temps. Tout est enregistré automatiquement.");
 
     public string AccentHint => IsPanel
-        ? "La pastille multicolore suit la couleur d'accent du thème. Elle sert aux éléments réglés sur « Accent », comme les courbes."
+        ? L.T("La pastille multicolore suit la couleur d'accent du thème. Elle sert aux éléments réglés sur « Accent », comme les courbes.")
         : IsVolume
-        ? "Couleur de la barre. La pastille multicolore lui donne celle du texte."
-        : "La pastille multicolore garde la couleur de chaque catégorie (processeur en bleu, carte graphique en violet…).";
+        ? L.T("Couleur de la barre. La pastille multicolore lui donne celle du texte.")
+        : L.T("La pastille multicolore garde la couleur de chaque catégorie (processeur en bleu, carte graphique en violet…).");
 
     public double MaxSliderWidth => IsBackdrop ? 2600 : 800;
 
@@ -519,7 +517,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
         if (!colors.SequenceEqual(OtherColors.Select(o => o.Color!), StringComparer.OrdinalIgnoreCase))
         {
-            OtherColors = colors.Select(c => new AccentOption(c, $"{c} (utilisée par un autre widget)", WidgetViewModel.BrushFor(c), this)).ToList();
+            OtherColors = colors.Select(c => new AccentOption(c, L.T("{0} (utilisée par un autre widget)", c), WidgetViewModel.BrushFor(c), this)).ToList();
         }
         else
         {
@@ -535,7 +533,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     private void MoveTo(int x, int y)
     {
         var moved = (x, y) == _manager.PositionOf(Id) || _manager.TryMoveTo(Id, x, y);
-        PositionError = moved ? null : string.Create(CultureInfo.CurrentCulture, $"La position X {x}, Y {y} est en dehors de vos écrans : le widget n'a pas bougé.");
+        PositionError = moved ? null : L.T("La position X {0}, Y {1} est en dehors de vos écrans : le widget n'a pas bougé.", x, y);
     }
 
     private void OnManagerPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -596,13 +594,13 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     {
         if (!TryParse(_gaugeMinimumText, out var minimum) || !TryParse(_gaugeMaximumText, out var maximum))
         {
-            GaugeError = "Saisissez un nombre (par exemple 30 ou 92,5), ou laissez vide pour une échelle automatique.";
+            GaugeError = L.T("Saisissez un nombre (par exemple 30 ou 92,5), ou laissez vide pour une échelle automatique.");
             return;
         }
 
         if (minimum is { } low && maximum is { } high && high <= low)
         {
-            GaugeError = "Le maximum doit être plus grand que le minimum.";
+            GaugeError = L.T("Le maximum doit être plus grand que le minimum.");
             return;
         }
 
@@ -611,7 +609,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     }
 
     private static IReadOnlyList<FontOption> CreateFontOptions() =>
-        FontLibrary.Options("Police de l'application", FontLibrary.Resolve(null));
+        FontLibrary.Options(L.T("Police de l'application"), FontLibrary.Resolve(null));
 
     private void OnFontsChanged(object? sender, EventArgs e)
     {
@@ -626,9 +624,9 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     private async void Delete()
     {
         if (await Presentation.AppDialog.ConfirmAsync(
-            $"Supprimer le widget « {Definition.Name} » ?",
-            "Cette action est définitive.",
-            "Supprimer",
+            L.T("Supprimer le widget « {0} » ?", Definition.Name),
+            L.T("Cette action est définitive."),
+            L.T("Supprimer"),
             isDanger: true))
         {
             _manager.Remove(Id);
@@ -737,7 +735,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         _searchLayout = snapshot?.LayoutVersion ?? -1;
         if (snapshot is null)
         {
-            SearchSummary = "Les capteurs apparaîtront ici dès que HWiNFO partagera ses données.";
+            SearchSummary = L.T("Les capteurs apparaîtront ici dès que HWiNFO partagera ses données.");
             OnPropertyChanged(nameof(SearchSummary));
             return;
         }
@@ -766,10 +764,10 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
         SearchSummary = matches.Count switch
         {
-            0 => "Aucun capteur ne correspond à cette recherche.",
-            > MaxSearchResults => string.Create(CultureInfo.CurrentCulture, $"{matches.Count} capteurs : les {MaxSearchResults} premiers sont affichés, précisez la recherche."),
-            1 => "1 capteur.",
-            var n => string.Create(CultureInfo.CurrentCulture, $"{n} capteurs."),
+            0 => L.T("Aucun capteur ne correspond à cette recherche."),
+            > MaxSearchResults => L.T("{0} capteurs : les {1} premiers sont affichés, précisez la recherche.", matches.Count, MaxSearchResults),
+            1 => L.T("1 capteur."),
+            var n => L.T("{0} capteurs.", n),
         };
         OnPropertyChanged(nameof(SearchSummary));
     }
@@ -833,7 +831,7 @@ public sealed class EditorItem : ObservableObject
 
     public bool IsSensor => Item.Kind == WidgetItemKind.Sensor;
 
-    public string Title => IsClock ? "Heure et date" : Item.LabelHint ?? "Capteur";
+    public string Title => IsClock ? L.T("Heure et date") : Item.LabelHint ?? L.T("Capteur");
 
     /// <summary>Composant et valeur actuelle, ou explication si le capteur est introuvable.</summary>
     public string Source
@@ -858,9 +856,9 @@ public sealed class EditorItem : ObservableObject
 
     public IReadOnlyList<DisplayOption> Displays { get; } =
     [
-        new(WidgetItemDisplay.Value, "Valeur"),
-        new(WidgetItemDisplay.Bar, "Barre"),
-        new(WidgetItemDisplay.Graph, "Courbe"),
+        new(WidgetItemDisplay.Value, L.T("Valeur")),
+        new(WidgetItemDisplay.Bar, L.T("Barre")),
+        new(WidgetItemDisplay.Graph, L.T("Courbe")),
     ];
 
     public DisplayOption SelectedDisplay
@@ -896,19 +894,19 @@ public sealed class EditorItem : ObservableObject
     {
         if (IsClock)
         {
-            Source = "Horloge de Windows";
+            Source = L.T("Horloge de Windows");
             return;
         }
 
         if (snapshot is null)
         {
-            Source = "En attente des données de HWiNFO.";
+            Source = L.T("En attente des données de HWiNFO.");
             return;
         }
 
         if (WidgetItemFactory.Resolve(snapshot, Item) is not { } reading)
         {
-            Source = $"Introuvable dans HWiNFO ({Item.DeviceHint ?? "composant inconnu"}) : la valeur s'affiche « — ».";
+            Source = L.T("Introuvable dans HWiNFO ({0}) : la valeur s'affiche « — ».", Item.DeviceHint ?? L.T("composant inconnu"));
             return;
         }
 

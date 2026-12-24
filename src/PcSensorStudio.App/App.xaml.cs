@@ -76,6 +76,8 @@ public partial class App : Application
         AppLog.Info(background ? "Démarrage de PC Sensor Studio (arrière-plan)." : "Démarrage de PC Sensor Studio.");
 
         _settings = new SettingsService(new JsonSettingsStore(AppPaths.SettingsFile));
+        L.Use(_settings.Current.Language);
+        L.Changed += (_, _) => OnLanguageChanged();
         _themes = new ThemeManager();
         _themes.Apply(_settings.Current);
         FontLibrary.Initialize(_settings);
@@ -159,7 +161,7 @@ public partial class App : Application
         {
             // Fenêtre ouverte : l'utilisateur s'en sert, pas de ménage régulier.
             MemoryRelief.SetMaintenance(Dispatcher, enabled: false);
-            _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup);
+            _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup, ChangeLanguage);
             _mainWindow = new Shell.MainWindow(_themes) { DataContext = _mainViewModel };
             _mainWindow.Closed += OnMainWindowClosed;
             MainWindow = _mainWindow;
@@ -179,6 +181,40 @@ public partial class App : Application
         }
 
         _mainWindow.Activate();
+    }
+
+    /// <summary>Langue choisie dans Paramètres (vide : celle de Windows). Tout change sans redémarrer.</summary>
+    private void ChangeLanguage(string? code)
+    {
+        _settings?.Update(s => s with { Language = code });
+
+        // La page où l'on vient de cliquer va être remplacée : on la laisse d'abord finir.
+        Dispatcher.BeginInvoke(() => L.Use(code), DispatcherPriority.Background);
+    }
+
+    private void OnLanguageChanged()
+    {
+        if (_exiting || _hub is null || _settings is null || _themes is null || _widgets is null || _startup is null)
+        {
+            return;
+        }
+
+        AppLog.Info($"Langue de l'application : {L.Current}.");
+        _source?.Refresh();
+        _widgets.ApplyLanguage();
+        UpdateTrayToolTip();
+        if (_mainWindow is null)
+        {
+            return;
+        }
+
+        // Les textes des vues changent seuls ; ceux préparés par les sections (listes, titres) sont refaits.
+        var previous = _mainViewModel;
+        _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup, ChangeLanguage);
+        _mainViewModel.OpenSettings();
+        _mainWindow.ApplyLanguage();
+        _mainWindow.DataContext = _mainViewModel;
+        previous?.Dispose();
     }
 
     private void OnMainWindowClosed(object? sender, EventArgs e)
@@ -206,8 +242,8 @@ public partial class App : Application
         if (_settings is { Current.BackgroundHintShown: false })
         {
             _tray.ShowNotification(
-                "PC Sensor Studio reste ouvert",
-                "Les widgets restent affichés. Pour rouvrir la fenêtre ou quitter, utilisez l'icône près de l'horloge.");
+                L.T("PC Sensor Studio reste ouvert"),
+                L.T("Les widgets restent affichés. Pour rouvrir la fenêtre ou quitter, utilisez l'icône près de l'horloge."));
             _settings.Update(s => s with { BackgroundHintShown = true });
         }
     }
@@ -241,24 +277,24 @@ public partial class App : Application
     {
         var menu = new ContextMenu();
         menu.Items.Add(new MenuItem { Header = AppPaths.AppName, Style = (Style)FindResource("MenuHeaderItem") });
-        menu.Items.Add(MenuEntry("Ouvrir PC Sensor Studio", "\uE80F", ShowMainWindow));
+        menu.Items.Add(MenuEntry(L.T("Ouvrir PC Sensor Studio"), "\uE80F", ShowMainWindow));
         menu.Items.Add(new Separator());
 
         if (_widgets is { } widgets)
         {
-            menu.Items.Add(MenuEntry("Mode édition des widgets", "\uE70F", () => widgets.IsEditMode = !widgets.IsEditMode, widgets.IsEditMode));
-            menu.Items.Add(MenuEntry("Masquer tous les widgets", "\uED1A", () => widgets.AreHidden = !widgets.AreHidden, widgets.AreHidden));
+            menu.Items.Add(MenuEntry(L.T("Mode édition des widgets"), "\uE70F", () => widgets.IsEditMode = !widgets.IsEditMode, widgets.IsEditMode));
+            menu.Items.Add(MenuEntry(L.T("Masquer tous les widgets"), "\uED1A", () => widgets.AreHidden = !widgets.AreHidden, widgets.AreHidden));
             menu.Items.Add(new Separator());
         }
 
         if (_startup is { } startup)
         {
             var enabled = startup.State == StartupState.Enabled;
-            menu.Items.Add(MenuEntry("Lancer au démarrage de Windows", "\uE7E8", () => startup.SetEnabled(!enabled), enabled));
+            menu.Items.Add(MenuEntry(L.T("Lancer au démarrage de Windows"), "\uE7E8", () => startup.SetEnabled(!enabled), enabled));
             menu.Items.Add(new Separator());
         }
 
-        menu.Items.Add(MenuEntry("Quitter", "\uE711", ExitApplication));
+        menu.Items.Add(MenuEntry(L.T("Quitter"), "\uE711", ExitApplication));
         return menu;
     }
 
@@ -273,7 +309,7 @@ public partial class App : Application
     {
         if (_tray is not null && _hub is not null)
         {
-            _tray.ToolTip = $"{AppPaths.AppName} · HWiNFO : {Palette.ShortTextOf(_hub.Status.State).ToLowerInvariant()}";
+            _tray.ToolTip = $"{AppPaths.AppName} · {L.T("HWiNFO : {0}", Palette.ShortTextOf(_hub.Status.State))}";
         }
     }
 
@@ -282,8 +318,8 @@ public partial class App : Application
         AppLog.Error("Erreur dans l'interface.", e.Exception);
         e.Handled = true;
 
-        const string title = "Une erreur inattendue s'est produite";
-        var message = $"{e.Exception.Message}\n\nLe détail est enregistré dans le journal :\n{AppLog.FilePath}";
+        var title = L.T("Une erreur inattendue s'est produite");
+        var message = $"{e.Exception.Message}\n\n{L.T("Le détail est enregistré dans le journal :")}\n{AppLog.FilePath}";
         if (!AppDialog.TryShowError(title, message))
         {
             // Fenêtre principale fermée : seul Windows peut encore afficher le message.

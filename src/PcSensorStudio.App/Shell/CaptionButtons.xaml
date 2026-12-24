@@ -1,6 +1,7 @@
 <UserControl x:Class="PcSensorStudio.App.Shell.CaptionButtons"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PcSensorStudio.App.Localization">
   <UserControl.Resources>
     <!-- « Tag » (Hover ou Pressed) : état du bouton Agrandir, dont la souris est suivie par Windows et non par WPF. -->
     <Style x:Key="CaptionButton" TargetType="Button">
@@ -58,23 +59,23 @@
 
   <StackPanel Orientation="Horizontal">
     <Button x:Name="MinimizeButton"
-            AutomationProperties.Name="Réduire"
+            AutomationProperties.Name="{l:T 'Réduire'}"
             Click="OnMinimize"
             Content="&#xE921;"
             Style="{StaticResource CaptionButton}"
-            ToolTip="Réduire"
+            ToolTip="{l:T 'Réduire'}"
             WindowChrome.IsHitTestVisibleInChrome="True" />
     <Button x:Name="MaximizeButton"
-            AutomationProperties.Name="Agrandir"
+            AutomationProperties.Name="{l:T 'Agrandir'}"
             Click="OnMaximizeOrRestore"
             Content="&#xE922;"
             Style="{StaticResource CaptionButton}" />
     <Button x:Name="CloseButton"
-            AutomationProperties.Name="Fermer"
+            AutomationProperties.Name="{l:T 'Fermer'}"
             Click="OnClose"
             Content="&#xE8BB;"
             Style="{StaticResource CloseCaptionButton}"
-            ToolTip="Fermer"
+            ToolTip="{l:T 'Fermer'}"
             WindowChrome.IsHitTestVisibleInChrome="True" />
   </StackPanel>
 </UserControl>

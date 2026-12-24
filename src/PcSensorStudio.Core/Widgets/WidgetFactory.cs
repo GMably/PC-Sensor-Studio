@@ -34,7 +34,7 @@ public static class WidgetFactory
             }
         }
 
-        return new WidgetDefinition { Kind = WidgetKind.Panoramic, Name = "Barre panoramique", Items = items };
+        return new WidgetDefinition { Kind = WidgetKind.Panoramic, Name = L.T("Barre panoramique"), Items = items };
     }
 
     /// <summary>Jauge d'un capteur classique (utilisation du processeur par défaut).</summary>
@@ -44,7 +44,7 @@ public static class WidgetFactory
         return new WidgetDefinition
         {
             Kind = WidgetKind.Gauge,
-            Name = $"Jauge {SensorPresets.ShortLabel(preset)}",
+            Name = L.T("Jauge {0}", SensorPresets.ShortLabel(preset)),
             Items = item is null ? [] : [item],
         };
     }
@@ -64,22 +64,22 @@ public static class WidgetFactory
             }
         }
 
-        return new WidgetDefinition { Kind = WidgetKind.Text, Name = "Températures", Items = items };
+        return new WidgetDefinition { Kind = WidgetKind.Text, Name = L.T("Températures"), Items = items };
     }
 
     /// <summary>Courbes de l'utilisation du processeur et de la carte graphique.</summary>
     public static WidgetDefinition CreateGraph(SensorSnapshot? snapshot, params SensorPreset[] presets) => new()
     {
         Kind = WidgetKind.Graph,
-        Name = "Courbes",
+        Name = L.T("Courbes"),
         Items = Items(snapshot, presets.Length > 0 ? presets : [SensorPreset.CpuUsage, SensorPreset.GpuUsage]),
     };
 
     /// <summary>Fiche détaillée du processeur : utilisation, température, puissance.</summary>
-    public static WidgetDefinition CreateDetailed(SensorSnapshot? snapshot, string name = "Processeur", params SensorPreset[] presets) => new()
+    public static WidgetDefinition CreateDetailed(SensorSnapshot? snapshot, string? name = null, params SensorPreset[] presets) => new()
     {
         Kind = WidgetKind.Detailed,
-        Name = name,
+        Name = name ?? L.T("Processeur"),
         Items = Items(snapshot, presets.Length > 0 ? presets : [SensorPreset.CpuUsage, SensorPreset.CpuTemperature, SensorPreset.CpuPower]),
     };
 
@@ -95,7 +95,7 @@ public static class WidgetFactory
             Add(SensorPreset.RamUsed, WidgetItemDisplay.Value);
         }
 
-        return new WidgetDefinition { Kind = WidgetKind.Custom, Name = "Personnalisé", Items = items };
+        return new WidgetDefinition { Kind = WidgetKind.Custom, Name = L.T("Personnalisé"), Items = items };
 
         void Add(SensorPreset preset, WidgetItemDisplay display)
         {
@@ -110,7 +110,7 @@ public static class WidgetFactory
     public static WidgetDefinition CreateVolume() => new()
     {
         Kind = WidgetKind.Volume,
-        Name = "Volume",
+        Name = L.T("Volume"),
         Width = PanelLayout.DefaultWidth,
         Height = PanelLayout.VolumeHeight,
         Appearance = new WidgetAppearance { BackgroundOpacity = 0, ShowBorder = false, CornerRadius = 10 },

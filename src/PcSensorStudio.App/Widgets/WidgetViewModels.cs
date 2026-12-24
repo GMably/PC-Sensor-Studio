@@ -110,8 +110,8 @@ public abstract class WidgetViewModel : ObservableObject
 
     /// <summary>Texte « durée » lisible : 60 → « 1 min », 3600 → « 1 h ».</summary>
     public static string DurationText(int seconds) => seconds >= 3600 && seconds % 3600 == 0
-        ? string.Create(CultureInfo.CurrentCulture, $"{seconds / 3600} h")
-        : string.Create(CultureInfo.CurrentCulture, $"{Math.Max(1, seconds / 60)} min");
+        ? L.T("{0} h", seconds / 3600)
+        : L.T("{0} min", Math.Max(1, seconds / 60));
 
     /// <summary>Pinceau d'une couleur « #RRVVBB » (null si vide ou invalide).</summary>
     public static Brush? BrushFor(string? color)

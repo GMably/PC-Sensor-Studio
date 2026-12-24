@@ -89,11 +89,11 @@ internal sealed class WindowsSharedMemoryAccess : ISharedMemoryAccess
 
     public void Read(long offset, byte[] destination, int count)
     {
-        var view = _view ?? throw new InvalidOperationException("La mémoire partagée n'est pas ouverte.");
+        var view = _view ?? throw new InvalidOperationException(L.T("La mémoire partagée n'est pas ouverte."));
         var read = view.ReadArray(offset, destination, 0, count);
         if (read != count)
         {
-            throw new IOException($"Lecture incomplète de la mémoire partagée ({read} octets sur {count}).");
+            throw new IOException(L.T("Lecture incomplète de la mémoire partagée ({0} octets sur {1}).", read, count));
         }
     }
 

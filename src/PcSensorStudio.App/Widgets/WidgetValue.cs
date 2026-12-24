@@ -39,7 +39,7 @@ public sealed class WidgetValue : ObservableObject
     public WidgetValue(WidgetItem item)
     {
         Item = item;
-        _label = item.Label ?? item.LabelHint ?? "Capteur";
+        _label = item.Label ?? item.LabelHint ?? L.T("Capteur");
         _toolTip = _label;
     }
 
@@ -256,8 +256,8 @@ public sealed class WidgetValue : ObservableObject
         if (Reading is not { } reading)
         {
             SetUnavailable(snapshot is null
-                ? unavailableReason ?? "En attente des données de HWiNFO."
-                : $"Capteur introuvable dans HWiNFO : {Item.LabelHint ?? Item.Sensor}.");
+                ? unavailableReason ?? L.T("En attente des données de HWiNFO.")
+                : L.T("Capteur introuvable dans HWiNFO : {0}.", Item.LabelHint ?? Item.Sensor));
             return;
         }
 
@@ -294,9 +294,11 @@ public sealed class WidgetValue : ObservableObject
         if (_describedInToolTip != described)
         {
             _describedInToolTip = described;
-            ToolTip = string.Create(
-                culture,
-                $"{reading.Label}\nMin. {ValueFormatter.FormatValue(reading.Minimum, reading.Unit, culture)} · Max. {ValueFormatter.FormatValue(reading.Maximum, reading.Unit, culture)} {ValueFormatter.FormatUnit(reading.Unit)}");
+            ToolTip = $"{reading.Label}\n" + L.T(
+                "Min. {0} · Max. {1} {2}",
+                ValueFormatter.FormatValue(reading.Minimum, reading.Unit, culture),
+                ValueFormatter.FormatValue(reading.Maximum, reading.Unit, culture),
+                ValueFormatter.FormatUnit(reading.Unit));
         }
     }
 
@@ -368,7 +370,7 @@ public sealed class ClockValue : ObservableObject
     {
         var culture = CultureInfo.CurrentCulture;
         Time = now.ToString("HH:mm", culture);
-        var date = now.ToString("ddd d MMM", culture);
+        var date = now.ToString(L.T("ddd d MMM"), culture);
         Date = date.Length > 0 ? char.ToUpper(date[0], culture) + date[1..] : date;
     }
 }

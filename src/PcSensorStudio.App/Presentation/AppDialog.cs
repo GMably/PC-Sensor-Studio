@@ -28,7 +28,7 @@ public static class AppDialog
             return false;
         }
 
-        _ = overlay.ShowAsync(title, message, "Fermer", isDanger: false, canCancel: false);
+        _ = overlay.ShowAsync(title, message, L.T("Fermer"), isDanger: false, canCancel: false);
         return true;
     }
 }

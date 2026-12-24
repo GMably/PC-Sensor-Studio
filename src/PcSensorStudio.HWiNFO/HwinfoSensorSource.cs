@@ -33,9 +33,8 @@ public sealed class HwinfoSensorSource : ISensorSource
     private static readonly TimeSpan MinimumStaleThreshold = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan MinimumWait = TimeSpan.FromMilliseconds(50);
 
-    private const string SharingHelp =
-        "Dans HWiNFO, ouvrez les paramètres et cochez « Shared Memory Support ». "
-        + "Avec la version gratuite de HWiNFO, ce partage s'arrête au bout de 12 heures et doit être réactivé.";
+    private static string SharingHelp => L.T(
+        "Dans HWiNFO, ouvrez les paramètres et cochez « Shared Memory Support ». Avec la version gratuite de HWiNFO, ce partage s'arrête au bout de 12 heures et doit être réactivé.");
 
     private readonly ISharedMemoryAccess _access;
     private readonly IProcessProbe _probe;
@@ -51,6 +50,7 @@ public sealed class HwinfoSensorSource : ISensorSource
     private SourceStatus _status = SourceStatus.Initial;
     private SensorSnapshot? _latest;
     private CancellationTokenSource? _cts;
+    private TaskCompletionSource? _wake;
     private Task? _loop;
     private bool _disposed;
 
@@ -130,6 +130,9 @@ public sealed class HwinfoSensorSource : ISensorSource
         _cts?.Dispose();
     }
 
+    /// <summary>Relit sans attendre la fin de l'intervalle, par exemple pour redire l'état dans une autre langue.</summary>
+    public void Refresh() => Volatile.Read(ref _wake)?.TrySetResult();
+
     /// <summary>Effectue un cycle de lecture complet. Ne lève jamais d'exception.</summary>
     internal void Poll()
     {
@@ -141,7 +144,7 @@ public sealed class HwinfoSensorSource : ISensorSource
         {
             _access.Close();
             _parser.Reset();
-            SetStatus(new SourceStatus(SourceState.Error, "Erreur pendant la lecture des données de HWiNFO.", ex.Message));
+            SetStatus(new SourceStatus(SourceState.Error, L.T("Erreur pendant la lecture des données de HWiNFO."), ex.Message));
         }
     }
 
@@ -150,6 +153,8 @@ public sealed class HwinfoSensorSource : ISensorSource
         while (!token.IsCancellationRequested)
         {
             var started = _time.GetTimestamp();
+            var wake = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Volatile.Write(ref _wake, wake);
             Poll();
 
             var wait = Interval - _time.GetElapsedTime(started);
@@ -160,7 +165,8 @@ public sealed class HwinfoSensorSource : ISensorSource
 
             try
             {
-                await Task.Delay(wait, _time, token).ConfigureAwait(false);
+                await Task.WhenAny(Task.Delay(wait, _time, token), wake.Task).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
             }
             catch (OperationCanceledException)
             {
@@ -187,8 +193,8 @@ public sealed class HwinfoSensorSource : ISensorSource
             {
                 CloseWith(new SourceStatus(
                     SourceState.Incompatible,
-                    "La mémoire partagée de HWiNFO est trop petite pour être lue.",
-                    $"Taille disponible : {_access.Capacity} octets."));
+                    L.T("La mémoire partagée de HWiNFO est trop petite pour être lue."),
+                    L.T("Taille disponible : {0} octets.", _access.Capacity)));
                 return;
             }
 
@@ -223,9 +229,10 @@ public sealed class HwinfoSensorSource : ISensorSource
         {
             CloseWith(new SourceStatus(
                 SourceState.Stale,
-                "HWiNFO n'actualise plus ses données.",
-                string.Create(CultureInfo.CurrentCulture, $"Dernière actualisation il y a {staleFor.TotalSeconds:0} s. ")
-                + "HWiNFO est peut-être en pause, bloqué ou en cours de fermeture. Reconnexion automatique dès qu'il reprend."));
+                L.T("HWiNFO n'actualise plus ses données."),
+                L.T(
+                    "Dernière actualisation il y a {0:0} s. HWiNFO est peut-être en pause, bloqué ou en cours de fermeture. Reconnexion automatique dès qu'il reprend.",
+                    staleFor.TotalSeconds)));
             return;
         }
 
@@ -242,11 +249,11 @@ public sealed class HwinfoSensorSource : ISensorSource
         Volatile.Write(ref _latest, snapshot);
 
         SetStatus(header.Version == 2
-            ? new SourceStatus(SourceState.Connected, "Connecté à HWiNFO")
+            ? new SourceStatus(SourceState.Connected, L.T("Connecté à HWiNFO"))
             : new SourceStatus(
                 SourceState.Connected,
-                "Connecté à HWiNFO",
-                $"Interface {header.InterfaceVersion} : version non testée, lecture des champs connus uniquement."));
+                L.T("Connecté à HWiNFO"),
+                L.T("Interface {0} : version non testée, lecture des champs connus uniquement.", header.InterfaceVersion)));
 
         Raise(SnapshotAvailable, snapshot);
     }
@@ -262,25 +269,25 @@ public sealed class HwinfoSensorSource : ISensorSource
                 SetStatus(_probe.IsHwinfoRunning()
                     ? new SourceStatus(
                         SourceState.SharingDisabled,
-                        "HWiNFO est lancé, mais le partage des capteurs est désactivé.",
+                        L.T("HWiNFO est lancé, mais le partage des capteurs est désactivé."),
                         SharingHelp)
                     : new SourceStatus(
                         SourceState.SourceNotRunning,
-                        "HWiNFO n'est pas lancé.",
-                        "Lancez HWiNFO64 avec l'option « Shared Memory Support » activée. La connexion se fera automatiquement."));
+                        L.T("HWiNFO n'est pas lancé."),
+                        L.T("Lancez HWiNFO64 avec l'option « Shared Memory Support » activée. La connexion se fera automatiquement.")));
                 return false;
 
             case OpenResult.AccessDenied:
                 SetStatus(new SourceStatus(
                     SourceState.Error,
-                    "Windows refuse l'accès aux données de HWiNFO.",
+                    L.T("Windows refuse l'accès aux données de HWiNFO."),
                     _access.LastError));
                 return false;
 
             default:
                 SetStatus(new SourceStatus(
                     SourceState.Error,
-                    "Impossible d'ouvrir les données partagées de HWiNFO.",
+                    L.T("Impossible d'ouvrir les données partagées de HWiNFO."),
                     _access.LastError));
                 return false;
         }
@@ -290,16 +297,16 @@ public sealed class HwinfoSensorSource : ISensorSource
     {
         HeaderValidation.Inactive => new SourceStatus(
             SourceState.SharingDisabled,
-            "HWiNFO a interrompu le partage des capteurs.",
+            L.T("HWiNFO a interrompu le partage des capteurs."),
             SharingHelp),
         HeaderValidation.Unsupported => new SourceStatus(
             SourceState.Incompatible,
-            $"Format de données HWiNFO non pris en charge (interface {header.InterfaceVersion}).",
-            $"Composants : {header.SensorCount} × {header.SensorSize} octets ; relevés : {header.ReadingCount} × {header.ReadingSize} octets."),
+            L.T("Format de données HWiNFO non pris en charge (interface {0}).", header.InterfaceVersion),
+            L.T("Composants : {0} × {1} octets ; relevés : {2} × {3} octets.", header.SensorCount, header.SensorSize, header.ReadingCount, header.ReadingSize)),
         _ => new SourceStatus(
             SourceState.Error,
-            "Données HWiNFO incohérentes, nouvelle tentative…",
-            "Les sections annoncées dépassent la zone partagée (HWiNFO est peut-être en train de se réorganiser)."),
+            L.T("Données HWiNFO incohérentes, nouvelle tentative…"),
+            L.T("Les sections annoncées dépassent la zone partagée (HWiNFO est peut-être en train de se réorganiser).")),
     };
 
     private TimeSpan StaleThreshold(HwinfoHeader header)

@@ -46,7 +46,7 @@ public static class ValueFormatter
 
         if (unit == YesNoUnit)
         {
-            return value != 0 ? "Oui" : "Non";
+            return value != 0 ? L.T("Oui") : L.T("Non");
         }
 
         var decimals = DecimalsForUnit(unit) ?? DefaultDecimals(value);

@@ -32,20 +32,20 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
 
         WidgetThemes =
         [
-            new AppearanceAction("Comme l'application", null, new RelayCommand(() => ApplyToAll(a => a with { Theme = WidgetTheme.Auto }))),
-            new AppearanceAction("Sombre", null, new RelayCommand(() => ApplyToAll(a => a with { Theme = WidgetTheme.Dark }))),
-            new AppearanceAction("Clair", null, new RelayCommand(() => ApplyToAll(a => a with { Theme = WidgetTheme.Light }))),
+            new AppearanceAction(L.T("Comme l'application"), null, new RelayCommand(() => ApplyToAll(a => a with { Theme = WidgetTheme.Auto }))),
+            new AppearanceAction(L.T("Sombre"), null, new RelayCommand(() => ApplyToAll(a => a with { Theme = WidgetTheme.Dark }))),
+            new AppearanceAction(L.T("Clair"), null, new RelayCommand(() => ApplyToAll(a => a with { Theme = WidgetTheme.Light }))),
         ];
         Accents =
         [
-            new AppearanceAction("Couleur de chaque catégorie", null, new RelayCommand(() => ApplyToAll(a => a with { Accent = null }))),
+            new AppearanceAction(L.T("Couleur de chaque catégorie"), null, new RelayCommand(() => ApplyToAll(a => a with { Accent = null }))),
             .. WidgetAppearance.AccentColors.Select(c => new AppearanceAction(c, WidgetViewModel.BrushFor(c), new RelayCommand(() => ApplyToAll(a => a with { Accent = c })))),
         ];
         Backgrounds =
         [
-            new AppearanceAction("Verre", null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 1, ShowBorder = true }))),
-            new AppearanceAction("Verre léger", null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 0.55, ShowBorder = true }))),
-            new AppearanceAction("Sans fond (texte seul)", null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 0, ShowBorder = false }))),
+            new AppearanceAction(L.T("Verre"), null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 1, ShowBorder = true }))),
+            new AppearanceAction(L.T("Verre léger"), null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 0.55, ShowBorder = true }))),
+            new AppearanceAction(L.T("Sans fond (texte seul)"), null, new RelayCommand(() => ApplyToAll(a => a with { BackgroundOpacity = 0, ShowBorder = false }))),
         ];
         ResetCommand = new RelayCommand(() => ApplyToAll(_ => new WidgetAppearance()));
         ToggleCustomColorCommand = new RelayCommand(() => IsCustomColorOpen = !IsCustomColorOpen);

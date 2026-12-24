@@ -30,13 +30,13 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 
         PanelCatalog =
         [
-            Panel(PanelTemplate.Cpu, "Processeur", "Courbe d'utilisation, tension, puissance, températures CCD1 et Tctl/Tdie, fréquence.", "\uE950"),
-            Panel(PanelTemplate.Gpu, "Carte graphique", "Courbe d'utilisation, tension, puissance, température et point chaud, fréquence.", "\uF211"),
-            Panel(PanelTemplate.Ram, "Mémoire vive", "Courbe d'occupation, mémoire utilisée et totale, température des barrettes.", "\uE964"),
-            Panel(PanelTemplate.Vram, "Mémoire vidéo", "Courbe de la mémoire utilisée, activité, température et fréquence.", "\uE964"),
-            Panel(PanelTemplate.DateTime, "Date et heure", "Le jour, la date et l'heure ; format, taille et police au choix pour chacun.", "\uE823"),
-            Panel(PanelTemplate.Backdrop, "Fond", "Un simple fond à étirer derrière vos panneaux, à la couleur du thème ou à la vôtre.", "\uE7FB"),
-            Panel(PanelTemplate.Empty, "Panneau vide", "Partez de zéro : ajoutez ce que vous voulez et placez-le à la souris.", "\uF246"),
+            Panel(PanelTemplate.Cpu, L.T("Processeur"), L.T("Courbe d'utilisation, tension, puissance, températures CCD1 et Tctl/Tdie, fréquence."), "\uE950"),
+            Panel(PanelTemplate.Gpu, L.T("Carte graphique"), L.T("Courbe d'utilisation, tension, puissance, température et point chaud, fréquence."), "\uF211"),
+            Panel(PanelTemplate.Ram, L.T("Mémoire vive"), L.T("Courbe d'occupation, mémoire utilisée et totale, température des barrettes."), "\uE964"),
+            Panel(PanelTemplate.Vram, L.T("Mémoire vidéo"), L.T("Courbe de la mémoire utilisée, activité, température et fréquence."), "\uE964"),
+            Panel(PanelTemplate.DateTime, L.T("Date et heure"), L.T("Le jour, la date et l'heure ; format, taille et police au choix pour chacun."), "\uE823"),
+            Panel(PanelTemplate.Backdrop, L.T("Fond"), L.T("Un simple fond à étirer derrière vos panneaux, à la couleur du thème ou à la vôtre."), "\uE7FB"),
+            Panel(PanelTemplate.Empty, L.T("Panneau vide"), L.T("Partez de zéro : ajoutez ce que vous voulez et placez-le à la souris."), "\uF246"),
         ];
 
         CatalogEntry Panel(PanelTemplate template, string title, string description, string glyph) =>
@@ -86,9 +86,9 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 
     public string CountText => Entries.Count switch
     {
-        0 => "Aucun widget",
-        1 => "1 widget",
-        var n => string.Create(CultureInfo.CurrentCulture, $"{n} widgets"),
+        0 => L.T("Aucun widget"),
+        1 => L.T("1 widget"),
+        var n => L.T("{0} widgets", n),
     };
 
     public bool IsEditMode
@@ -210,9 +210,9 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
             var kind = WidgetKinds.For(definition.Kind).Title;
             var layer = definition.Layer switch
             {
-                WidgetLayer.Topmost => "toujours au premier plan",
-                WidgetLayer.Normal => "position normale",
-                _ => "sur le bureau",
+                WidgetLayer.Topmost => L.T("toujours au premier plan"),
+                WidgetLayer.Normal => L.T("position normale"),
+                _ => L.T("sur le bureau"),
             };
             var size = definition.Kind == WidgetKind.Backdrop
                 ? string.Create(CultureInfo.CurrentCulture, $"{definition.Width:0} × {definition.Height:0} px")
@@ -220,12 +220,12 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
             var parts = new List<string> { kind, layer, size };
             if (definition.IsLocked)
             {
-                parts.Add("verrouillé");
+                parts.Add(L.T("verrouillé"));
             }
 
             if (definition.ClickThrough)
             {
-                parts.Add("clics traversants");
+                parts.Add(L.T("clics traversants"));
             }
 
             return string.Join(" · ", parts);
@@ -274,8 +274,8 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
         {
             var label = item.Kind switch
             {
-                WidgetItemKind.Clock => "Heure et date",
-                WidgetItemKind.Text => $"« {item.Label ?? "Texte"} »",
+                WidgetItemKind.Clock => L.T("Heure et date"),
+                WidgetItemKind.Text => L.T("« {0} »", item.Label ?? L.T("Texte")),
                 _ => WidgetKinds.LabelFor(item),
             };
             var captured = item;

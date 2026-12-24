@@ -39,12 +39,12 @@ public sealed class CustomThemesViewModel : ObservableObject, IDisposable
 
         Colors =
         [
-            new ThemeColor(this, "Fond", "Fond de la fenêtre", t => t.Background, (t, c) => t with { Background = c }),
-            new ThemeColor(this, "Panneaux", "Cartes, menus et messages", t => t.Panel, (t, c) => t with { Panel = c }),
-            new ThemeColor(this, "Texte", "Tous les textes ; les nuances plus discrètes en sont déduites", t => t.Text, (t, c) => t with { Text = c }),
-            new ThemeColor(this, "Boutons", "Boutons, sélection et interrupteurs", t => t.Button, (t, c) => t with { Button = c }),
-            new ThemeColor(this, "Accent", "Logo et détails mis en valeur", t => t.Accent, (t, c) => t with { Accent = c }),
-            new ThemeColor(this, "Fond des widgets", "Widgets du bureau réglés sur « Comme l'application »", t => t.WidgetBackground, (t, c) => t with { WidgetBackground = c }),
+            new ThemeColor(this, L.T("Fond"), L.T("Fond de la fenêtre"), t => t.Background, (t, c) => t with { Background = c }),
+            new ThemeColor(this, L.T("Panneaux"), L.T("Cartes, menus et messages"), t => t.Panel, (t, c) => t with { Panel = c }),
+            new ThemeColor(this, L.T("Texte"), L.T("Tous les textes ; les nuances plus discrètes en sont déduites"), t => t.Text, (t, c) => t with { Text = c }),
+            new ThemeColor(this, L.T("Boutons"), L.T("Boutons, sélection et interrupteurs"), t => t.Button, (t, c) => t with { Button = c }),
+            new ThemeColor(this, L.T("Accent"), L.T("Logo et détails mis en valeur"), t => t.Accent, (t, c) => t with { Accent = c }),
+            new ThemeColor(this, L.T("Fond des widgets"), L.T("Widgets du bureau réglés sur « Comme l'application »"), t => t.WidgetBackground, (t, c) => t with { WidgetBackground = c }),
         ];
         _selectedColor = Colors[0];
 
@@ -171,9 +171,9 @@ public sealed class CustomThemesViewModel : ObservableObject, IDisposable
     {
         if (_active is not { } card
             || !await AppDialog.ConfirmAsync(
-                $"Supprimer le thème « {card.Name} » ?",
-                "L'application reprendra le thème sombre ou clair le plus proche. Cette action est définitive.",
-                "Supprimer",
+                L.T("Supprimer le thème « {0} » ?", card.Name),
+                L.T("L'application reprendra le thème sombre ou clair le plus proche. Cette action est définitive."),
+                L.T("Supprimer"),
                 isDanger: true))
         {
             return;
@@ -317,7 +317,7 @@ public sealed class ThemeCard(CustomTheme theme) : ObservableObject
     public Brush? Accent => WidgetViewModel.BrushFor(_theme.Accent);
 
     /// <summary>Nom lu par les lecteurs d'écran.</summary>
-    public override string ToString() => $"Thème {Name}";
+    public override string ToString() => L.T("Thème {0}", Name);
 }
 
 /// <summary>Une des couleurs modifiables d'un thème.</summary>

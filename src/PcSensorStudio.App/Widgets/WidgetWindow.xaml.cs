@@ -71,6 +71,7 @@ public partial class WidgetWindow : Window
         ViewModel = viewModel;
         _host = host;
         DataContext = viewModel;
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(L.Culture.IetfLanguageTag);
         InitializeComponent();
 
         SourceInitialized += OnSourceInitialized;

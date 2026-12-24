@@ -57,6 +57,19 @@ public class PanelTests
         Assert.Equal(expected, PanelText.ForClock(element, new DateTime(2026, 12, 21, 20, 48, 5), French));
     }
 
+    [Theory]
+    [InlineData("pt-BR", "dddd", "Segunda-feira")]
+    [InlineData("pt-BR", "d 'de' MMMM 'de' yyyy", "21 de Dezembro de 2026")]
+    [InlineData("es-ES", "d 'de' MMMM 'de' yyyy", "21 de Diciembre de 2026")]
+    [InlineData("de-DE", "d. MMMM yyyy", "21. Dezember 2026")]
+    [InlineData("ru-RU", "d MMMM yyyy", "21 Декабря 2026")]
+    public void Clock_capitals_suit_the_language(string culture, string format, string expected)
+    {
+        var element = new PanelElement { Format = format, TextCase = PanelTextCase.Capitalized };
+
+        Assert.Equal(expected, PanelText.ForClock(element, new DateTime(2026, 12, 21, 20, 48, 5), CultureInfo.GetCultureInfo(culture)));
+    }
+
     [Fact]
     public void Element_is_normalized_but_keeps_the_spaces_of_its_affixes()
     {

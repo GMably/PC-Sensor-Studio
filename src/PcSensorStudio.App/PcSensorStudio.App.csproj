@@ -26,4 +26,9 @@
     <ProjectReference Include="..\PcSensorStudio.Storage\PcSensorStudio.Storage.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- L.T("…") : textes traduits, disponibles partout. -->
+    <Using Include="PcSensorStudio.Core.Localization" />
+  </ItemGroup>
+
 </Project>

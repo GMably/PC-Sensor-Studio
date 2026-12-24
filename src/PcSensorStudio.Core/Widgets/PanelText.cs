@@ -58,11 +58,16 @@ public static class PanelText
 
         return element.TextCase switch
         {
-            PanelTextCase.Capitalized => culture.TextInfo.ToTitleCase(text),
+            PanelTextCase.Capitalized => Capitalize(text, culture),
             PanelTextCase.Upper => text.ToUpper(culture),
             _ => text,
         };
     }
+
+    /// <summary>Majuscule à chaque mot, sauf au « de » des dates espagnoles et portugaises (« 24 de Dezembro de 2026 »).</summary>
+    private static string Capitalize(string text, CultureInfo culture) => string.Join(
+        ' ',
+        text.Split(' ').Select(word => word.Length == 0 || word == "de" ? word : word[..1].ToUpper(culture) + word[1..]));
 
     private static double Round(double value, int decimals)
     {

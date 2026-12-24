@@ -20,15 +20,15 @@ public sealed class ReadingItem : ObservableObject
     {
         Key = reading.Key;
         DeviceKey = device?.Key;
-        DeviceName = device?.Name ?? "Composant inconnu";
+        DeviceName = device?.Name ?? L.T("Composant inconnu");
         Label = reading.Label;
         Category = reading.Category;
         CategoryName = Palette.NameOf(reading.Category);
         Unit = ValueFormatter.FormatUnit(reading.Unit);
         _rawUnit = reading.Unit;
 
-        var original = reading.OriginalLabel != reading.Label ? $"\nNom d'origine : {reading.OriginalLabel}" : string.Empty;
-        Details = $"{reading.Label}\n{DeviceName}{original}\nCatégorie : {CategoryName}\nIdentifiant : {reading.Key}";
+        var original = reading.OriginalLabel != reading.Label ? "\n" + L.T("Nom d'origine : {0}", reading.OriginalLabel) : string.Empty;
+        Details = $"{reading.Label}\n{DeviceName}{original}\n{L.T("Catégorie : {0}", CategoryName)}\n{L.T("Identifiant : {0}", reading.Key)}";
 
         Update(reading);
     }
@@ -113,7 +113,7 @@ public sealed class DeviceItem
 
     public bool IsAll => Key is null;
 
-    public static DeviceItem All(int readingCount) => new(null, "Tous les composants", null, readingCount);
+    public static DeviceItem All(int readingCount) => new(null, L.T("Tous les composants"), null, readingCount);
 
     public static DeviceItem For(SensorDevice device, int readingCount) =>
         new(device.Key, device.Name, device.Category, readingCount);
@@ -129,7 +129,7 @@ public sealed class CategoryFilter : ObservableObject
     {
         Category = category;
         Count = count;
-        Name = category is { } c ? Palette.NameOf(c) : "Toutes";
+        Name = category is { } c ? Palette.NameOf(c) : L.T("Toutes");
         _onSelected = onSelected;
     }
 

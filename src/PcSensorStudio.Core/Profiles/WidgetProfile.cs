@@ -21,6 +21,9 @@ public sealed record WidgetProfile
     /// <summary>Courte description (profils prêts à l'emploi).</summary>
     public string? Description { get; init; }
 
+    /// <summary>Langue des noms donnés par l'application dans ce profil. Vide : français (versions 1.0).</summary>
+    public string? Language { get; init; }
+
     public DateTimeOffset CreatedAt { get; init; }
 
     public DateTimeOffset UpdatedAt { get; init; }
@@ -35,8 +38,9 @@ public sealed record WidgetProfile
 
     public WidgetProfile Normalize() => this with
     {
-        Name = WidgetDefinition.CleanText(Name) ?? "Profil",
+        Name = WidgetDefinition.CleanText(Name) ?? L.T("Profil"),
         Description = WidgetDefinition.CleanText(Description, MaxDescriptionLength),
+        Language = L.IsKnown(Language) ? Language : null,
         Theme = Theme is { } theme && Enum.IsDefined(theme) ? theme : null,
         CustomTheme = CustomTheme?.Normalize(),
         Widgets = Widgets?
@@ -48,10 +52,11 @@ public sealed record WidgetProfile
 
     /// <summary>
     /// Widgets prêts à être affichés : chaque widget reçoit un nouvel identifiant, pour qu'appliquer deux fois
-    /// le même profil ou importer un profil d'un autre PC ne crée jamais de doublon.
+    /// le même profil ou importer un profil d'un autre PC ne crée jamais de doublon. Les noms donnés par l'application
+    /// suivent la langue affichée.
     /// </summary>
     public IReadOnlyList<WidgetDefinition> InstantiateWidgets() =>
-        Widgets.Select(w => w with { Id = Guid.NewGuid() }).ToList();
+        Widgets.Select(w => DefaultTexts.Translate(w, Language ?? L.SourceLanguage, L.Current) with { Id = Guid.NewGuid() }).ToList();
 }
 
 /// <summary>
@@ -66,29 +71,29 @@ public static class ProfileTemplates
         return
         [
             Profile(
-                "Minimaliste",
-                "Quatre valeurs essentielles, sans fond, discrètes sur le bureau.",
+                L.T("Minimaliste"),
+                L.T("Quatre valeurs essentielles, sans fond, discrètes sur le bureau."),
                 new WidgetDefinition
                 {
                     Kind = WidgetKind.Text,
-                    Name = "Essentiel",
+                    Name = L.T("Essentiel"),
                     Items = WidgetFactory.Items(snapshot, [SensorPreset.CpuUsage, SensorPreset.CpuTemperature, SensorPreset.GpuTemperature, SensorPreset.RamLoad]),
                     Appearance = new WidgetAppearance { BackgroundOpacity = 0, ShowBorder = false },
                 }),
             Profile(
-                "Monitoring complet",
-                "Barre panoramique, courbes et fiches détaillées du processeur et de la carte graphique.",
+                L.T("Monitoring complet"),
+                L.T("Barre panoramique, courbes et fiches détaillées du processeur et de la carte graphique."),
                 WidgetFactory.CreatePanoramic(snapshot),
                 WidgetFactory.CreateGraph(snapshot, SensorPreset.CpuUsage, SensorPreset.GpuUsage, SensorPreset.NetworkDownload),
                 WidgetFactory.CreateDetailed(snapshot),
-                WidgetFactory.CreateDetailed(snapshot, "Carte graphique", SensorPreset.GpuUsage, SensorPreset.GpuTemperature, SensorPreset.GpuHotspot, SensorPreset.GpuPower)),
+                WidgetFactory.CreateDetailed(snapshot, L.T("Carte graphique"), SensorPreset.GpuUsage, SensorPreset.GpuTemperature, SensorPreset.GpuHotspot, SensorPreset.GpuPower)),
             Profile(
-                "Gaming",
-                "Un petit bandeau toujours visible par-dessus les jeux (mode fenêtré ou plein écran fenêtré), qui laisse passer les clics.",
+                L.T("Gaming"),
+                L.T("Un petit bandeau toujours visible par-dessus les jeux (mode fenêtré ou plein écran fenêtré), qui laisse passer les clics."),
                 new WidgetDefinition
                 {
                     Kind = WidgetKind.Text,
-                    Name = "Jeu",
+                    Name = L.T("Jeu"),
                     Layer = WidgetLayer.Topmost,
                     ClickThrough = true,
                     Scale = 0.9,
@@ -96,22 +101,22 @@ public static class ProfileTemplates
                     Appearance = new WidgetAppearance { BackgroundOpacity = 0.6 },
                 }),
             Profile(
-                "Bureau",
-                "L'heure, le processeur, la mémoire et le réseau, dans une barre sobre.",
+                L.T("Bureau"),
+                L.T("L'heure, le processeur, la mémoire et le réseau, dans une barre sobre."),
                 new WidgetDefinition
                 {
                     Kind = WidgetKind.Panoramic,
-                    Name = "Bureau",
+                    Name = L.T("Bureau"),
                     Items = [WidgetItem.Clock(), .. WidgetFactory.Items(snapshot, [SensorPreset.CpuUsage, SensorPreset.RamLoad, SensorPreset.NetworkDownload, SensorPreset.NetworkUpload])],
                 }),
             Profile(
-                "Températures",
-                "Jauges des températures du processeur et de la carte graphique, et leurs courbes sur 15 minutes.",
+                L.T("Températures"),
+                L.T("Jauges des températures du processeur et de la carte graphique, et leurs courbes sur 15 minutes."),
                 WidgetFactory.CreateGauge(snapshot, SensorPreset.CpuTemperature),
                 WidgetFactory.CreateGauge(snapshot, SensorPreset.GpuTemperature),
                 WidgetFactory.CreateGraph(snapshot, SensorPreset.CpuTemperature, SensorPreset.GpuTemperature, SensorPreset.GpuHotspot) with
                 {
-                    Name = "Températures",
+                    Name = L.T("Températures"),
                     HistorySeconds = 900,
                 }),
         ];
@@ -120,6 +125,7 @@ public static class ProfileTemplates
         {
             Name = name,
             Description = description,
+            Language = L.Current,
             CreatedAt = now,
             UpdatedAt = now,
             Widgets = widgets,

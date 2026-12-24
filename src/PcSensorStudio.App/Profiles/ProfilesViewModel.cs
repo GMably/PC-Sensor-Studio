@@ -20,7 +20,7 @@ namespace PcSensorStudio.App.Profiles;
 /// </summary>
 public sealed class ProfilesViewModel : ObservableObject, IDisposable
 {
-    private const string FileFilter = "Profil PC Sensor Studio (*.json)|*.json";
+    private static string FileFilter => L.T("Profil PC Sensor Studio") + " (*.json)|*.json";
 
     private readonly WidgetManager _widgets;
     private readonly SensorHub _hub;
@@ -57,9 +57,10 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
 
     public bool HasProfiles => Profiles.Count > 0;
 
-    public string CurrentSummary => string.Create(
-        CultureInfo.CurrentCulture,
-        $"Disposition actuelle : {WidgetCountText(_widgets.Widgets.Count)}, {ThemeText(_themes.Current, _themes.Custom)}.");
+    public string CurrentSummary => L.T(
+        "Disposition actuelle : {0}, {1}.",
+        WidgetCountText(_widgets.Widgets.Count),
+        ThemeText(_themes.Current, _themes.Custom));
 
     public string NewProfileName
     {
@@ -99,22 +100,23 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
     }
 
     internal static string ThemeText(AppTheme theme, CustomTheme? custom) =>
-        custom is not null ? $"thème « {custom.Name} »" : theme == AppTheme.Light ? "thème clair" : "thème sombre";
+        custom is not null ? L.T("thème « {0} »", custom.Name) : theme == AppTheme.Light ? L.T("thème clair") : L.T("thème sombre");
 
     internal static string WidgetCountText(int count) => count switch
     {
-        0 => "aucun widget",
-        1 => "1 widget",
-        _ => string.Create(CultureInfo.CurrentCulture, $"{count} widgets"),
+        0 => L.T("aucun widget"),
+        1 => L.T("1 widget"),
+        _ => L.T("{0} widgets", count),
     };
 
     internal async void Apply(WidgetProfile profile, string? fileName)
     {
         if (!await AppDialog.ConfirmAsync(
-            $"Appliquer le profil « {profile.Name} » ?",
-            $"Vos widgets actuels seront remplacés par ceux du profil ({WidgetCountText(profile.Widgets.Count)}). " +
-            "Pour les garder, enregistrez-les d'abord comme profil.",
-            "Appliquer"))
+            L.T("Appliquer le profil « {0} » ?", profile.Name),
+            L.T(
+                "Vos widgets actuels seront remplacés par ceux du profil ({0}). Pour les garder, enregistrez-les d'abord comme profil.",
+                WidgetCountText(profile.Widgets.Count)),
+            L.T("Appliquer")))
         {
             return;
         }
@@ -135,16 +137,16 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
 
         _settings.Update(s => s with { ActiveProfile = fileName });
         AppLog.Info($"Profil appliqué : {profile.Name}.");
-        Show($"Profil « {profile.Name} » appliqué.");
+        Show(L.T("Profil « {0} » appliqué.", profile.Name));
         Reload();
     }
 
     internal async void Overwrite(StoredProfile stored)
     {
         if (!await AppDialog.ConfirmAsync(
-            $"Remplacer le profil « {stored.Profile.Name} » ?",
-            $"Son contenu sera remplacé par la disposition actuelle ({WidgetCountText(_widgets.Widgets.Count)}).",
-            "Remplacer"))
+            L.T("Remplacer le profil « {0} » ?", stored.Profile.Name),
+            L.T("Son contenu sera remplacé par la disposition actuelle ({0}).", WidgetCountText(_widgets.Widgets.Count)),
+            L.T("Remplacer")))
         {
             return;
         }
@@ -156,11 +158,12 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
                 UpdatedAt = DateTimeOffset.Now,
                 Theme = stored.Profile.Theme is null ? null : _themes.Current,
                 CustomTheme = stored.Profile.Theme is null ? null : _themes.Custom,
+                Language = L.Current,
                 Widgets = _widgets.Snapshot(),
             };
             _store.Save(profile, stored.FilePath);
             _settings.Update(s => s with { ActiveProfile = stored.FileName });
-            Show($"Profil « {profile.Name} » mis à jour.");
+            Show(L.T("Profil « {0} » mis à jour.", profile.Name));
         });
         Reload();
     }
@@ -169,7 +172,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Exporter le profil",
+            Title = L.T("Exporter le profil"),
             Filter = FileFilter,
             FileName = SafeFileName(profile.Name) + ".json",
             AddExtension = true,
@@ -181,7 +184,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
             Try(() =>
             {
                 JsonProfileStore.Export(profile, dialog.FileName);
-                Show($"Profil exporté : {dialog.FileName}");
+                Show(L.T("Profil exporté : {0}", dialog.FileName));
             });
         }
     }
@@ -189,9 +192,9 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
     internal async void Delete(StoredProfile stored)
     {
         if (!await AppDialog.ConfirmAsync(
-            $"Supprimer le profil « {stored.Profile.Name} » ?",
-            "Vos widgets actuels ne sont pas modifiés.",
-            "Supprimer",
+            L.T("Supprimer le profil « {0} » ?", stored.Profile.Name),
+            L.T("Vos widgets actuels ne sont pas modifiés."),
+            L.T("Supprimer"),
             isDanger: true))
         {
             return;
@@ -205,7 +208,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
                 _settings.Update(s => s with { ActiveProfile = null });
             }
 
-            Show($"Profil « {stored.Profile.Name} » supprimé.");
+            Show(L.T("Profil « {0} » supprimé.", stored.Profile.Name));
         });
         Reload();
     }
@@ -222,7 +225,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         var name = Core.Widgets.WidgetDefinition.CleanText(_newProfileName);
         if (name is null)
         {
-            Show("Donnez un nom au profil (par exemple « Jeux » ou « Travail »).", isError: true);
+            Show(L.T("Donnez un nom au profil (par exemple « Jeux » ou « Travail »)."), isError: true);
             return;
         }
 
@@ -236,11 +239,12 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
                 UpdatedAt = now,
                 Theme = _includeTheme ? _themes.Current : null,
                 CustomTheme = _includeTheme ? _themes.Custom : null,
+                Language = L.Current,
                 Widgets = _widgets.Snapshot(),
             });
             _settings.Update(s => s with { ActiveProfile = stored.FileName });
             NewProfileName = string.Empty;
-            Show($"Profil « {name} » enregistré ({WidgetCountText(stored.Profile.Widgets.Count)}).");
+            Show(L.T("Profil « {0} » enregistré ({1}).", name, WidgetCountText(stored.Profile.Widgets.Count)));
         });
         Reload();
     }
@@ -249,7 +253,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Importer un profil",
+            Title = L.T("Importer un profil"),
             Filter = FileFilter,
             CheckFileExists = true,
             Multiselect = false,
@@ -263,15 +267,15 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         try
         {
             var stored = _store.Import(dialog.FileName);
-            Show($"Profil « {stored.Profile.Name} » importé ({WidgetCountText(stored.Profile.Widgets.Count)}). Cliquez sur « Appliquer » pour l'utiliser.");
+            Show(L.T("Profil « {0} » importé ({1}). Cliquez sur « Appliquer » pour l'utiliser.", stored.Profile.Name, WidgetCountText(stored.Profile.Widgets.Count)));
         }
         catch (ProfileImportException ex)
         {
-            Show($"Import impossible : {ex.Message}", isError: true);
+            Show(L.T("Import impossible : {0}", ex.Message), isError: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Show($"Import impossible : {ex.Message}", isError: true);
+            Show(L.T("Import impossible : {0}", ex.Message), isError: true);
         }
 
         Reload();
@@ -286,7 +290,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            Show($"Ouverture du dossier impossible : {ex.Message}", isError: true);
+            Show(L.T("Ouverture du dossier impossible : {0}", ex.Message), isError: true);
         }
     }
 
@@ -345,7 +349,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             AppLog.Error("Opération sur un profil impossible.", ex);
-            Show($"Opération impossible : {ex.Message}", isError: true);
+            Show(L.T("Opération impossible : {0}", ex.Message), isError: true);
         }
     }
 }
@@ -382,7 +386,7 @@ public sealed class ProfileEntry
 
             if (profile.UpdatedAt != default)
             {
-                parts.Add(string.Create(CultureInfo.CurrentCulture, $"modifié le {profile.UpdatedAt.LocalDateTime:d MMMM yyyy à HH:mm}"));
+                parts.Add(L.T("modifié le {0}", profile.UpdatedAt.LocalDateTime.ToString(L.T("d MMMM yyyy à HH:mm"), L.Culture)));
             }
 
             return string.Join(" · ", parts);

@@ -39,6 +39,7 @@ public partial class CaptionButtons : UserControl
         }
 
         _window.StateChanged += OnWindowStateChanged;
+        L.Changed += OnWindowStateChanged;
         _source = PresentationSource.FromVisual(_window) as HwndSource;
         _source?.AddHook(OnMessage);
         ShowWindowState();
@@ -51,6 +52,7 @@ public partial class CaptionButtons : UserControl
             _window.StateChanged -= OnWindowStateChanged;
         }
 
+        L.Changed -= OnWindowStateChanged;
         _source?.RemoveHook(OnMessage);
         (_window, _source) = (null, null);
     }
@@ -61,7 +63,7 @@ public partial class CaptionButtons : UserControl
     {
         var maximized = _window?.WindowState == WindowState.Maximized;
         MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
-        AutomationProperties.SetName(MaximizeButton, maximized ? "Rétablir" : "Agrandir");
+        AutomationProperties.SetName(MaximizeButton, maximized ? L.T("Rétablir") : L.T("Agrandir"));
         MaximizeButton.Tag = null;
     }
 

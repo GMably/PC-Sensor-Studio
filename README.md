@@ -28,8 +28,7 @@ clicks through.
 
 - Panel elements are placed with the mouse, snap to each other and can be nudged pixel by pixel with the keyboard.
 - Graphs cover from 1 minute to 1 hour, smoothed or not, with an adjustable gradient and scale.
-- "Simulate sensors" (« Simuler les capteurs ») animates the widgets with made-up values, so you can set them up without
-  launching a game.
+- "Simulate sensors" animates the widgets with made-up values, so you can set them up without launching a game.
 
 ### Every HWiNFO sensor
 
@@ -56,6 +55,11 @@ clicks through.
 - Five ready-made profiles: Minimalist, Full monitoring, Gaming, Desktop and Temperatures.
 - Export to and import from a file.
 
+### In your language
+
+- English, French, German, Spanish, Italian, Portuguese (Brazil), Russian, Simplified Chinese and Japanese.
+- The app follows the Windows language, or the one you pick in Settings: the window and the widgets change right away.
+
 ### Stays out of the way
 
 - Starts with Windows, without a window: only the widgets and an icon near the clock appear.
@@ -70,8 +74,7 @@ clicks through.
 - .NET 10 SDK (version pinned in `global.json`)
 - HWiNFO64 running, with the "Shared Memory Support" option enabled.
   In the free version of HWiNFO, this option turns itself off after 12 hours and has to be re-enabled by hand.
-  Widgets that show a sensor then say so (« Contact perdu avec HWiNFO », "Lost contact with HWiNFO"); the app reconnects
-  on its own.
+  Widgets that show a sensor then say so ("Contact lost with HWiNFO"); the app reconnects on its own.
 
 ## Install
 
@@ -102,7 +105,7 @@ To install straight from the source code, without the installer: `Installer PC S
 ### Publish a new version
 
 1. Change `<Version>` in `Directory.Build.props` and describe what's new in `installer/NOTES.md`.
-2. Push the matching tag, for example `v1.0.1`.
+2. Push the matching tag, for example `v1.1.0`.
 
 GitHub then runs the tests, builds the installer, tries it on a fresh Windows (install, update, uninstall), then
 publishes it under "Releases" (`.github/workflows/release.yml`).

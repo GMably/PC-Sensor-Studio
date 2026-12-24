@@ -35,7 +35,7 @@ public enum SourceState
 /// <param name="Detail">Précision facultative (conseil, détail technique).</param>
 public sealed record SourceStatus(SourceState State, string Message, string? Detail = null)
 {
-    public static SourceStatus Initial { get; } = new(SourceState.Starting, "Connexion à HWiNFO…");
+    public static SourceStatus Initial => new(SourceState.Starting, L.T("Connexion à HWiNFO…"));
 
     /// <summary>Vrai si les données de la source sont actuellement fiables.</summary>
     public bool IsLive => State == SourceState.Connected;

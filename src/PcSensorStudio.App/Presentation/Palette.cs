@@ -42,28 +42,28 @@ public static class Palette
 
     public static string NameOf(SensorCategory category) => category switch
     {
-        SensorCategory.Cpu => "Processeur",
-        SensorCategory.Gpu => "Carte graphique",
-        SensorCategory.Memory => "Mémoire",
-        SensorCategory.Motherboard => "Carte mère",
-        SensorCategory.Fans => "Ventilateurs",
-        SensorCategory.Storage => "Stockage",
-        SensorCategory.Network => "Réseau",
-        SensorCategory.Battery => "Batterie",
-        SensorCategory.PowerSupply => "Alimentation",
-        SensorCategory.System => "Système",
-        _ => "Autres",
+        SensorCategory.Cpu => L.T("Processeur"),
+        SensorCategory.Gpu => L.T("Carte graphique"),
+        SensorCategory.Memory => L.T("Mémoire"),
+        SensorCategory.Motherboard => L.T("Carte mère"),
+        SensorCategory.Fans => L.T("Ventilateurs"),
+        SensorCategory.Storage => L.T("Stockage"),
+        SensorCategory.Network => L.T("Réseau"),
+        SensorCategory.Battery => L.T("Batterie"),
+        SensorCategory.PowerSupply => L.T("Alimentation"),
+        SensorCategory.System => L.T("Système"),
+        _ => L.T("Autres"),
     };
 
     public static string ShortTextOf(SourceState state) => state switch
     {
-        SourceState.Connected => "Connecté",
-        SourceState.Stale => "Données figées",
-        SourceState.SourceNotRunning => "HWiNFO non lancé",
-        SourceState.SharingDisabled => "Partage désactivé",
-        SourceState.Incompatible => "Format incompatible",
-        SourceState.Error => "Erreur de lecture",
-        _ => "Connexion…",
+        SourceState.Connected => L.T("Connecté"),
+        SourceState.Stale => L.T("Données figées"),
+        SourceState.SourceNotRunning => L.T("HWiNFO non lancé"),
+        SourceState.SharingDisabled => L.T("Partage désactivé"),
+        SourceState.Incompatible => L.T("Format incompatible"),
+        SourceState.Error => L.T("Erreur de lecture"),
+        _ => L.T("Connexion…"),
     };
 
     private static SolidColorBrush Brush(byte r, byte g, byte b)

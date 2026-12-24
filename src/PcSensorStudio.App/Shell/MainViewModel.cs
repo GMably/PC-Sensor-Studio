@@ -22,44 +22,44 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly SensorHub _hub;
     private NavigationItem _selected;
 
-    public MainViewModel(SensorHub hub, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup)
+    public MainViewModel(SensorHub hub, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup, Action<string?> changeLanguage)
     {
         _hub = hub;
 
         Navigation =
         [
             new NavigationItem(
-                "Widgets",
-                "Catalogue, liste et éditeur des widgets du bureau.",
+                L.T("Widgets"),
+                L.T("Catalogue, liste et éditeur des widgets du bureau."),
                 "\uE71D",
                 new WidgetsViewModel(widgets, hub)),
 
             new NavigationItem(
-                "Capteurs",
-                "Toutes les mesures partagées par HWiNFO, en temps réel.",
+                L.T("Capteurs"),
+                L.T("Toutes les mesures partagées par HWiNFO, en temps réel."),
                 "\uE9D9",
                 new SensorsViewModel(hub, widgets)),
             new NavigationItem(
-                "Disposition",
-                "Emplacement des widgets sur vos écrans.",
+                L.T("Disposition"),
+                L.T("Emplacement des widgets sur vos écrans."),
                 "\uE7F4",
                 new LayoutViewModel(widgets)),
 
             new NavigationItem(
-                "Apparence",
-                "Thème de l'application et apparence des widgets.",
+                L.T("Apparence"),
+                L.T("Thème de l'application et apparence des widgets."),
                 "\uE790",
                 new AppearanceViewModel(themes, settings, widgets)),
             new NavigationItem(
-                "Profils",
-                "Sauvegarde, chargement et partage de dispositions complètes.",
+                L.T("Profils"),
+                L.T("Sauvegarde, chargement et partage de dispositions complètes."),
                 "\uE8F1",
                 new ProfilesViewModel(widgets, hub, themes, settings, new JsonProfileStore(AppPaths.ProfilesDirectory))),
             new NavigationItem(
-                "Paramètres",
-                "Connexion à HWiNFO, actualisation et démarrage.",
+                L.T("Paramètres"),
+                L.T("Langue, connexion à HWiNFO, actualisation et démarrage."),
                 "\uE713",
-                new SettingsViewModel(hub, settings, startup)),
+                new SettingsViewModel(hub, settings, startup, changeLanguage)),
         ];
 
         // Sans widget, on commence par le catalogue ; sinon par la liste des capteurs.
@@ -96,6 +96,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         (Navigation[0].Page as WidgetsViewModel)?.Edit(id);
     }
 
+    /// <summary>Affiche la section Paramètres.</summary>
+    public void OpenSettings() => SelectedNavigation = Navigation[^1];
+
     public NavigationItem SelectedNavigation
     {
         get => _selected;
@@ -115,6 +118,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string ConnectionText => Palette.ShortTextOf(_hub.Status.State);
 
     public string ConnectionDetail => _hub.Status.IsLive && _hub.Snapshot is { } snapshot
-        ? $"HWiNFO · interface {snapshot.Source.InterfaceVersion}"
+        ? L.T("HWiNFO · interface {0}", snapshot.Source.InterfaceVersion)
         : _hub.Status.Message;
 }

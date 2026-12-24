@@ -8,33 +8,33 @@ public sealed record WidgetKindInfo(WidgetKind Kind, string Title, string Descri
 /// <summary>Présentation des types de widgets (catalogue, liste, éditeur).</summary>
 public static class WidgetKinds
 {
-    public static IReadOnlyList<WidgetKindInfo> All { get; } =
+    public static IReadOnlyList<WidgetKindInfo> All =>
     [
-        new(WidgetKind.Panoramic, "Barre panoramique", "L'heure et les mesures essentielles côte à côte : processeur, carte graphique, mémoire, réseau.", "\uE7F4"),
-        new(WidgetKind.Gauge, "Jauge", "Un capteur en grand, sur un arc de 270° (utilisation du processeur au départ).", "\uEC48"),
-        new(WidgetKind.Text, "Valeurs texte", "Quelques valeurs sobres, empilées (températures du processeur et de la carte graphique au départ).", "\uE8D2"),
-        new(WidgetKind.Graph, "Courbes", "L'évolution de chaque capteur, d'une minute à une heure (utilisation du processeur et de la carte graphique au départ).", "\uE9D2"),
-        new(WidgetKind.Detailed, "Fiche détaillée", "Valeur actuelle, minimum, moyenne et maximum de HWiNFO, avec une petite courbe (processeur au départ).", "\uE8FD"),
-        new(WidgetKind.Panel, "Panneau", "Plusieurs capteurs, des textes, l'heure et des courbes dans un même cadre, placés où vous voulez.", "\uF246"),
-        new(WidgetKind.Backdrop, "Fond", "Un simple fond, à étirer derrière plusieurs panneaux.", "\uE7FB"),
-        new(WidgetKind.Volume, "Volume", "Le volume de Windows, sur une barre fine : molette pour le régler, icône au survol pour couper le son.", "\uE767"),
-        new(WidgetKind.Custom, "Personnalisé", "Composez librement : pour chaque capteur, une valeur, une barre ou une courbe, et l'heure si vous le souhaitez.", "\uE771"),
+        new(WidgetKind.Panoramic, L.T("Barre panoramique"), L.T("L'heure et les mesures essentielles côte à côte : processeur, carte graphique, mémoire, réseau."), "\uE7F4"),
+        new(WidgetKind.Gauge, L.T("Jauge"), L.T("Un capteur en grand, sur un arc de 270° (utilisation du processeur au départ)."), "\uEC48"),
+        new(WidgetKind.Text, L.T("Valeurs texte"), L.T("Quelques valeurs sobres, empilées (températures du processeur et de la carte graphique au départ)."), "\uE8D2"),
+        new(WidgetKind.Graph, L.T("Courbes"), L.T("L'évolution de chaque capteur, d'une minute à une heure (utilisation du processeur et de la carte graphique au départ)."), "\uE9D2"),
+        new(WidgetKind.Detailed, L.T("Fiche détaillée"), L.T("Valeur actuelle, minimum, moyenne et maximum de HWiNFO, avec une petite courbe (processeur au départ)."), "\uE8FD"),
+        new(WidgetKind.Panel, L.T("Panneau"), L.T("Plusieurs capteurs, des textes, l'heure et des courbes dans un même cadre, placés où vous voulez."), "\uF246"),
+        new(WidgetKind.Backdrop, L.T("Fond"), L.T("Un simple fond, à étirer derrière plusieurs panneaux."), "\uE7FB"),
+        new(WidgetKind.Volume, L.T("Volume"), L.T("Le volume de Windows, sur une barre fine : molette pour le régler, icône au survol pour couper le son."), "\uE767"),
+        new(WidgetKind.Custom, L.T("Personnalisé"), L.T("Composez librement : pour chaque capteur, une valeur, une barre ou une courbe, et l'heure si vous le souhaitez."), "\uE771"),
     ];
 
     /// <summary>Types proposés dans l'éditeur (un fond ou un volume n'a pas de capteur : le changer de type n'aurait pas de sens).</summary>
-    public static IReadOnlyList<WidgetKindInfo> Choices { get; } = All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Volume)).ToList();
+    public static IReadOnlyList<WidgetKindInfo> Choices => All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Volume)).ToList();
 
     /// <summary>Types du catalogue général ; les panneaux et les fonds ont leur propre section.</summary>
-    public static IReadOnlyList<WidgetKindInfo> Classic { get; } = All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Panel)).ToList();
+    public static IReadOnlyList<WidgetKindInfo> Classic => All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Panel)).ToList();
 
     /// <summary>Nom d'un capteur dans une liste d'éléments : la courbe d'un capteur se distingue de sa valeur.</summary>
     public static string LabelFor(WidgetItem item)
     {
-        var label = item.Label ?? item.LabelHint ?? "Capteur";
+        var label = item.Label ?? item.LabelHint ?? L.T("Capteur");
         return item.Panel is null ? label : item.Display switch
         {
-            WidgetItemDisplay.Graph => $"{label} (courbe)",
-            WidgetItemDisplay.Bar => $"{label} (barre)",
+            WidgetItemDisplay.Graph => L.T("{0} (courbe)", label),
+            WidgetItemDisplay.Bar => L.T("{0} (barre)", label),
             _ => label,
         };
     }

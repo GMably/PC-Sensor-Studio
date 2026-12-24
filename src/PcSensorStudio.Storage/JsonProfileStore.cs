@@ -97,35 +97,35 @@ public sealed class JsonProfileStore
             var info = new FileInfo(path);
             if (!info.Exists)
             {
-                throw new ProfileImportException("le fichier est introuvable.");
+                throw new ProfileImportException(L.T("le fichier est introuvable."));
             }
 
             if (info.Length > MaxFileSize)
             {
-                throw new ProfileImportException("le fichier est trop volumineux pour être un profil.");
+                throw new ProfileImportException(L.T("le fichier est trop volumineux pour être un profil."));
             }
 
             using var stream = File.OpenRead(path);
             var document = JsonSerializer.Deserialize<ProfileDocument>(stream, JsonFile.Options);
             if (document is null || document.Format != FormatName || document.Profile is null)
             {
-                throw new ProfileImportException("ce fichier n'est pas un profil PC Sensor Studio.");
+                throw new ProfileImportException(L.T("ce fichier n'est pas un profil PC Sensor Studio."));
             }
 
             if (document.SchemaVersion > CurrentSchemaVersion)
             {
-                throw new ProfileImportException("ce profil a été créé par une version plus récente de PC Sensor Studio.");
+                throw new ProfileImportException(L.T("ce profil a été créé par une version plus récente de PC Sensor Studio."));
             }
 
             return document.Profile.Normalize();
         }
         catch (JsonException ex)
         {
-            throw new ProfileImportException("le contenu du fichier est illisible.", ex);
+            throw new ProfileImportException(L.T("le contenu du fichier est illisible."), ex);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new ProfileImportException($"lecture impossible ({ex.Message}).", ex);
+            throw new ProfileImportException(L.T("lecture impossible ({0}).", ex.Message), ex);
         }
     }
 

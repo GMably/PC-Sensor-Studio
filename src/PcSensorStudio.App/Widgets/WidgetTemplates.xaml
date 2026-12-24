@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:l="clr-namespace:PcSensorStudio.App.Localization"
                     xmlns:w="clr-namespace:PcSensorStudio.App.Widgets">
   <!--
     Apparence des widgets du bureau. Principes : chiffres à chasse fixe, contraste élevé, verre assez dense
@@ -151,7 +152,7 @@
                    VerticalAlignment="Center"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Aucun capteur : ajoutez-en depuis la section Capteurs de PC Sensor Studio."
+                   Text="{l:T 'Aucun capteur : ajoutez-en depuis la section Capteurs de PC Sensor Studio.'}"
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
@@ -191,7 +192,7 @@
                    Margin="0,4"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Aucun capteur : ajoutez-en depuis la section Capteurs de PC Sensor Studio."
+                   Text="{l:T 'Aucun capteur : ajoutez-en depuis la section Capteurs de PC Sensor Studio.'}"
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
@@ -245,7 +246,7 @@
                    HorizontalAlignment="Center"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Aucun capteur choisi."
+                   Text="{l:T 'Aucun capteur choisi.'}"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
         <Border Margin="0,6,0,0" HorizontalAlignment="Center" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
           <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
@@ -289,15 +290,15 @@
   <DataTemplate x:Key="WidgetStats" DataType="{x:Type w:WidgetValue}">
     <UniformGrid Columns="3">
       <StackPanel>
-        <TextBlock Style="{StaticResource WidgetScaleText}" Text="Min." />
+        <TextBlock Style="{StaticResource WidgetScaleText}" Text="{l:T 'Min.'}" />
         <TextBlock FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding MinimumText}" />
       </StackPanel>
       <StackPanel>
-        <TextBlock Style="{StaticResource WidgetScaleText}" Text="Moy." />
+        <TextBlock Style="{StaticResource WidgetScaleText}" Text="{l:T 'Moy.'}" />
         <TextBlock FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding AverageText}" />
       </StackPanel>
       <StackPanel>
-        <TextBlock Style="{StaticResource WidgetScaleText}" Text="Max." />
+        <TextBlock Style="{StaticResource WidgetScaleText}" Text="{l:T 'Max.'}" />
         <TextBlock FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding MaximumText}" />
       </StackPanel>
     </UniformGrid>
@@ -315,7 +316,7 @@
         <TextBlock Margin="0,4"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
+                   Text="{l:T 'Aucun capteur : ajoutez-en depuis l\'éditeur ou la section Capteurs.'}"
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
         <Border Margin="0,6,0,2" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
@@ -355,7 +356,7 @@
         <TextBlock Margin="0,4"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
+                   Text="{l:T 'Aucun capteur : ajoutez-en depuis l\'éditeur ou la section Capteurs.'}"
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
         <Border Margin="0,8,0,0" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
@@ -413,7 +414,7 @@
         <TextBlock Margin="0,4"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Aucun capteur : ajoutez-en depuis l'éditeur ou la section Capteurs."
+                   Text="{l:T 'Aucun capteur : ajoutez-en depuis l\'éditeur ou la section Capteurs.'}"
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
         <Border Margin="0,6,0,2" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
@@ -507,7 +508,7 @@
                    VerticalAlignment="Center"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="Panneau vide : ajoutez-lui des capteurs, des textes ou l'heure avec « Modifier »."
+                   Text="{l:T 'Panneau vide : ajoutez-lui des capteurs, des textes ou l\'heure avec « Modifier ».'}"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />

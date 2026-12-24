@@ -13,7 +13,7 @@
 
     <Product>PC Sensor Studio</Product>
     <Company>PC Sensor Studio</Company>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <!-- Les projets de test ne sont pas documentés et ne sont jamais empaquetés. -->

@@ -1,6 +1,7 @@
 <UserControl x:Class="PcSensorStudio.App.Sensors.SensorsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PcSensorStudio.App.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:PcSensorStudio.App.Sensors"
@@ -21,7 +22,7 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
       <TextBox Style="{StaticResource SearchBox}"
-               Tag="Rechercher un capteur, un composant, une unité…"
+               Tag="{l:T 'Rechercher un capteur, un composant, une unité…'}"
                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
       <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
         <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Summary}" />
@@ -74,7 +75,7 @@
         <TextBlock Style="{StaticResource IconText}" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
         <StackPanel Grid.Column="1" Margin="12,0,0,0">
           <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}">
-            <Run Text="Valeurs non actualisées — " /><Run Text="{Binding StatusMessage, Mode=OneWay}" />
+            <Run Text="{l:T 'Valeurs non actualisées — '}" /><Run Text="{Binding StatusMessage, Mode=OneWay}" />
           </TextBlock>
           <TextBlock Style="{StaticResource BodyText}"
                      Text="{Binding StatusDetail}"
@@ -93,7 +94,7 @@
 
       <Border Style="{StaticResource GlassCard}">
         <DockPanel>
-          <TextBlock Margin="16,14,16,8" DockPanel.Dock="Top" Style="{StaticResource SectionTitleText}" Text="Composants" />
+          <TextBlock Margin="16,14,16,8" DockPanel.Dock="Top" Style="{StaticResource SectionTitleText}" Text="{l:T 'Composants'}" />
           <ListBox Margin="0,0,0,8"
                    ItemContainerStyle="{StaticResource RoundedListItem}"
                    ItemsSource="{Binding Devices}"
@@ -150,11 +151,11 @@
                 <ColumnDefinition Width="86" />
                 <ColumnDefinition Width="40" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="1" Style="{StaticResource ColumnHeaderText}" Text="CAPTEUR" />
-              <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="VALEUR" />
-              <TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="MIN" />
-              <TextBlock Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="MAX" />
-              <TextBlock Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="MOYENNE" />
+              <TextBlock Grid.Column="1" Style="{StaticResource ColumnHeaderText}" Text="{l:T 'CAPTEUR'}" />
+              <TextBlock Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="{l:T 'VALEUR'}" />
+              <TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="{l:T 'MIN'}" />
+              <TextBlock Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="{l:T 'MAX'}" />
+              <TextBlock Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderText}" Text="{l:T 'MOYENNE'}" />
             </Grid>
           </Border>
           <Rectangle Height="1" Margin="16,0" DockPanel.Dock="Top" Fill="{DynamicResource DividerBrush}" />
@@ -220,12 +221,12 @@
                     <Button x:Name="AddButton"
                             Grid.Column="6"
                             HorizontalAlignment="Right"
-                            AutomationProperties.Name="{Binding Label, StringFormat='Ajouter {0} à un widget'}"
+                            AutomationProperties.Name="{Binding Label, StringFormat={l:T 'Ajouter {0} à un widget'}}"
                             Click="OnAddToWidgetClick"
                             Content="&#xE710;"
                             Opacity="0"
                             Style="{StaticResource IconButton}"
-                            ToolTip="Ajouter à un widget" />
+                            ToolTip="{l:T 'Ajouter à un widget'}" />
                   </Grid>
                   <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
@@ -264,7 +265,7 @@
         <TextBlock Margin="0,14,0,0"
                    Style="{StaticResource BodyText}"
                    Foreground="{DynamicResource TextTertiaryBrush}"
-                   Text="Aucune valeur n'est inventée : les capteurs s'afficheront dès que HWiNFO partagera ses données." />
+                   Text="{l:T 'Aucune valeur n\'est inventée : les capteurs s\'afficheront dès que HWiNFO partagera ses données.'}" />
       </StackPanel>
     </Border>
   </Grid>

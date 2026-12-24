@@ -8,7 +8,7 @@ namespace PcSensorStudio.Core.Configuration;
 /// </summary>
 public sealed record CustomTheme
 {
-    public const string DefaultName = "Mon thème";
+    public static string DefaultName => L.T("Mon thème");
 
     /// <summary>Contraste minimal conseillé entre le texte et son fond (recommandation WCAG AA).</summary>
     public const double MinContrast = 4.5;

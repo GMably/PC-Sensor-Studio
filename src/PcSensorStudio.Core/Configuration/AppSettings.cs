@@ -22,6 +22,12 @@ public sealed record AppSettings
     /// <summary>Nombre maximal de polices ajoutées.</summary>
     public const int MaxAddedFonts = 100;
 
+    /// <summary>Langue de l'application (« en », « de »…). Vide : celle de Windows.</summary>
+    public string? Language { get; init; }
+
+    /// <summary>Langue des noms donnés par l'application aux widgets enregistrés. Vide : français (versions 1.0).</summary>
+    public string? WidgetsLanguage { get; init; }
+
     /// <summary>Thème visuel.</summary>
     public AppTheme Theme { get; init; } = AppTheme.Dark;
 
@@ -58,6 +64,8 @@ public sealed record AppSettings
         var active = themes.FirstOrDefault(t => t.Id == ActiveCustomTheme);
         return this with
         {
+            Language = L.IsKnown(Language) ? Language : null,
+            WidgetsLanguage = L.IsKnown(WidgetsLanguage) ? WidgetsLanguage : null,
             Theme = active?.Base ?? (Enum.IsDefined(Theme) ? Theme : AppTheme.Dark),
             CustomThemes = themes,
             ActiveCustomTheme = active?.Id,

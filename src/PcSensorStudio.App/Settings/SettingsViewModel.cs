@@ -20,7 +20,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     private readonly StartupRegistration _startup;
     private StartupState _startupState;
 
-    public SettingsViewModel(SensorHub hub, SettingsService settings, StartupRegistration startup)
+    public SettingsViewModel(SensorHub hub, SettingsService settings, StartupRegistration startup, Action<string?> changeLanguage)
     {
         _hub = hub;
         _settings = settings;
@@ -29,6 +29,11 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
         IntervalOptions = IntervalChoicesMs
             .Select(ms => new IntervalOption(ms, ms == settings.Current.RefreshIntervalMs, OnIntervalSelected))
+            .ToList();
+
+        LanguageOptions = L.Languages
+            .Select(l => new LanguageOption(l.Code, l.Name, l.Code == settings.Current.Language, changeLanguage))
+            .Prepend(new LanguageOption(null, L.T("Celle de Windows"), settings.Current.Language is null, changeLanguage))
             .ToList();
 
         OpenSettingsFolderCommand = new RelayCommand(() => OpenFolder(Path.GetDirectoryName(_settings.FilePath)));
@@ -61,6 +66,9 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public void Dispose() => _hub.PropertyChanged -= OnHubPropertyChanged;
 
     private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Refresh();
+
+    /// <summary>Celle de Windows, puis chaque langue sous son propre nom.</summary>
+    public IReadOnlyList<LanguageOption> LanguageOptions { get; }
 
     public IReadOnlyList<IntervalOption> IntervalOptions { get; }
 
@@ -136,6 +144,26 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             AppLog.Error($"Ouverture du dossier impossible : {folder}", ex);
+        }
+    }
+}
+
+/// <summary>Choix de langue (<paramref name="code"/> vide : celle de Windows).</summary>
+public sealed class LanguageOption(string? code, string label, bool isSelected, Action<string?> onSelected) : ObservableObject
+{
+    private bool _isSelected = isSelected;
+
+    public string Label { get; } = label;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (SetProperty(ref _isSelected, value) && value)
+            {
+                onSelected(code);
+            }
         }
     }
 }

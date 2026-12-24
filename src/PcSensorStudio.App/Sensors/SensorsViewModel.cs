@@ -61,9 +61,9 @@ public sealed class SensorsViewModel : ObservableObject, IDisposable
 
         var actions = new List<WidgetAction>
         {
-            new("Nouvelle jauge", "\uEC48", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Gauge))),
-            new("Nouveau widget texte", "\uE8D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Text))),
-            new("Nouvelle courbe", "\uE9D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Graph))),
+            new(L.T("Nouvelle jauge"), "\uEC48", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Gauge))),
+            new(L.T("Nouveau widget texte"), "\uE8D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Text))),
+            new(L.T("Nouvelle courbe"), "\uE9D2", () => _widgets.Add(WidgetFactory.CreateForReading(snapshot, reading, WidgetKind.Graph))),
         };
 
         foreach (var widget in _widgets.Widgets.Where(w => w.Definition.Kind is not (WidgetKind.Gauge or WidgetKind.Backdrop or WidgetKind.Volume)))
@@ -75,7 +75,7 @@ public sealed class SensorsViewModel : ObservableObject, IDisposable
                 widgetItem = widgetItem with { Display = reading.Unit is "%" or "°C" ? WidgetItemDisplay.Bar : WidgetItemDisplay.Value };
             }
 
-            actions.Add(new($"Ajouter à « {widget.Name} »", "\uE710", () => _widgets.AddItem(id, widgetItem)));
+            actions.Add(new(L.T("Ajouter à « {0} »", widget.Name), "\uE710", () => _widgets.AddItem(id, widgetItem)));
         }
 
         return actions;
@@ -228,9 +228,7 @@ public sealed class SensorsViewModel : ObservableObject, IDisposable
         ApplyGrouping();
         RefreshFilter();
 
-        Summary = string.Create(
-            CultureInfo.CurrentCulture,
-            $"{_items.Count} relevés · {snapshot.Devices.Count} composants");
+        Summary = L.T("{0} relevés · {1} composants", _items.Count, snapshot.Devices.Count);
     }
 
     private void OnCategorySelected(CategoryFilter filter)
@@ -262,7 +260,7 @@ public sealed class SensorsViewModel : ObservableObject, IDisposable
     private void RefreshFilter()
     {
         _view.Refresh();
-        VisibleSummary = string.Create(CultureInfo.CurrentCulture, $"{_view.Count} affichés");
+        VisibleSummary = L.T("{0} affichés", _view.Count);
     }
 
     private bool Matches(object item)

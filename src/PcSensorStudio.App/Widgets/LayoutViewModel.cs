@@ -67,17 +67,17 @@ public sealed class LayoutViewModel : ObservableObject, IDisposable
     }
 
     public string HiddenNotice => _manager.AreHidden
-        ? "Les widgets sont actuellement masqués : ils n'apparaissent pas sur le plan."
+        ? L.T("Les widgets sont actuellement masqués : ils n'apparaissent pas sur le plan.")
         : string.Empty;
 
     /// <summary>Widgets dont l'écran est débranché, affichés en attendant sur l'écran principal.</summary>
     public string ProvisionalNotice => _manager.ProvisionalCount switch
     {
         0 => string.Empty,
-        1 => "1 widget attend son écran (débranché) : il est affiché provisoirement sur l'écran principal et "
-            + "retournera à sa place dès que l'écran sera rebranché. Déplacez-le pour lui donner une nouvelle place.",
-        var n => $"{n} widgets attendent leur écran (débranché) : ils sont affichés provisoirement sur l'écran principal "
-            + "et retourneront à leur place dès que l'écran sera rebranché. Déplacez-les pour leur donner une nouvelle place.",
+        1 => L.T("1 widget attend son écran (débranché) : il est affiché provisoirement sur l'écran principal et retournera à sa place dès que l'écran sera rebranché. Déplacez-le pour lui donner une nouvelle place."),
+        var n => L.T(
+            "{0} widgets attendent leur écran (débranché) : ils sont affichés provisoirement sur l'écran principal et retourneront à leur place dès que l'écran sera rebranché. Déplacez-les pour leur donner une nouvelle place.",
+            n),
     };
 
     public ICommand BringAllToPrimaryCommand { get; }
@@ -127,7 +127,7 @@ public sealed class LayoutViewModel : ObservableObject, IDisposable
         Monitors = ordered
             .Select((m, i) => ToBox(
                 m.Monitor,
-                (m.Flags & NativeMethods.MonitorInfoPrimary) != 0 ? $"Écran {i + 1} · principal" : $"Écran {i + 1}",
+                (m.Flags & NativeMethods.MonitorInfoPrimary) != 0 ? L.T("Écran {0} · principal", i + 1) : L.T("Écran {0}", i + 1),
                 string.Create(CultureInfo.CurrentCulture, $"{m.Monitor.Width} × {m.Monitor.Height}")))
             .ToList();
 

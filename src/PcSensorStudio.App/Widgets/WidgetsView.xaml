@@ -1,6 +1,7 @@
 <UserControl x:Class="PcSensorStudio.App.Widgets.WidgetsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PcSensorStudio.App.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:PcSensorStudio.App.Widgets"
@@ -13,13 +14,13 @@
         <DockPanel>
           <Button Margin="0,14,0,0"
                   HorizontalAlignment="Left"
-                  AutomationProperties.Name="{Binding Title, StringFormat='Ajouter : {0}'}"
+                  AutomationProperties.Name="{Binding Title, StringFormat={l:T 'Ajouter : {0}'}}"
                   Command="{Binding AddCommand}"
                   DockPanel.Dock="Bottom"
                   Style="{StaticResource AccentButton}">
             <StackPanel Orientation="Horizontal">
               <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE710;" />
-              <TextBlock Text="Ajouter" />
+              <TextBlock Text="{l:T 'Ajouter'}" />
             </StackPanel>
           </Button>
           <StackPanel>
@@ -66,28 +67,28 @@
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <StackPanel>
-            <CheckBox Content="Mode édition" FontWeight="SemiBold" IsChecked="{Binding IsEditMode, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <CheckBox Content="{l:T 'Mode édition'}" FontWeight="SemiBold" IsChecked="{Binding IsEditMode, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
             <TextBlock Margin="50,4,0,0"
                        Style="{StaticResource BodyText}"
-                       Text="Faites glisser un widget pour le déplacer, tirez le rond de son coin pour changer sa taille (ou Ctrl + molette). Clic droit pour ses options." />
+                       Text="{l:T 'Faites glisser un widget pour le déplacer, tirez le rond de son coin pour changer sa taille (ou Ctrl + molette). Clic droit pour ses options.'}" />
           </StackPanel>
           <StackPanel Grid.Column="2">
-            <CheckBox Content="Masquer tous les widgets" FontWeight="SemiBold" IsChecked="{Binding AreHidden, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <CheckBox Content="{l:T 'Masquer tous les widgets'}" FontWeight="SemiBold" IsChecked="{Binding AreHidden, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
             <TextBlock Margin="50,4,0,0"
                        Style="{StaticResource BodyText}"
-                       Text="Cache temporairement les widgets, sans rien perdre : ils réapparaissent au même endroit." />
+                       Text="{l:T 'Cache temporairement les widgets, sans rien perdre : ils réapparaissent au même endroit.'}" />
           </StackPanel>
           <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,16,0,0">
-            <CheckBox Content="Simuler les capteurs" FontWeight="SemiBold" IsChecked="{Binding IsSimulating, Mode=TwoWay}" IsEnabled="{Binding CanSimulate}" Style="{StaticResource SwitchToggle}" />
+            <CheckBox Content="{l:T 'Simuler les capteurs'}" FontWeight="SemiBold" IsChecked="{Binding IsSimulating, Mode=TwoWay}" IsEnabled="{Binding CanSimulate}" Style="{StaticResource SwitchToggle}" />
             <TextBlock Margin="50,4,0,0"
                        Style="{StaticResource BodyText}"
-                       Text="Des valeurs inventées font bouger tous les widgets, au rythme d'actualisation choisi dans Paramètres, pour régler leurs courbes sans lancer de jeu. Un petit triangle rappelle qu'elles sont fausses. Désactivez-le pour revoir les vraies." />
+                       Text="{l:T 'Des valeurs inventées font bouger tous les widgets, au rythme d\'actualisation choisi dans Paramètres, pour régler leurs courbes sans lancer de jeu. Un petit triangle rappelle qu\'elles sont fausses. Désactivez-le pour revoir les vraies.'}" />
           </StackPanel>
         </Grid>
       </Border>
 
       <!-- Catalogue -->
-      <TextBlock Margin="2,22,0,10" Style="{StaticResource SectionTitleText}" Text="Ajouter un widget" />
+      <TextBlock Margin="2,22,0,10" Style="{StaticResource SectionTitleText}" Text="{l:T 'Ajouter un widget'}" />
       <ItemsControl ItemTemplate="{StaticResource CatalogCard}" ItemsSource="{Binding Catalog}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -97,10 +98,10 @@
       </ItemsControl>
 
       <!-- Panneaux -->
-      <TextBlock Margin="2,14,0,0" Style="{StaticResource SectionTitleText}" Text="Ajouter un panneau" />
+      <TextBlock Margin="2,14,0,0" Style="{StaticResource SectionTitleText}" Text="{l:T 'Ajouter un panneau'}" />
       <TextBlock Margin="2,4,0,10"
                  Style="{StaticResource BodyText}"
-                 Text="Un panneau réunit plusieurs capteurs, que vous placez où vous voulez. Il n'a pas de fond : ajoutez un « Fond » et étirez-le derrière vos panneaux." />
+                 Text="{l:T 'Un panneau réunit plusieurs capteurs, que vous placez où vous voulez. Il n\'a pas de fond : ajoutez un « Fond » et étirez-le derrière vos panneaux.'}" />
       <ItemsControl ItemTemplate="{StaticResource CatalogCard}" ItemsSource="{Binding PanelCatalog}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -111,7 +112,7 @@
 
       <!-- Mes widgets -->
       <StackPanel Margin="2,22,0,10" Orientation="Horizontal">
-        <TextBlock Style="{StaticResource SectionTitleText}" Text="Mes widgets" />
+        <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Mes widgets'}" />
         <TextBlock Margin="10,0,0,0" VerticalAlignment="Bottom" Style="{StaticResource BodyText}" Text="{Binding CountText}" />
       </StackPanel>
 
@@ -119,7 +120,7 @@
         <Grid>
           <TextBlock Margin="14,16"
                      Style="{StaticResource BodyText}"
-                     Text="Aucun widget pour l'instant. Ajoutez-en un depuis le catalogue ci-dessus : il apparaîtra sur votre écran principal."
+                     Text="{l:T 'Aucun widget pour l\'instant. Ajoutez-en un depuis le catalogue ci-dessus : il apparaîtra sur votre écran principal.'}"
                      Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
           <ItemsControl x:Name="EntryList" ItemsSource="{Binding Entries}" Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisibility}}">
             <ItemsControl.ItemTemplate>
@@ -139,14 +140,14 @@
                             Height="26"
                             Margin="0,-2,6,0"
                             VerticalAlignment="Top"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Déplacer {0} dans la liste'}"
+                            AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Déplacer {0} dans la liste'}}"
                             Content="&#xE76F;"
                             Cursor="SizeNS"
                             Foreground="{DynamicResource TextTertiaryBrush}"
                             KeyDown="OnHandleKeyDown"
                             PreviewMouseLeftButtonDown="OnHandlePressed"
                             Style="{StaticResource IconButton}"
-                            ToolTip="Tirer pour changer l'ordre (ou flèches haut et bas du clavier)" />
+                            ToolTip="{l:T 'Tirer pour changer l\'ordre (ou flèches haut et bas du clavier)'}" />
                     <TextBlock Grid.Column="1"
                                Margin="0,2,14,0"
                                VerticalAlignment="Top"
@@ -175,12 +176,12 @@
                                 <Button Width="22"
                                         Height="22"
                                         Margin="4,0,0,0"
-                                        AutomationProperties.Name="{Binding Label, StringFormat='Retirer {0}'}"
+                                        AutomationProperties.Name="{Binding Label, StringFormat={l:T 'Retirer {0}'}}"
                                         Command="{Binding RemoveCommand}"
                                         Content="&#xE711;"
                                         FontSize="9"
                                         Style="{StaticResource IconButton}"
-                                        ToolTip="Retirer du widget" />
+                                        ToolTip="{l:T 'Retirer du widget'}" />
                               </StackPanel>
                             </Border>
                           </DataTemplate>
@@ -190,30 +191,30 @@
                     <CheckBox Grid.Column="3"
                               Margin="16,2,8,0"
                               VerticalAlignment="Top"
-                              AutomationProperties.Name="{Binding Name, StringFormat='Afficher {0}'}"
-                              Content="Affiché"
+                              AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Afficher {0}'}}"
+                              Content="{l:T 'Affiché'}"
                               FontSize="12.5"
                               IsChecked="{Binding IsVisible, Mode=TwoWay}"
                               Style="{StaticResource SwitchToggle}" />
                     <Button Grid.Column="4"
                             Margin="4,-4,0,0"
                             VerticalAlignment="Top"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Modifier {0}'}"
+                            AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Modifier {0}'}}"
                             Command="{Binding EditCommand}"
                             Style="{StaticResource SubtleButton}">
                       <StackPanel Orientation="Horizontal">
                         <TextBlock Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="12" Text="&#xE70F;" />
-                        <TextBlock Text="Modifier" />
+                        <TextBlock Text="{l:T 'Modifier'}" />
                       </StackPanel>
                     </Button>
                     <Button Grid.Column="5"
                             Margin="4,-2,0,0"
                             VerticalAlignment="Top"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Options de {0}'}"
+                            AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Options de {0}'}}"
                             Click="OnOptionsClick"
                             Content="&#xE712;"
                             Style="{StaticResource IconButton}"
-                            ToolTip="Options du widget" />
+                            ToolTip="{l:T 'Options du widget'}" />
                   </Grid>
                 </Border>
                 <DataTemplate.Triggers>
@@ -233,7 +234,7 @@
       <TextBlock Margin="2,0,0,24"
                  Style="{StaticResource BodyText}"
                  Foreground="{DynamicResource TextTertiaryBrush}"
-                 Text="Pour changer l'ordre de la liste : tirez la poignée au début d'une ligne. Pour choisir les capteurs, les couleurs ou la police d'un widget : bouton « Modifier ». Depuis la section Capteurs, le bouton « + » au bout d'une ligne ajoute aussi ce capteur à un widget." />
+                 Text="{l:T 'Pour changer l\'ordre de la liste : tirez la poignée au début d\'une ligne. Pour choisir les capteurs, les couleurs ou la police d\'un widget : bouton « Modifier ». Depuis la section Capteurs, le bouton « + » au bout d\'une ligne ajoute aussi ce capteur à un widget.'}" />
     </StackPanel>
   </ScrollViewer>
   </Grid>

@@ -26,7 +26,7 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
         Options = FontLibrary.Options(DefaultTitle);
     }
 
-    private const string DefaultTitle = "Segoe UI Variable (par défaut)";
+    private static string DefaultTitle => L.T("Segoe UI Variable (par défaut)");
 
     public IReadOnlyList<FontOption> Options { get; private set; }
 
@@ -103,7 +103,7 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
         catch (FontImportException ex)
         {
             AppLog.Error("Ajout de police refusé.", ex);
-            AppDialog.TryShowError("Cette police n'a pas pu être ajoutée", ex.Message);
+            AppDialog.TryShowError(L.T("Cette police n'a pas pu être ajoutée"), ex.Message);
         }
     }
 
@@ -111,8 +111,8 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Ajouter une police",
-            Filter = "Polices (*.ttf;*.otf;*.ttc)|*.ttf;*.otf;*.ttc",
+            Title = L.T("Ajouter une police"),
+            Filter = L.T("Polices") + " (*.ttf;*.otf;*.ttc)|*.ttf;*.otf;*.ttc",
             CheckFileExists = true,
             Multiselect = true,
         };
@@ -139,9 +139,9 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
     {
         if (FontLibrary.AppFont is { } name
             && await AppDialog.ConfirmAsync(
-                $"Retirer la police « {name} » ?",
-                "Les textes qui l'utilisent reprendront la police par défaut. Une police installée dans Windows y reste.",
-                "Retirer",
+                L.T("Retirer la police « {0} » ?", name),
+                L.T("Les textes qui l'utilisent reprendront la police par défaut. Une police installée dans Windows y reste."),
+                L.T("Retirer"),
                 isDanger: true))
         {
             FontLibrary.Remove(name);

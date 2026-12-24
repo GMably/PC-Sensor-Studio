@@ -166,7 +166,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         FontLibrary.Changed += OnFontsChanged;
         foreach (var definition in _store.Load())
         {
-            Widgets.Add(CreateViewModel(definition));
+            Widgets.Add(CreateViewModel(TranslateNames(definition)));
         }
 
         if (_store.LastLoadProblem is { } problem)
@@ -176,7 +176,40 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
 
         AppLog.Info($"{Widgets.Count} widget(s) chargé(s).");
         SyncWindows();
+        KeepNamesLanguage();
         ScheduleClock();
+    }
+
+    /// <summary>La langue de l'application a changé : les widgets sont refaits au même endroit, leurs courbes sont gardées.</summary>
+    public void ApplyLanguage()
+    {
+        foreach (var id in _windows.Keys.ToList())
+        {
+            CloseWindow(id);
+        }
+
+        for (var i = 0; i < Widgets.Count; i++)
+        {
+            Widgets[i] = CreateViewModel(TranslateNames(Widgets[i].Definition));
+        }
+
+        SyncWindows();
+        KeepNamesLanguage();
+        WidgetsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Traduit les noms donnés par l'application ; ceux écrits par l'utilisateur ne changent pas.</summary>
+    private WidgetDefinition TranslateNames(WidgetDefinition definition) =>
+        DefaultTexts.Translate(definition, _settings.Current.WidgetsLanguage ?? L.SourceLanguage, L.Current);
+
+    /// <summary>Enregistre les noms traduits, avec leur langue.</summary>
+    private void KeepNamesLanguage()
+    {
+        if ((_settings.Current.WidgetsLanguage ?? L.SourceLanguage) != L.Current)
+        {
+            SaveNow();
+            _settings.Update(s => s with { WidgetsLanguage = L.Current });
+        }
     }
 
     public WidgetViewModel? Find(Guid id) => Widgets.FirstOrDefault(w => w.Id == id);
@@ -308,7 +341,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     {
         if (Find(id) is { } widget)
         {
-            Add(widget.Definition with { Id = Guid.NewGuid(), Name = $"{widget.Name} (copie)", Left = null, Top = null });
+            Add(widget.Definition with { Id = Guid.NewGuid(), Name = L.T("{0} (copie)", widget.Name), Left = null, Top = null });
         }
     }
 

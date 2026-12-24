@@ -38,9 +38,9 @@ public static class PanelFactory
         PanelTemplate.Gpu => Panel("GPU", GpuItems(snapshot)),
         PanelTemplate.Ram => Panel("RAM", RamItems(snapshot)),
         PanelTemplate.Vram => Panel("vRAM", VramItems(snapshot)),
-        PanelTemplate.DateTime => Panel("Date et heure", DateItems()) with { Width = 240, Height = 132 },
-        PanelTemplate.Backdrop => new WidgetDefinition { Kind = WidgetKind.Backdrop, Name = "Fond", Width = 480, Height = 260 },
-        _ => Panel("Panneau", []),
+        PanelTemplate.DateTime => Panel(L.T("Date et heure"), DateItems()) with { Width = 240, Height = 132 },
+        PanelTemplate.Backdrop => new WidgetDefinition { Kind = WidgetKind.Backdrop, Name = L.T("Fond"), Width = 480, Height = 260 },
+        _ => Panel(L.T("Panneau"), []),
     };
 
     private static WidgetDefinition Panel(string name, IEnumerable<WidgetItem?> items) => new()
@@ -101,7 +101,7 @@ public static class PanelFactory
             .ToList();
         for (var i = 0; i < modules.Count; i++)
         {
-            yield return WidgetItemFactory.FromReading(snapshot, modules[i], $"Temp. RAM {i + 1}") with
+            yield return WidgetItemFactory.FromReading(snapshot, modules[i], L.T("Temp. RAM {0}", i + 1)) with
             {
                 Panel = new PanelElement
                 {
@@ -128,7 +128,7 @@ public static class PanelFactory
     private static IEnumerable<WidgetItem?> DateItems() =>
     [
         Clock("dddd", 4, 30, bold: true, PanelTone.Primary),
-        Clock("d MMMM yyyy", 47, 16, bold: false, PanelTone.Secondary),
+        Clock(L.T("d MMMM yyyy"), 47, 16, bold: false, PanelTone.Secondary),
         Clock("HH:mm", 74, 34, bold: true, PanelTone.Primary),
     ];
 

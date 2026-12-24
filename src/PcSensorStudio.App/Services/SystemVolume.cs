@@ -44,9 +44,9 @@ public sealed class SystemVolume : ObservableObject
     /// <summary>Niveau entre 0 et 1.</summary>
     public double Level => _level;
 
-    public string Text => !_isAvailable ? "Aucune sortie audio"
-        : _isMuted ? "Son coupé"
-        : string.Create(CultureInfo.CurrentCulture, $"Volume  {VolumeLevel.Percent(_level)}");
+    public string Text => !_isAvailable ? L.T("Aucune sortie audio")
+        : _isMuted ? L.T("Son coupé")
+        : L.T("Volume  {0}", VolumeLevel.Percent(_level));
 
     /// <summary>Haut-parleur barré, ou avec plus ou moins d'ondes selon le niveau.</summary>
     public string Glyph => _isMuted ? "\uE74F" : VolumeLevel.Percent(_level) switch
@@ -57,7 +57,7 @@ public sealed class SystemVolume : ObservableObject
         _ => "\uE995",
     };
 
-    public string MuteText => _isMuted ? "Remettre le son" : "Couper le son";
+    public string MuteText => _isMuted ? L.T("Remettre le son") : L.T("Couper le son");
 
     /// <summary>Monte ou baisse le volume de quelques points. Monter remet aussi le son s'il est coupé.</summary>
     public void Step(int steps)

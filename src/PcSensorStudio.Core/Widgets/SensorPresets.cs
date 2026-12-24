@@ -77,7 +77,10 @@ public static class SensorPresets
     };
 
     /// <summary>Libellé court proposé pour l'affichage dans un widget.</summary>
-    public static string ShortLabel(SensorPreset preset) => preset switch
+    public static string ShortLabel(SensorPreset preset) => L.T(FrenchLabel(preset));
+
+    /// <summary>Ce libellé en français, clé de ses traductions.</summary>
+    internal static string FrenchLabel(SensorPreset preset) => preset switch
     {
         SensorPreset.CpuUsage => "CPU",
         SensorPreset.CpuTemperature => "Temp. CPU",

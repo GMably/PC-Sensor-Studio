@@ -104,7 +104,7 @@ public static class FontLibrary
     {
         if (!HasLetters(new FontFamily(Escape(name))))
         {
-            throw new FontImportException($"« {name} » ne contient que des symboles : les textes seraient illisibles.");
+            throw new FontImportException(L.T("« {0} » ne contient que des symboles : les textes seraient illisibles.", name));
         }
 
         if (!IsAdded(name))
@@ -139,7 +139,7 @@ public static class FontLibrary
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new FontImportException($"Copie impossible : {ex.Message}", ex);
+            throw new FontImportException(L.T("Copie impossible : {0}", ex.Message), ex);
         }
     }
 
@@ -196,12 +196,12 @@ public static class FontLibrary
         var fileName = Path.GetFileName(path);
         if (!Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
         {
-            throw new FontImportException($"« {fileName} » n'est pas un fichier de police (.ttf, .otf ou .ttc).");
+            throw new FontImportException(L.T("« {0} » n'est pas un fichier de police (.ttf, .otf ou .ttc).", fileName));
         }
 
         if (new FileInfo(path).Length > MaxFileSize)
         {
-            throw new FontImportException($"« {fileName} » est trop volumineux pour une police.");
+            throw new FontImportException(L.T("« {0} » est trop volumineux pour une police.", fileName));
         }
 
         var folder = CopyToNewFolder([path]);
@@ -211,16 +211,16 @@ public static class FontLibrary
             var name = family?.Source.Split('#', 2).ElementAtOrDefault(1);
             if (family is null || string.IsNullOrWhiteSpace(name))
             {
-                throw new FontImportException($"« {fileName} » est illisible ou abîmé.");
+                throw new FontImportException(L.T("« {0} » est illisible ou abîmé.", fileName));
             }
 
             return HasLetters(family)
                 ? name
-                : throw new FontImportException($"« {name} » ne contient que des symboles : les textes seraient illisibles.");
+                : throw new FontImportException(L.T("« {0} » ne contient que des symboles : les textes seraient illisibles.", name));
         }
         catch (Exception ex) when (ex is NotSupportedException or ArgumentException or FormatException)
         {
-            throw new FontImportException($"« {fileName} » est illisible ou abîmé.", ex);
+            throw new FontImportException(L.T("« {0} » est illisible ou abîmé.", fileName), ex);
         }
     }
 

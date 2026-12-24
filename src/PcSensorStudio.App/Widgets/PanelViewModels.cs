@@ -206,6 +206,9 @@ public sealed class PanelElementViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
+    /// <summary>Heure ou date.</summary>
+    public bool IsClock => Item.Kind == WidgetItemKind.Clock;
+
     internal void UpdateClock(DateTime now)
     {
         if (Item.Kind == WidgetItemKind.Clock)
@@ -236,7 +239,7 @@ public sealed class PanelElementViewModel : ObservableObject
         Text = Item.Kind switch
         {
             WidgetItemKind.Clock => PanelText.ForClock(Layout, now, culture),
-            WidgetItemKind.Text => Item.Label ?? "Texte",
+            WidgetItemKind.Text => Item.Label ?? L.T("Texte"),
             _ => PanelText.ForSensor(Layout, Value is { IsAvailable: true, Reading: { } reading } ? reading.Value : null, Value?.Reading?.Unit ?? string.Empty, culture),
         };
     }

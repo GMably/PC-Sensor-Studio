@@ -1,6 +1,7 @@
 <Window x:Class="PcSensorStudio.App.Widgets.WidgetWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:PcSensorStudio.App.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:w="clr-namespace:PcSensorStudio.App.Widgets"
@@ -67,7 +68,7 @@
              HorizontalAlignment="Right"
              VerticalAlignment="Bottom"
              Cursor="SizeNWSE"
-             ToolTip="Tirer pour changer la taille"
+             ToolTip="{l:T 'Tirer pour changer la taille'}"
              Visibility="{Binding CanResize, Converter={StaticResource BoolToVisibility}}">
         <Thumb.Template>
           <ControlTemplate TargetType="Thumb">

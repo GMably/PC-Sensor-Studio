@@ -12,4 +12,9 @@
     <ProjectReference Include="..\PcSensorStudio.Core\PcSensorStudio.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- L.T("…") : textes traduits, disponibles partout. -->
+    <Using Include="PcSensorStudio.Core.Localization" />
+  </ItemGroup>
+
 </Project>
