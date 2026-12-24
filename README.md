@@ -23,7 +23,7 @@ sensors.
 - **Custom**: a value, a bar or a graph for each sensor.
 
 Every widget can be moved and resized with the mouse, locked, kept on the desktop or above other windows, and set to let
-clicks through.
+clicks through. The **Layout** page shows a map of your screens, where you move widgets one by one or as a whole block.
 
 ### An editor you use with the mouse
 

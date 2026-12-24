@@ -1,8 +1,17 @@
-More sensors read by the app itself: processor cores, drive speeds and SSD health. / Plus de capteurs lus par l'application elle-même : cœurs du processeur, débits des disques et santé des SSD.
+Move your widgets on a map of your screens, one by one or as a whole block. / Déplacez vos widgets sur un plan de vos écrans, un par un ou en bloc.
 
 ## English
 
-**What's new in 2.1**
+**What's new in 2.2**
+
+- **Layout** is now an interactive map: drag a widget on it and it moves on your desktop at the same time.
+- A background moves with everything placed on it. Turn off **Move the whole block** to move a single widget.
+- One-click placement in the corners or the center, move to another screen, arrow keys for fine adjustments, and undo.
+- **Add a panel** is simpler: empty panel, background, or date and time. New panels now come with a background. The ready-made
+  processor, graphics card and memory panels are no longer offered; the ones you already have are kept.
+- "Delete this widget" is shown in red in the right-click menu.
+
+**New in 2.1**
 
 - Processor: clock speed of each thread, power of each core, effective clock and utility.
 - Drives: activity, read and write speeds, totals since startup and extra temperatures.
@@ -25,7 +34,7 @@ More sensors read by the app itself: processor cores, drive speeds and SSD healt
 
 **Install**
 
-1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.1.0.exe**
+1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.2.0.exe**
    below, then open it (the installer itself is in French).
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the installer does not have a
    paid signature, so Windows does not know who made it.
@@ -35,6 +44,15 @@ You need Windows 11 (64-bit); HWiNFO64 is optional.
 An installed version is updated: your settings, widgets and profiles are kept.
 
 ## Français
+
+**Nouveautés de la 2.2**
+
+- **Disposition** devient un plan interactif : faites glisser un widget dessus, il bouge en même temps sur votre bureau.
+- Un fond se déplace avec tout ce qui est posé dessus. Désactivez **Déplacer le bloc entier** pour bouger un seul widget.
+- Placement en un clic dans les coins ou au centre, passage à un autre écran, flèches du clavier pour régler finement, annulation.
+- **Ajouter un panneau** est plus simple : panneau vide, fond, ou date et heure. Les nouveaux panneaux ont maintenant un fond. Les
+  panneaux tout prêts du processeur, de la carte graphique et de la mémoire ne sont plus proposés ; ceux que vous avez déjà restent.
+- « Supprimer ce widget » s'affiche en rouge dans le menu du clic droit.
 
 **Nouveautés de la 2.1**
 
@@ -62,7 +80,7 @@ An installed version is updated: your settings, widgets and profiles are kept.
 **Installer**
 
 1. Depuis la version 1.2.0 ou plus récente : **Paramètres › Mise à jour** dans l'application. Sinon, téléchargez
-   **PC-Sensor-Studio-Setup-2.1.0.exe** ci-dessous, puis ouvrez-le.
+   **PC-Sensor-Studio-Setup-2.2.0.exe** ci-dessous, puis ouvrez-le.
 2. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur
    **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
 3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire, et .NET est inclus.
