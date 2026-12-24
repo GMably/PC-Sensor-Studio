@@ -4,7 +4,12 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
-  <!-- Tests uniquement. Le code de l'application n'utilise aucun paquet externe à ce stade. -->
+  <!-- Lecture des capteurs (MPL-2.0). Avant de changer de version : vérifier que les libellés et identifiants n'ont pas changé. -->
+  <ItemGroup>
+    <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+  <!-- Tests uniquement. -->
   <ItemGroup>
     <PackageVersion Include="coverlet.collector" Version="6.0.4" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

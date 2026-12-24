@@ -9,12 +9,17 @@
   <Folder Name="/src/">
     <Project Path="src/PcSensorStudio.App/PcSensorStudio.App.csproj" />
     <Project Path="src/PcSensorStudio.Core/PcSensorStudio.Core.csproj" />
+    <Project Path="src/PcSensorStudio.Hardware/PcSensorStudio.Hardware.csproj" />
     <Project Path="src/PcSensorStudio.HWiNFO/PcSensorStudio.HWiNFO.csproj" />
     <Project Path="src/PcSensorStudio.Storage/PcSensorStudio.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PcSensorStudio.Core.Tests/PcSensorStudio.Core.Tests.csproj" />
+    <Project Path="tests/PcSensorStudio.Hardware.Tests/PcSensorStudio.Hardware.Tests.csproj" />
     <Project Path="tests/PcSensorStudio.HWiNFO.Tests/PcSensorStudio.HWiNFO.Tests.csproj" />
     <Project Path="tests/PcSensorStudio.Storage.Tests/PcSensorStudio.Storage.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PcSensorStudio.Diagnostic/PcSensorStudio.Diagnostic.csproj" />
   </Folder>
 </Solution>
