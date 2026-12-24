@@ -74,7 +74,9 @@ public static class WidgetMenu
         menu.Items.Add(Item(L.T("Taille d'origine (100 %)"), "\uE9A6", () => Update(d => d with { Scale = 1.0 }), isEnabled: Math.Abs(definition.Scale - 1.0) > 0.001));
         menu.Items.Add(Item(L.T("Dupliquer ce widget"), "\uE8C8", () => manager.Duplicate(id)));
         menu.Items.Add(Item(L.T("Masquer ce widget"), "\uED1A", () => Update(d => d with { IsVisible = false })));
-        menu.Items.Add(Item(L.T("Supprimer ce widget"), "\uE74D", () => Confirm(manager, widget)));
+        var delete = Item(L.T("Supprimer ce widget"), "\uE74D", () => Confirm(manager, widget));
+        delete.SetResourceReference(FrameworkElement.StyleProperty, "DangerMenuItem");
+        menu.Items.Add(delete);
 
         if (OpenMainWindow is { } open)
         {
