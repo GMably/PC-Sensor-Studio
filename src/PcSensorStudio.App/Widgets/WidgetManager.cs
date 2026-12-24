@@ -39,6 +39,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     private bool _areHidden;
     private bool _sensorsSeen;
     private bool _disposed;
+    private bool _isMovingSeveral;
     private HashSet<Guid>? _replaced;
 
     public WidgetManager(JsonWidgetStore store, SensorHub hub, SettingsService settings)
@@ -322,6 +323,45 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
 
         return true;
+    }
+
+    /// <summary>Place réelle des widgets affichés, telle qu'on la voit (sans la marge invisible de leur fenêtre).</summary>
+    internal IReadOnlyList<(WidgetViewModel Widget, PixelRect Frame)> VisibleFrames()
+    {
+        var result = new List<(WidgetViewModel, PixelRect)>();
+        foreach (var widget in Widgets)
+        {
+            if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible && window.Frame() is { } frame)
+            {
+                result.Add((widget, frame));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Déplace plusieurs widgets d'un coup, signalés comme un seul changement. Ceux qui sortiraient des écrans restent en place.</summary>
+    internal void MoveFrames(IReadOnlyList<(Guid Id, int X, int Y)> places)
+    {
+        var monitors = Windowing.NativeMethods.MonitorRects();
+        _isMovingSeveral = true;
+        try
+        {
+            foreach (var (id, x, y) in places)
+            {
+                if (_windows.TryGetValue(id, out var window) && window.Frame() is { } frame
+                    && monitors.Any(m => x < m.Right && x + frame.Width > m.Left && y < m.Bottom && y + frame.Height > m.Top))
+                {
+                    window.MoveFrameTo(x, y);
+                }
+            }
+        }
+        finally
+        {
+            _isMovingSeveral = false;
+        }
+
+        Changed();
     }
 
     /// <summary>Change la place d'un widget dans la liste. Sans effet sur le bureau.</summary>
@@ -782,6 +822,11 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
 
     private void Changed()
     {
+        if (_isMovingSeveral)
+        {
+            return;
+        }
+
         _saveTimer.Stop();
         _saveTimer.Start();
         WidgetsChanged?.Invoke(this, EventArgs.Empty);

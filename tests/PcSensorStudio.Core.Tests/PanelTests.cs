@@ -157,10 +157,15 @@ public class PanelTests
     }
 
     [Fact]
-    public void Without_data_templates_contain_no_invented_sensor()
+    public void New_panels_have_the_same_background_as_other_widgets()
     {
-        Assert.Empty(PanelFactory.Create(PanelTemplate.Cpu, null).Items);
-        Assert.Equal(3, PanelFactory.Create(PanelTemplate.DateTime, null).Items.Count);
+        var empty = PanelFactory.Create(PanelTemplate.Empty);
+        var date = PanelFactory.Create(PanelTemplate.DateTime);
+
+        Assert.Empty(empty.Items);
+        Assert.Equal(3, date.Items.Count);
+        Assert.Equal(new WidgetAppearance(), empty.Appearance);
+        Assert.Equal(new WidgetAppearance(), date.Appearance);
     }
 
     [Theory]

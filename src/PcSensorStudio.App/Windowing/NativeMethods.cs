@@ -205,6 +205,9 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll")]
     public static partial uint GetDpiForSystem();
 
+    [LibraryImport("shcore.dll")]
+    private static partial int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+
     [LibraryImport("user32.dll")]
     public static partial int GetSystemMetricsForDpi(int index, uint dpi);
 
@@ -316,6 +319,10 @@ internal static partial class NativeMethods
     /// <summary>Rectangles complets des écrans connectés, en pixels.</summary>
     public static IReadOnlyList<PcSensorStudio.Core.Widgets.PixelRect> MonitorRects() =>
         AllMonitors().Select(m => new PcSensorStudio.Core.Widgets.PixelRect(m.Monitor.Left, m.Monitor.Top, m.Monitor.Right, m.Monitor.Bottom)).ToList();
+
+    /// <summary>Points par pouce d'un écran (96 : échelle d'affichage de 100 %).</summary>
+    public static double DpiAt(Rect screen) =>
+        GetDpiForMonitor(MonitorFromRect(ref screen, MonitorDefaultToPrimary), 0, out var dpi, out _) == 0 && dpi > 0 ? dpi : 96;
 
     /// <summary>Tous les écrans connectés : zone complète, zone de travail et écran principal.</summary>
     public static IReadOnlyList<MonitorInfo> AllMonitors()

@@ -65,39 +65,6 @@ public class WidgetPresetsOnCaptureTests
         Assert.All(widget.Items.Skip(1), item => Assert.NotNull(WidgetItemFactory.Resolve(snapshot, item)));
     }
 
-    [Theory]
-    [InlineData(PanelTemplate.Cpu, 7)]
-    [InlineData(PanelTemplate.Gpu, 7)]
-    [InlineData(PanelTemplate.Ram, 5)] // courbe, charge, mémoire utilisée et deux barrettes
-    [InlineData(PanelTemplate.Vram, 5)]
-    public void Panels_find_their_sensors_and_fit_in_their_frame(PanelTemplate template, int count)
-    {
-        var snapshot = CaptureSnapshot();
-
-        var panel = PanelFactory.Create(template, snapshot).Normalize();
-
-        Assert.Equal(count, panel.Items.Count);
-        Assert.Equal(PanelLayout.DefaultHeight, panel.Height);
-        Assert.All(panel.Items, item =>
-        {
-            Assert.NotNull(WidgetItemFactory.Resolve(snapshot, item));
-            Assert.InRange(item.Panel!.Y + PanelLayout.EstimateHeight(item), 0, panel.Height!.Value);
-            Assert.InRange(item.Panel.X, 0, panel.Width!.Value);
-        });
-    }
-
-    [Fact]
-    public void Panel_shows_both_processor_temperatures_ccd_first()
-    {
-        var items = PanelFactory.Create(PanelTemplate.Cpu, CaptureSnapshot()).Items.ToList();
-
-        var ccd = items.FindIndex(i => i.LabelHint == "CPU CCD1 (Tdie)");
-        var control = items.FindIndex(i => i.LabelHint == "CPU (Tctl/Tdie)");
-
-        Assert.True(items[ccd].Panel!.X < items[control].Panel!.X);
-        Assert.Equal(items[ccd].Panel!.Y, items[control].Panel!.Y);
-    }
-
     [Fact]
     public void Missing_sensors_are_left_out_rather_than_invented()
     {

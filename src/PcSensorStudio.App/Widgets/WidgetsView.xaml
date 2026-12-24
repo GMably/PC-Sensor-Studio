@@ -101,7 +101,7 @@
       <TextBlock Margin="2,14,0,0" Style="{StaticResource SectionTitleText}" Text="{l:T 'Ajouter un panneau'}" />
       <TextBlock Margin="2,4,0,10"
                  Style="{StaticResource BodyText}"
-                 Text="{l:T 'Un panneau réunit plusieurs capteurs, que vous placez où vous voulez. Il n\'a pas de fond : ajoutez un « Fond » et étirez-le derrière vos panneaux.'}" />
+                 Text="{l:T 'Un panneau réunit plusieurs capteurs, que vous placez où vous voulez. Son fond se règle ou se retire dans l\'éditeur.'}" />
       <ItemsControl ItemTemplate="{StaticResource CatalogCard}" ItemsSource="{Binding PanelCatalog}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>

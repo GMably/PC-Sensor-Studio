@@ -106,7 +106,7 @@ public static class WidgetFactory
         }
     }
 
-    /// <summary>Volume de Windows : sans fond, comme les panneaux, pour se poser sur le même « Fond ».</summary>
+    /// <summary>Volume de Windows : sans fond, pour se poser sur un « Fond » avec des panneaux.</summary>
     public static WidgetDefinition CreateVolume() => new()
     {
         Kind = WidgetKind.Volume,
@@ -133,8 +133,8 @@ public static class WidgetFactory
         WidgetKind.Graph => CreateGraph(snapshot),
         WidgetKind.Detailed => CreateDetailed(snapshot),
         WidgetKind.Custom => CreateCustom(snapshot),
-        WidgetKind.Panel => PanelFactory.Create(PanelTemplate.Empty, snapshot),
-        WidgetKind.Backdrop => PanelFactory.Create(PanelTemplate.Backdrop, snapshot),
+        WidgetKind.Panel => PanelFactory.Create(PanelTemplate.Empty),
+        WidgetKind.Backdrop => PanelFactory.Create(PanelTemplate.Backdrop),
         WidgetKind.Volume => CreateVolume(),
         WidgetKind.Taskbar => CreateTaskbar(snapshot),
         _ => CreateText(snapshot),

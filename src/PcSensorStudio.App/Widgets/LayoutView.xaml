@@ -8,82 +8,164 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:LayoutViewModel}">
   <UserControl.Resources>
-    <Style x:Key="MapItem" TargetType="ContentPresenter">
-      <Setter Property="Canvas.Left" Value="{Binding X}" />
-      <Setter Property="Canvas.Top" Value="{Binding Y}" />
+    <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Style.Triggers>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter Property="Opacity" Value="0.45" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Widget sur le plan : les fonds sont pleins, les widgets choisis ont un contour épais. -->
+    <Style x:Key="MapWidget" TargetType="Button">
+      <Setter Property="OverridesDefaultStyle" Value="True" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Cursor" Value="SizeAll" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Base" CornerRadius="4" Background="{DynamicResource WindowSolidBrush}" />
+              <Border x:Name="Chrome"
+                      CornerRadius="4"
+                      Background="{DynamicResource InputBrush}"
+                      BorderBrush="{DynamicResource TextTertiaryBrush}"
+                      BorderThickness="1">
+                <Viewbox Margin="3,-2" StretchDirection="DownOnly">
+                  <TextBlock x:Name="Label" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Name}" />
+                </Viewbox>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding IsBackdrop}" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlueBrush}" />
+                <Setter TargetName="Chrome" Property="BorderThickness" Value="1.5" />
+              </DataTrigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlueBrush}" />
+              </Trigger>
+              <DataTrigger Binding="{Binding IsMovable}" Value="False">
+                <Setter Property="Opacity" Value="0.6" />
+                <Setter Property="Cursor" Value="Arrow" />
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
   </UserControl.Resources>
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left" PreviewKeyDown="OnViewKeyDown">
       <Border Padding="20" Style="{StaticResource GlassCard}">
         <StackPanel>
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-              <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Vos écrans'}" />
-              <TextBlock Margin="0,4,0,0"
-                         Style="{StaticResource BodyText}"
-                         Text="{l:T 'Emplacement des widgets affichés, tel que Windows organise vos écrans.'}" />
-            </StackPanel>
-            <Button Grid.Column="1"
-                    VerticalAlignment="Top"
-                    AutomationProperties.Name="{l:T 'Actualiser le plan'}"
-                    Command="{Binding RefreshCommand}"
-                    Content="&#xE72C;"
-                    Style="{StaticResource IconButton}"
-                    ToolTip="{l:T 'Actualiser le plan'}" />
-          </Grid>
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Vos écrans'}" />
+          <TextBlock Margin="0,4,0,0"
+                     Style="{StaticResource BodyText}"
+                     Text="{l:T 'Faites glisser un widget sur le plan : il bouge en même temps sur votre bureau. Flèches du clavier : un pixel, dix avec Maj.'}" />
 
-          <Grid Width="{Binding Width}" Height="{Binding Height}" Margin="0,18,0,0" HorizontalAlignment="Left">
-            <!-- Écrans -->
-            <ItemsControl ItemsSource="{Binding Monitors}" ItemContainerStyle="{StaticResource MapItem}">
+          <DockPanel Margin="0,14,0,8">
+            <CheckBox DockPanel.Dock="Right"
+                      VerticalAlignment="Center"
+                      Content="{l:T 'Déplacer le bloc entier'}"
+                      IsChecked="{Binding MovesBlock, Mode=TwoWay}"
+                      Style="{StaticResource SwitchToggle}"
+                      ToolTip="{l:T 'Un fond se déplace avec tous les widgets posés dessus.'}" />
+            <ItemsControl Focusable="False" ItemsSource="{Binding Screens}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <Canvas />
+                  <WrapPanel />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type local:MapBox}">
-                  <Border Width="{Binding Width}"
-                          Height="{Binding Height}"
-                          Padding="10,8"
-                          CornerRadius="8"
-                          Background="{DynamicResource InputBrush}"
-                          BorderBrush="{DynamicResource InputBorderBrush}"
-                          BorderThickness="1.5">
-                    <StackPanel>
-                      <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Label}" />
-                      <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding Detail}" />
-                    </StackPanel>
-                  </Border>
+                <DataTemplate DataType="{x:Type local:LayoutScreen}">
+                  <RadioButton Content="{Binding Label}"
+                               GroupName="LayoutScreen"
+                               IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                               Style="{StaticResource ChipRadio}"
+                               ToolTip="{Binding Detail}" />
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+          </DockPanel>
 
-            <!-- Widgets -->
-            <ItemsControl ItemsSource="{Binding WidgetBoxes}" ItemContainerStyle="{StaticResource MapItem}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <Canvas />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type local:MapBox}">
-                  <Border Width="{Binding Width}"
-                          Height="{Binding Height}"
-                          CornerRadius="3"
-                          Background="{DynamicResource SelectionBrush}"
-                          BorderBrush="{DynamicResource AccentBlueBrush}"
-                          BorderThickness="1"
-                          ToolTip="{Binding Label}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </Grid>
+          <!-- Plan de l'écran choisi -->
+          <Border HorizontalAlignment="Center"
+                  Background="{DynamicResource InputBrush}"
+                  BorderBrush="{DynamicResource InputBorderBrush}"
+                  BorderThickness="1.5">
+            <Grid x:Name="Map"
+                  Width="{Binding MapWidth}"
+                  Height="{Binding MapHeight}"
+                  Background="Transparent"
+                  ClipToBounds="True"
+                  LostMouseCapture="OnMapLostCapture"
+                  MouseMove="OnMapMouseMove"
+                  PreviewKeyDown="OnMapKeyDown"
+                  PreviewMouseLeftButtonDown="OnMapPressed"
+                  PreviewMouseLeftButtonUp="OnMapReleased">
+              <ItemsControl x:Name="MapItems" Focusable="False" ItemsSource="{Binding Items}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <Canvas />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                  <Style TargetType="ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                    <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVisibility}}" />
+                  </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type local:LayoutItem}">
+                    <Button Width="{Binding Width}"
+                            Height="{Binding Height}"
+                            AutomationProperties.Name="{Binding Name}"
+                            GotKeyboardFocus="OnItemFocused"
+                            Style="{StaticResource MapWidget}"
+                            ToolTip="{Binding Name}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Lignes d'alignement -->
+              <Canvas IsHitTestVisible="False">
+                <Rectangle Canvas.Left="{Binding GuideX, TargetNullValue=-10}" Width="1" Height="{Binding MapHeight}" Fill="{DynamicResource WidgetEditBrush}" />
+                <Rectangle Canvas.Top="{Binding GuideY, TargetNullValue=-10}" Width="{Binding MapWidth}" Height="1" Fill="{DynamicResource WidgetEditBrush}" />
+              </Canvas>
+            </Grid>
+          </Border>
+
+          <TextBlock Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite" Style="{StaticResource BodyText}" Text="{Binding StatusText}" />
+
+          <DockPanel Margin="0,10,0,0">
+            <TextBlock Margin="0,7,12,0" VerticalAlignment="Top" Style="{StaticResource BodyText}" Text="{l:T 'Placer'}" />
+            <WrapPanel>
+              <ItemsControl Focusable="False" ItemsSource="{Binding Spots}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type local:LayoutSpot}">
+                    <Button Command="{Binding Command}" Content="{Binding Label}" Style="{StaticResource ActionButton}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Command="{Binding OtherScreenCommand}"
+                      Content="{l:T 'Autre écran'}"
+                      Style="{StaticResource ActionButton}"
+                      Visibility="{Binding HasSeveralScreens, Converter={StaticResource BoolToVisibility}}" />
+              <Button Command="{Binding UndoCommand}" Content="{l:T 'Annuler'}" Style="{StaticResource ActionButton}" ToolTip="Ctrl+Z" />
+            </WrapPanel>
+          </DockPanel>
 
           <TextBlock Margin="0,10,0,0"
                      Style="{StaticResource BodyText}"

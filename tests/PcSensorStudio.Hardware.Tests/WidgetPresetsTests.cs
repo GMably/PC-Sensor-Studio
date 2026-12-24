@@ -58,24 +58,6 @@ public sealed class WidgetPresetsTests
         Assert.Equal(WidgetItemKind.Clock, Assert.Single(WidgetFactory.CreatePanoramic(null).Items).Kind);
     }
 
-    [Theory]
-    [InlineData(PanelTemplate.Cpu)]
-    [InlineData(PanelTemplate.Gpu)]
-    [InlineData(PanelTemplate.Ram)]
-    [InlineData(PanelTemplate.Vram)]
-    public void Les_panneaux_trouvent_leurs_capteurs_et_tiennent_dans_leur_cadre(PanelTemplate template)
-    {
-        var panel = PanelFactory.Create(template, Pc).Normalize();
-
-        Assert.NotEmpty(panel.Items);
-        Assert.All(panel.Items, item =>
-        {
-            Assert.NotNull(WidgetItemFactory.Resolve(Pc, item));
-            Assert.InRange(item.Panel!.Y + PanelLayout.EstimateHeight(item), 0, panel.Height!.Value);
-            Assert.InRange(item.Panel.X, 0, panel.Width!.Value);
-        });
-    }
-
     [Fact]
     public void Les_profils_prets_a_l_emploi_n_utilisent_que_des_capteurs_existants()
     {

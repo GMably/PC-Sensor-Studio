@@ -30,13 +30,9 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 
         PanelCatalog =
         [
-            Panel(PanelTemplate.Cpu, L.T("Processeur"), L.T("Courbe d'utilisation, tension, puissance, températures CCD1 et Tctl/Tdie, fréquence."), "\uE950"),
-            Panel(PanelTemplate.Gpu, L.T("Carte graphique"), L.T("Courbe d'utilisation, tension, puissance, température et point chaud, fréquence."), "\uF211"),
-            Panel(PanelTemplate.Ram, L.T("Mémoire vive"), L.T("Courbe d'occupation, mémoire utilisée et totale, température des barrettes."), "\uE964"),
-            Panel(PanelTemplate.Vram, L.T("Mémoire vidéo"), L.T("Courbe de la mémoire utilisée, activité, température et fréquence."), "\uE964"),
-            Panel(PanelTemplate.DateTime, L.T("Date et heure"), L.T("Le jour, la date et l'heure ; format, taille et police au choix pour chacun."), "\uE823"),
-            Panel(PanelTemplate.Backdrop, L.T("Fond"), L.T("Un simple fond à étirer derrière vos panneaux, à la couleur du thème ou à la vôtre."), "\uE7FB"),
             Panel(PanelTemplate.Empty, L.T("Panneau vide"), L.T("Partez de zéro : ajoutez ce que vous voulez et placez-le à la souris."), "\uF246"),
+            Panel(PanelTemplate.Backdrop, L.T("Fond"), L.T("Un simple fond à étirer derrière vos panneaux, à la couleur du thème ou à la vôtre."), "\uE7FB"),
+            Panel(PanelTemplate.DateTime, L.T("Date et heure"), L.T("Le jour, la date et l'heure ; format, taille et police au choix pour chacun."), "\uE823"),
         ];
 
         CatalogEntry Panel(PanelTemplate template, string title, string description, string glyph) =>
@@ -49,7 +45,7 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<CatalogEntry> Catalog { get; }
 
-    /// <summary>Panneaux prêts à l'emploi, panneau vide et fond.</summary>
+    /// <summary>Panneau vide, fond, date et heure.</summary>
     public IReadOnlyList<CatalogEntry> PanelCatalog { get; }
 
     /// <summary>Éditeur ouvert (null : la liste des widgets est affichée).</summary>
@@ -124,7 +120,7 @@ public sealed class WidgetsViewModel : ObservableObject, IDisposable
 
     private void AddPanel(PanelTemplate template)
     {
-        var definition = PanelFactory.Create(template, _hub.Snapshot);
+        var definition = PanelFactory.Create(template);
         _manager.Add(definition);
         if (template == PanelTemplate.Empty)
         {

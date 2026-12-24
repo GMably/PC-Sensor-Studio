@@ -21,7 +21,7 @@ namespace PcSensorStudio.App.Infrastructure;
 /// Le test crée un fichier dans le dossier de réglages ; il est supprimé une fois la demande traitée :
 /// <c>capture.request</c> (fenêtre principale, dans <c>capture.png</c>), <c>widgets.request</c> (widgets du bureau, dans
 /// leur ordre d'affichage, dans <c>widgets.png</c>), <c>drag.request</c> (« x1 y1 x2 y2 » : glisser dans la disposition d'un
-/// panneau, la souris n'existant pas sur le bureau invisible), <c>stretch.request</c> (« dx dy » : étirer le premier fond),
+/// panneau, la souris n'existant pas sur le bureau invisible), <c>plan.request</c> (pareil, sur le plan des écrans), <c>stretch.request</c> (« dx dy » : étirer le premier fond),
 /// <c>frames.request</c> (cherche le contour du mode édition sur chaque widget, à toutes les tailles, dans <c>frames.txt</c>),
 /// <c>reorder.request</c> (« de vers » : tirer une ligne de « Mes widgets » à la place d'une autre), <c>volume.request</c>
 /// (« hover », « leave », « wheel 120 », « click 0.5 », « mute » : gestes sur le premier widget de volume, dont le son est
@@ -53,6 +53,7 @@ internal static class TestCapture
             CaptureIfRequested();
             CaptureWidgetsIfRequested();
             DragIfRequested();
+            DragOnPlanIfRequested();
             StretchIfRequested();
             CheckFramesIfRequested();
             ReorderIfRequested();
@@ -140,6 +141,28 @@ internal static class TestCapture
             }
 
             designer.EndDrag();
+        }
+
+        File.Delete(request);
+    }
+
+    private static void DragOnPlanIfRequested()
+    {
+        var request = Path.Combine(AppPaths.ConfigurationDirectory, "plan.request");
+        if (!File.Exists(request) || Application.Current.MainWindow is not { } window || Find<LayoutView>(window) is not { DataContext: LayoutViewModel model })
+        {
+            return;
+        }
+
+        var values = File.ReadAllText(request).Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        if (model.Press(values[0], values[1]))
+        {
+            for (var i = 1; i <= 20; i++)
+            {
+                model.DragTo(values[0] + ((values[2] - values[0]) * i / 20), values[1] + ((values[3] - values[1]) * i / 20), snaps: true);
+            }
+
+            model.EndDrag();
         }
 
         File.Delete(request);
