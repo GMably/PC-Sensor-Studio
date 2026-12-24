@@ -10,7 +10,7 @@ All readings come exclusively from HWiNFO's shared memory.
 
 ### Widgets for every use
 
-![Panoramic bar, detail card, graphs, gauge, text values, panels and volume](docs/images/widgets.png)
+![Panoramic bar, detail card, graphs, gauge, text values, processor and graphics card panels, date and volume](docs/images/widgets.png)
 
 - **Panoramic bar**: the time and the key readings side by side.
 - **Gauge**, **text values**, **graphs** and **detail card** (minimum, average, maximum).
