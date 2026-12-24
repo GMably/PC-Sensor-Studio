@@ -63,7 +63,7 @@ public static class ValueFormatter
 
     /// <summary>
     /// Convertit vers une unité plus lisible pour les widgets : 1 450 KB/s → 1,4 MB/s, 18 468 MB → 18,0 GB.
-    /// La liste des capteurs garde les unités d'origine de HWiNFO.
+    /// La liste des capteurs garde les unités d'origine.
     /// </summary>
     public static (double Value, string Unit) Humanize(double value, string unit)
     {

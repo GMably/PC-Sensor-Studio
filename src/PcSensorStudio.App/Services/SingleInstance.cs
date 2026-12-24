@@ -8,7 +8,7 @@ namespace PcSensorStudio.App.Services;
 /// </summary>
 /// <remarks>
 /// Si l'application est relancée (raccourci, double-clic), la nouvelle copie demande à la première d'afficher sa
-/// fenêtre puis se ferme. Les deux copies ne liront donc jamais HWiNFO en même temps.
+/// fenêtre puis se ferme. Les deux copies ne liront donc jamais les capteurs en même temps.
 /// </remarks>
 public sealed class SingleInstance : IDisposable
 {

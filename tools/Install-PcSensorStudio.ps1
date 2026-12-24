@@ -85,7 +85,7 @@ try {
     $link.TargetPath = $exe
     $link.WorkingDirectory = $InstallDir
     $link.IconLocation = "$exe,0"
-    $link.Description = 'Widgets de bureau pour le monitoring matériel (données HWiNFO)'
+    $link.Description = 'Widgets de bureau pour le monitoring matériel'
     $link.Save()
 
     # 6. Entrée « Applications installées » (désinstallation depuis les Paramètres Windows).

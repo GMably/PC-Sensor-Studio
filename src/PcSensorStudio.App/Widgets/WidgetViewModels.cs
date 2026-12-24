@@ -100,7 +100,7 @@ public abstract class WidgetViewModel : ObservableObject
     public bool CanResize => _isEditMode && !_definition.IsLocked;
 
     /// <summary>
-    /// Message affiché quand les données de HWiNFO sont indisponibles (null : tout va bien, ou le widget n'a aucun capteur).
+    /// Message affiché quand les capteurs sont illisibles (null : tout va bien, ou le widget n'a aucun capteur).
     /// </summary>
     public WidgetNotice? Notice
     {
@@ -157,9 +157,9 @@ public abstract class WidgetViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    /// <summary>Met à jour les valeurs à partir du dernier instantané de HWiNFO.</summary>
+    /// <summary>Met à jour les valeurs à partir du dernier instantané.</summary>
     /// <param name="snapshot">Capteurs.</param>
-    /// <param name="status">État de HWiNFO.</param>
+    /// <param name="status">État de la lecture.</param>
     /// <param name="contact">Coupure en cours.</param>
     /// <param name="simulated">Les valeurs sont inventées : le widget le signale, pour qu'on ne les prenne pas pour de vraies mesures.</param>
     public void Refresh(SensorSnapshot? snapshot, SourceStatus status, ContactTracker contact, bool simulated = false)

@@ -36,7 +36,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             new NavigationItem(
                 L.T("Capteurs"),
-                L.T("Toutes les mesures partagées par HWiNFO, en temps réel."),
+                L.T("Toutes les mesures du PC, en temps réel."),
                 "\uE9D9",
                 new SensorsViewModel(hub, widgets)),
             new NavigationItem(
@@ -57,7 +57,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 new ProfilesViewModel(widgets, hub, themes, settings, new JsonProfileStore(AppPaths.ProfilesDirectory))),
             new NavigationItem(
                 L.T("Paramètres"),
-                L.T("Langue, connexion à HWiNFO, actualisation et démarrage."),
+                L.T("Langue, mise à jour, lecture des capteurs et démarrage."),
                 "\uE713",
                 new SettingsViewModel(hub, settings, startup, updater, changeLanguage)),
         ];
@@ -117,7 +117,5 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string ConnectionText => Palette.ShortTextOf(_hub.Status.State);
 
-    public string ConnectionDetail => _hub.Status.IsLive && _hub.Snapshot is { } snapshot
-        ? L.T("HWiNFO · interface {0}", snapshot.Source.InterfaceVersion)
-        : _hub.Status.Message;
+    public string ConnectionDetail => _hub.Status.Message;
 }

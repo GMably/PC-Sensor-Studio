@@ -5,7 +5,7 @@ namespace PcSensorStudio.Hardware.Tests;
 
 public sealed class SnapshotBuilderTests
 {
-    private static readonly SourceInfo Source = new("test", "1", null, DateTimeOffset.UnixEpoch, TimeSpan.Zero);
+    private static readonly SourceInfo Source = new(DateTimeOffset.UnixEpoch, TimeSpan.Zero);
 
     /// <summary>Les widgets enregistrés contiennent ces clés : si ce test échoue, ils perdent tous leurs capteurs.</summary>
     [Fact]
@@ -78,6 +78,20 @@ public sealed class SnapshotBuilderTests
 
         Assert.Equal((2, "KB/s"), (snapshot.Readings[0].Value, snapshot.Readings[0].Unit));
         Assert.Equal((900, "RPM", SensorCategory.Fans), (snapshot.Readings[1].Value, snapshot.Readings[1].Unit, snapshot.Readings[1].Category));
+    }
+
+    [Fact]
+    public void La_memoire_est_en_megaoctets_et_la_memoire_vive_ne_se_confond_pas_avec_la_memoire_virtuelle()
+    {
+        RawSensor[] sensors = [new(SensorType.Load, 0, "Memory", 50), new(SensorType.Data, 0, "Memory Used", 16)];
+        var snapshot = new SnapshotBuilder().Build(
+            [new("/ram", "Total Memory", SensorCategory.Memory, sensors), new("/vram", "Virtual Memory", SensorCategory.Memory, sensors)],
+            Source);
+
+        Assert.Equal(
+            ["Physical Memory Load", "Physical Memory Used", "Virtual Memory Load", "Virtual Memory Used"],
+            snapshot.Readings.Select(r => r.OriginalLabel));
+        Assert.Equal((16384, "MB"), (snapshot.Readings[1].Value, snapshot.Readings[1].Unit));
     }
 
     private static RawDevice Device(string id, SensorCategory category, params RawSensor[] sensors) => new(id, id, category, sensors);

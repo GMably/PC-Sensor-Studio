@@ -11,7 +11,7 @@ using PcSensorStudio.Core.Widgets;
 namespace PcSensorStudio.App.Sensors;
 
 /// <summary>
-/// Section « Capteurs » : tous les relevés de HWiNFO, en temps réel, avec recherche et filtres.
+/// Section « Capteurs » : tous les relevés du PC, en temps réel, avec recherche et filtres.
 /// </summary>
 /// <remarks>
 /// Quand seules les valeurs changent (cas normal, chaque seconde), les lignes existantes sont mises à jour

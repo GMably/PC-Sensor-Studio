@@ -14,7 +14,7 @@ public static class WidgetKinds
         new(WidgetKind.Gauge, L.T("Jauge"), L.T("Un capteur en grand, sur un arc de 270° (utilisation du processeur au départ)."), "\uEC48"),
         new(WidgetKind.Text, L.T("Valeurs texte"), L.T("Quelques valeurs sobres, empilées (températures du processeur et de la carte graphique au départ)."), "\uE8D2"),
         new(WidgetKind.Graph, L.T("Courbes"), L.T("L'évolution de chaque capteur, d'une minute à une heure (utilisation du processeur et de la carte graphique au départ)."), "\uE9D2"),
-        new(WidgetKind.Detailed, L.T("Fiche détaillée"), L.T("Valeur actuelle, minimum, moyenne et maximum de HWiNFO, avec une petite courbe (processeur au départ)."), "\uE8FD"),
+        new(WidgetKind.Detailed, L.T("Fiche détaillée"), L.T("Valeur actuelle, minimum, moyenne et maximum, avec une petite courbe (processeur au départ)."), "\uE8FD"),
         new(WidgetKind.Panel, L.T("Panneau"), L.T("Plusieurs capteurs, des textes, l'heure et des courbes dans un même cadre, placés où vous voulez."), "\uF246"),
         new(WidgetKind.Backdrop, L.T("Fond"), L.T("Un simple fond, à étirer derrière plusieurs panneaux."), "\uE7FB"),
         new(WidgetKind.Volume, L.T("Volume"), L.T("Le volume de Windows, sur une barre fine : molette pour le régler, icône au survol pour couper le son."), "\uE767"),

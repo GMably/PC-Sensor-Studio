@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Cœur métier, indépendant de WPF et de HWiNFO :
+    Cœur métier, indépendant de WPF et du matériel :
     modèles de capteurs, registre, catégorisation, historique, modèle des widgets et des profils.
   -->
   <PropertyGroup>

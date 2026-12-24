@@ -291,7 +291,7 @@ public sealed class PanelElementEditor : ObservableObject
         _ => Item.Label ?? Item.LabelHint ?? L.T("Capteur"),
     };
 
-    /// <summary>Nom du capteur dans HWiNFO et son composant.</summary>
+    /// <summary>Nom du capteur et son composant.</summary>
     public string? Source => IsSensor ? string.Join(" · ", new[] { Item.LabelHint, Item.DeviceHint }.OfType<string>()) : null;
 
     // ---- Contenu ----
@@ -571,7 +571,7 @@ public sealed class PanelElementEditor : ObservableObject
         set => Change(e => e with { ScaleMaximum = value });
     }
 
-    /// <summary>Unité des deux bornes : celle de HWiNFO, même si le widget en affiche une plus lisible.</summary>
+    /// <summary>Unité des deux bornes : celle du capteur, même si le widget en affiche une plus lisible.</summary>
     public string ScaleUnit => Value?.Reading?.Unit ?? string.Empty;
 
     public string? ScaleError => Element is { ScaleMinimum: { } low, ScaleMaximum: { } high } && high <= low

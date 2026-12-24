@@ -2,7 +2,7 @@
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
   <assemblyIdentity version="0.1.0.0" name="PcSensorStudio.App" />
 
-  <!-- Aucune élévation : la mémoire partagée de HWiNFO se lit sans droits administrateur. -->
+  <!-- Aucune élévation : les capteurs se lisent sans droits administrateur. -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">

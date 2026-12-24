@@ -15,7 +15,7 @@ public static class MemoryCapacity
     /// <summary>Capacité dans l'unité du relevé, ou <c>null</c> si le relevé n'est pas une quantité de mémoire connue.</summary>
     /// <param name="snapshot">Capteurs.</param>
     /// <param name="reading">Relevé affiché.</param>
-    /// <param name="videoMemory">Mémoire d'une carte graphique, en Mo, d'après son nom dans HWiNFO (qui ne la donne pas).</param>
+    /// <param name="videoMemory">Mémoire d'une carte graphique, en Mo, d'après son nom.</param>
     public static double? For(SensorSnapshot snapshot, SensorReading reading, Func<string, double?>? videoMemory = null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -27,7 +27,7 @@ public static class MemoryCapacity
 
         if (reading.Category == SensorCategory.Memory && Matches(reading, SystemMemory))
         {
-            // HWiNFO ne donne pas la mémoire totale : c'est la mémoire utilisée plus la mémoire disponible.
+            // Mémoire totale : la mémoire utilisée plus la mémoire disponible.
             var used = SensorPresets.Find(snapshot, SensorPreset.RamUsed);
             var available = SensorPresets.Find(snapshot, SensorPreset.RamAvailable);
             return used is not null && available is not null && used.Unit == reading.Unit && available.Unit == reading.Unit

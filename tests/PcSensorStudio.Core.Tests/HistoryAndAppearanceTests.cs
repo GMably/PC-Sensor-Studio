@@ -16,7 +16,7 @@ public class HistoryAndAppearanceTests
         [],
         [new SensorReading(Key, 0, SensorReadingType.Usage, "CPU", "Total CPU Usage", "%", SensorCategory.Cpu, value, 0, 100, 50)],
         1,
-        new SourceInfo("HWiNFO", "2.1", null, DateTimeOffset.UnixEpoch, TimeSpan.Zero));
+        new SourceInfo(DateTimeOffset.UnixEpoch, TimeSpan.Zero));
 
     [Fact]
     public void Ring_buffer_keeps_only_the_most_recent_items()
@@ -91,7 +91,7 @@ public class HistoryAndAppearanceTests
     [InlineData(1800, 100)]
     public void Trace_can_ignore_brief_zeros_but_keeps_lasting_ones(int seconds, int points)
     {
-        // Vu avec HWiNFO : 0 image par seconde pendant une mesure, alors que le jeu tourne à 230.
+        // Déjà vu : 0 image par seconde pendant une mesure, alors que le jeu tourne à 230.
         var series = Series(1800, s => s % 50 is 20 or 21 ? 0 : 230);
         var end = T0.AddSeconds(1799);
         var duration = TimeSpan.FromSeconds(seconds);

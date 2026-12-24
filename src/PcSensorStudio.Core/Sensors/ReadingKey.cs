@@ -40,7 +40,7 @@ public readonly record struct ReadingKey(uint SensorId, uint SensorInstance, uin
 }
 
 /// <summary>
-/// Identifiant stable d'un composant (un « capteur » au sens de HWiNFO : CPU, GPU, disque…).
+/// Identifiant stable d'un composant (CPU, GPU, disque…).
 /// </summary>
 public readonly record struct DeviceKey(uint SensorId, uint SensorInstance)
 {

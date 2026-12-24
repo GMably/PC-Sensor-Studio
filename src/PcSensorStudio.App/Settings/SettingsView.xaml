@@ -32,7 +32,7 @@
           <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Langue'}" />
           <TextBlock Margin="0,6,0,12"
                      Style="{StaticResource BodyText}"
-                     Text="{l:T 'L\'application et vos widgets changent tout de suite. Les noms que vous avez écrits et ceux des capteurs de HWiNFO restent tels quels.'}" />
+                     Text="{l:T 'L\'application et vos widgets changent tout de suite. Les noms que vous avez écrits et ceux des capteurs restent tels quels.'}" />
           <ItemsControl ItemsSource="{Binding LanguageOptions}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -108,10 +108,10 @@
         </StackPanel>
       </Border>
 
-      <!-- Connexion HWiNFO -->
+      <!-- Lecture des capteurs -->
       <Border Margin="0,14,0,0" Padding="20" Style="{StaticResource GlassCard}">
         <StackPanel>
-          <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Connexion à HWiNFO'}" />
+          <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Lecture des capteurs'}" />
           <Grid Margin="0,14,0,0">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
@@ -144,21 +144,16 @@
             <Grid.RowDefinitions>
               <RowDefinition />
               <RowDefinition />
-              <RowDefinition />
             </Grid.RowDefinitions>
-            <TextBlock Style="{StaticResource FactLabel}" Text="{l:T 'Interface de mémoire partagée'}" />
-            <TextBlock Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding InterfaceVersion}" />
-            <TextBlock Grid.Row="1" Style="{StaticResource FactLabel}" Text="{l:T 'Composants détectés'}" />
-            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding DeviceCount}" />
-            <TextBlock Grid.Row="2" Style="{StaticResource FactLabel}" Text="{l:T 'Relevés détectés'}" />
-            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding ReadingCount}" />
+            <TextBlock Style="{StaticResource FactLabel}" Text="{l:T 'Composants détectés'}" />
+            <TextBlock Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding DeviceCount}" />
+            <TextBlock Grid.Row="1" Style="{StaticResource FactLabel}" Text="{l:T 'Relevés détectés'}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource FactValue}" Text="{Binding ReadingCount}" />
 
-            <TextBlock Grid.Column="3" Style="{StaticResource FactLabel}" Text="{l:T 'Période de relevé de HWiNFO'}" />
-            <TextBlock Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding SourcePollingPeriod}" />
-            <TextBlock Grid.Row="1" Grid.Column="3" Style="{StaticResource FactLabel}" Text="{l:T 'Dernier relevé de HWiNFO'}" />
-            <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding LastSourceUpdate}" />
-            <TextBlock Grid.Row="2" Grid.Column="3" Style="{StaticResource FactLabel}" Text="{l:T 'Durée de lecture'}" />
-            <TextBlock Grid.Row="2" Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding ReadDuration}" />
+            <TextBlock Grid.Column="3" Style="{StaticResource FactLabel}" Text="{l:T 'Dernier relevé'}" />
+            <TextBlock Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding LastUpdate}" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Style="{StaticResource FactLabel}" Text="{l:T 'Durée de lecture'}" />
+            <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding ReadDuration}" />
           </Grid>
         </StackPanel>
       </Border>
@@ -169,7 +164,7 @@
           <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Actualisation des capteurs'}" />
           <TextBlock Margin="0,6,0,12"
                      Style="{StaticResource BodyText}"
-                     Text="{l:T 'Fréquence à laquelle l\'application lit les données de HWiNFO. Lire plus souvent que HWiNFO ne les mesure n\'apporte rien : réglez aussi la période de relevé dans HWiNFO si besoin.'}" />
+                     Text="{l:T 'Temps entre deux lectures. Les disques sont lus au plus une fois toutes les 10 secondes.'}" />
           <ItemsControl ItemsSource="{Binding IntervalOptions}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -215,22 +210,6 @@
 
           <TextBlock Style="{StaticResource BodyText}" Text="{l:T 'Fermer cette fenêtre ne quitte pas l\'application : elle reste disponible grâce à l\'icône près de l\'horloge (cliquez dessus pour rouvrir cette fenêtre). Pour l\'arrêter complètement : clic droit sur l\'icône, puis « Quitter ».'}" />
           <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyText}" Foreground="{DynamicResource TextTertiaryBrush}" Text="{l:T 'Vous ne voyez pas l\'icône ? Windows range souvent les nouvelles icônes derrière la petite flèche « ^ » près de l\'horloge. Pour l\'afficher en permanence : Paramètres Windows › Personnalisation › Barre des tâches › Autres icônes de la barre d\'état système, puis activez PC Sensor Studio.'}" />
-        </StackPanel>
-      </Border>
-
-      <!-- Aide -->
-      <Border Margin="0,14,0,0" Padding="20" Style="{StaticResource GlassCard}">
-        <StackPanel>
-          <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Activer le partage dans HWiNFO'}" />
-          <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyText}">
-            <Run Text="{l:T '1. Lancez HWiNFO64 (le mode « Sensors-only » suffit).'}" /><LineBreak />
-            <Run Text="{l:T '2. Ouvrez les paramètres de HWiNFO et cochez « Shared Memory Support ».'}" /><LineBreak />
-            <Run Text="{l:T '3. Laissez HWiNFO ouvert, même réduit : PC Sensor Studio se connecte tout seul.'}" />
-          </TextBlock>
-          <TextBlock Margin="0,10,0,0"
-                     Style="{StaticResource BodyText}"
-                     Foreground="{DynamicResource TextTertiaryBrush}"
-                     Text="{l:T 'Avec la version gratuite de HWiNFO, le partage s\'arrête au bout de 12 heures : les widgets concernés affichent alors « Contact perdu avec HWiNFO ». Il suffit de le réactiver dans HWiNFO, la reconnexion est automatique.'}" />
         </StackPanel>
       </Border>
 

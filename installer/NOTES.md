@@ -16,7 +16,7 @@ The app can now update itself. / L'application peut maintenant se mettre à jour
    paid signature, so Windows does not know who made it.
 3. Follow the wizard. No administrator rights are needed, and .NET is included.
 
-You need Windows 11 (64-bit) and HWiNFO64 open, with the "Shared Memory Support" option enabled.
+You need Windows 11 (64-bit), nothing else.
 An installed version is updated: your settings, widgets and profiles are kept.
 
 ## Français
@@ -35,5 +35,5 @@ An installed version is updated: your settings, widgets and profiles are kept.
    **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
 3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire, et .NET est inclus.
 
-Il faut Windows 11 (64 bits) et HWiNFO64 ouvert, avec l'option « Shared Memory Support » activée.
+Il faut Windows 11 (64 bits), rien d'autre.
 Une version déjà installée est mise à jour : vos réglages, widgets et profils sont conservés.

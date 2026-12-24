@@ -17,9 +17,8 @@ public class OrderContactAndVolumeTests
         tracker.Update(SourceState.Connected, Start);
         Assert.False(tracker.IsLost);
 
-        // Séquence observée quand HWiNFO décoche l'option : les données se figent, puis le partage disparaît.
-        tracker.Update(SourceState.Stale, Start.AddMinutes(1));
-        tracker.Update(SourceState.SharingDisabled, Start.AddMinutes(2));
+        tracker.Update(SourceState.Error, Start.AddMinutes(1));
+        tracker.Update(SourceState.Error, Start.AddMinutes(2));
         Assert.True(tracker.IsLost);
         Assert.Equal(Start.AddMinutes(1), tracker.LostSince);
 
@@ -27,7 +26,7 @@ public class OrderContactAndVolumeTests
         Assert.False(tracker.IsLost);
         Assert.Null(tracker.LostSince);
 
-        tracker.Update(SourceState.SourceNotRunning, Start.AddMinutes(4));
+        tracker.Update(SourceState.Error, Start.AddMinutes(4));
         Assert.Equal(Start.AddMinutes(4), tracker.LostSince);
     }
 
@@ -35,7 +34,7 @@ public class OrderContactAndVolumeTests
     public void Without_any_contact_since_launch_there_is_no_time_of_loss()
     {
         var tracker = new ContactTracker();
-        tracker.Update(SourceState.SharingDisabled, Start);
+        tracker.Update(SourceState.Error, Start);
         Assert.True(tracker.IsLost);
         Assert.Null(tracker.LostSince);
     }

@@ -35,8 +35,7 @@ public static class Palette
     public static SolidColorBrush ForState(SourceState state) => state switch
     {
         SourceState.Connected => Good,
-        SourceState.Stale or SourceState.SharingDisabled => Warning,
-        SourceState.SourceNotRunning or SourceState.Incompatible or SourceState.Error => Bad,
+        SourceState.Error => Bad,
         _ => Neutral,
     };
 
@@ -57,13 +56,9 @@ public static class Palette
 
     public static string ShortTextOf(SourceState state) => state switch
     {
-        SourceState.Connected => L.T("Connecté"),
-        SourceState.Stale => L.T("Données figées"),
-        SourceState.SourceNotRunning => L.T("HWiNFO non lancé"),
-        SourceState.SharingDisabled => L.T("Partage désactivé"),
-        SourceState.Incompatible => L.T("Format incompatible"),
+        SourceState.Connected => L.T("Capteurs actifs"),
         SourceState.Error => L.T("Erreur de lecture"),
-        _ => L.T("Connexion…"),
+        _ => L.T("Lecture…"),
     };
 
     private static SolidColorBrush Brush(byte r, byte g, byte b)

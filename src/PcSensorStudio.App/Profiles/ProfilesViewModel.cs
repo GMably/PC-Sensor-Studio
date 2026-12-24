@@ -325,7 +325,7 @@ public sealed class ProfilesViewModel : ObservableObject, IDisposable
     private void OnSnapshotUpdated(object? sender, EventArgs e)
     {
         // Les profils prêts à l'emploi sont composés d'après les capteurs détectés : on les recompose
-        // dès que HWiNFO fournit ses premières données.
+        // dès la première lecture des capteurs.
         if (!_templatesFromLiveData && _hub.Snapshot is not null)
         {
             RebuildTemplates();

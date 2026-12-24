@@ -89,7 +89,7 @@ public sealed record PanelElement
 
     public bool ShowUnit { get; init; } = true;
 
-    /// <summary>Garder l'unité de HWiNFO (18 007 MB) au lieu de la plus lisible (17,6 GB).</summary>
+    /// <summary>Garder l'unité du capteur (18 007 MB) au lieu de la plus lisible (17,6 GB).</summary>
     public bool KeepUnit { get; init; }
 
     /// <summary>Nombre de décimales. Vide : selon l'unité.</summary>
@@ -109,10 +109,10 @@ public sealed record PanelElement
     /// <summary>Opacité du dégradé au plus haut point de la courbe (il s'efface jusqu'en bas).</summary>
     public double FillOpacity { get; init; } = DefaultFillOpacity;
 
-    /// <summary>Valeur en bas de la courbe, dans l'unité de HWiNFO. Vide : automatique.</summary>
+    /// <summary>Valeur en bas de la courbe, dans l'unité du capteur. Vide : automatique.</summary>
     public double? ScaleMinimum { get; init; }
 
-    /// <summary>Valeur en haut de la courbe, dans l'unité de HWiNFO. Vide : automatique.</summary>
+    /// <summary>Valeur en haut de la courbe, dans l'unité du capteur. Vide : automatique.</summary>
     public double? ScaleMaximum { get; init; }
 
     /// <summary>Épaisseur du trait de la courbe.</summary>

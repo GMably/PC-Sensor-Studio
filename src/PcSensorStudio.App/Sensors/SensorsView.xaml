@@ -243,7 +243,7 @@
       </Border>
     </Grid>
 
-    <!-- État vide : aucune donnée reçue (HWiNFO fermé, partage désactivé…) -->
+    <!-- État vide : aucun capteur lu -->
     <Border Grid.Row="3"
             MaxWidth="560"
             Padding="32,28"
@@ -265,7 +265,7 @@
         <TextBlock Margin="0,14,0,0"
                    Style="{StaticResource BodyText}"
                    Foreground="{DynamicResource TextTertiaryBrush}"
-                   Text="{l:T 'Aucune valeur n\'est inventée : les capteurs s\'afficheront dès que HWiNFO partagera ses données.'}" />
+                   Text="{l:T 'Aucune valeur n\'est inventée : les capteurs s\'afficheront dès leur première lecture.'}" />
       </StackPanel>
     </Border>
   </Grid>

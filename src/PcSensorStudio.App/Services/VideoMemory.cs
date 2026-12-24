@@ -7,7 +7,7 @@ namespace PcSensorStudio.App.Services;
 
 /// <summary>
 /// Quantité de mémoire de chaque carte graphique, lue une seule fois dans la description que Windows en garde.
-/// HWiNFO donne la mémoire vidéo utilisée, mais pas la mémoire totale.
+/// Toutes les cartes donnent la mémoire vidéo utilisée, mais pas toujours la mémoire totale.
 /// </summary>
 internal static class VideoMemory
 {
@@ -15,7 +15,7 @@ internal static class VideoMemory
 
     private static readonly Lazy<IReadOnlyList<(string Name, double Megabytes)>> Adapters = new(Read);
 
-    /// <summary>Mémoire en Mo de la carte dont le nom figure dans <paramref name="deviceName"/> (« dGPU [#0]: … »), ou <c>null</c>.</summary>
+    /// <summary>Mémoire en Mo de la carte dont le nom figure dans <paramref name="deviceName"/> (« NVIDIA GeForce RTX 4070 »), ou <c>null</c>.</summary>
     public static double? Megabytes(string deviceName)
     {
         foreach (var (name, megabytes) in Adapters.Value)

@@ -29,7 +29,7 @@ public class PanelTests
     }
 
     [Fact]
-    public void Unit_of_hwinfo_can_be_kept()
+    public void Unit_of_the_sensor_can_be_kept()
     {
         Assert.Equal("17,6 GB", PanelText.ForSensor(new PanelElement(), 18007, "MB", French));
         Assert.Equal("18 007 MB", Plain(PanelText.ForSensor(new PanelElement { KeepUnit = true }, 18007, "MB", French)));

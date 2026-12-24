@@ -19,7 +19,7 @@ public sealed class PanelWidgetViewModel(WidgetDefinition definition) : WidgetVi
 
     public double PanelHeight => PanelLayout.CleanHeight(Definition.Height);
 
-    /// <summary>Contact perdu avec HWiNFO : un message sur le panneau, s'il est assez grand pour le contenir.</summary>
+    /// <summary>Capteurs illisibles : un message sur le panneau, s'il est assez grand pour le contenir.</summary>
     public bool ShowsLoss => Notice is { IsLoss: true } && PanelWidth >= 150 && PanelHeight >= 44;
 
     /// <summary>Autre message, ou petit panneau : une simple icône, avec le texte dans son infobulle.</summary>

@@ -76,7 +76,7 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- Message d'un widget : contact perdu avec HWiNFO, connexion en cours, valeurs simulées -->
+  <!-- Message d'un widget : capteurs illisibles, première lecture, valeurs simulées -->
   <DataTemplate x:Key="WidgetStatus" DataType="{x:Type w:WidgetNotice}">
     <DockPanel VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding ToolTip}">
       <TextBlock Margin="0,1,6,0" VerticalAlignment="Top" Style="{StaticResource IconText}" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
@@ -335,7 +335,7 @@
     </Grid>
   </DataTemplate>
 
-  <!-- Statistiques de HWiNFO : minimum, moyenne, maximum -->
+  <!-- Statistiques : minimum, moyenne, maximum -->
   <DataTemplate x:Key="WidgetStats" DataType="{x:Type w:WidgetValue}">
     <UniformGrid Columns="3">
       <StackPanel>

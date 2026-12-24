@@ -5,19 +5,8 @@ using PcSensorStudio.Hardware;
 Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine("Lecture des capteurs pendant 13 secondes…");
 using var reader = new HardwareReader((component, ex) => Console.WriteLine($"[!] {component} illisible : {ex.Message}"));
-Console.WriteLine(reader.LowLevel switch
-{
-    LowLevelAccess.Available => "Pilote PawnIO : actif, tous les capteurs sont accessibles.",
-    LowLevelAccess.AdministratorRequired => "Pilote PawnIO : présent, mais réservé aux administrateurs. Relancez depuis un terminal administrateur.",
-    _ => "Pilote PawnIO : absent. Températures du processeur, carte mère et ventilateurs ne peuvent pas être lus.",
-});
-if (!Environment.IsPrivilegedProcess)
-{
-    Console.WriteLine("Droits administrateur : non. Windows refuse la lecture des disques.");
-}
-
 var snapshot = reader.Read();
-// Les disques sont lus toutes les 10 secondes, et leur débit demande deux lectures.
+// Les disques sont relus toutes les 10 secondes.
 for (var i = 0; i < 13; i++)
 {
     Thread.Sleep(1000);

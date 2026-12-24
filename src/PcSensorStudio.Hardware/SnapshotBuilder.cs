@@ -106,6 +106,47 @@ internal sealed class SnapshotBuilder
         _ => (SensorReadingType.Other, string.Empty, 1),
     };
 
+    /// <summary>
+    /// Nom affiché : celui que HWiNFO donnait au même capteur quand il existe. Les widgets et profils créés avec lui retrouvent ainsi
+    /// leurs capteurs, et « GPU Core » ne désigne plus à la fois une température, une fréquence et une utilisation.
+    /// </summary>
+    internal static string LabelOf(RawDevice device, RawSensor sensor) => (device.Category, sensor.Type, sensor.Name) switch
+    {
+        (SensorCategory.Cpu, SensorType.Load, "CPU Total") => "Total CPU Usage",
+        (SensorCategory.Cpu, SensorType.Load, "CPU Core Max") => "Max CPU/Thread Usage",
+
+        // Sans pilote, LibreHardwareMonitor nomme « cœur » chaque processeur logique : 12 sur un Ryzen 5 5600, qui a 6 cœurs.
+        (SensorCategory.Cpu, SensorType.Load, var name) when name.StartsWith("CPU Core #", StringComparison.Ordinal) && !name.Contains("Thread") =>
+            name.Replace("Core", "Thread", StringComparison.Ordinal),
+        (SensorCategory.Cpu, SensorType.Power, "CPU Package") => "CPU Package Power",
+
+        (SensorCategory.Gpu, SensorType.Load, "GPU Core") => "GPU Core Load",
+        (SensorCategory.Gpu, SensorType.Load, "GPU Memory Controller") => "GPU Memory Controller Load",
+        (SensorCategory.Gpu, SensorType.Load, "GPU Video Engine") => "GPU Video Engine Load",
+        (SensorCategory.Gpu, SensorType.Load, "GPU Bus") => "GPU Bus Load",
+        (SensorCategory.Gpu, SensorType.Load, "GPU Memory") => "GPU Memory Usage",
+        (SensorCategory.Gpu, SensorType.Load, "D3D 3D") => "GPU D3D Usage",
+        (SensorCategory.Gpu, SensorType.Temperature, "GPU Core") => "GPU Temperature",
+        (SensorCategory.Gpu, SensorType.Temperature, "GPU Hot Spot") => "GPU Hot Spot Temperature",
+        (SensorCategory.Gpu, SensorType.Temperature, "GPU Memory Junction" or "GPU Memory") => "GPU Memory Junction Temperature",
+        (SensorCategory.Gpu, SensorType.Clock, "GPU Core") => "GPU Clock",
+        (SensorCategory.Gpu, SensorType.Clock, "GPU Memory") => "GPU Memory Clock",
+        (SensorCategory.Gpu, SensorType.Voltage, "GPU Core") => "GPU Core Voltage",
+        (SensorCategory.Gpu, SensorType.Power, "GPU Package") => "GPU Power",
+        (SensorCategory.Gpu, SensorType.SmallData, "GPU Memory Used") => "GPU Memory Allocated",
+        (SensorCategory.Gpu, SensorType.SmallData, "GPU Memory Free") => "GPU Memory Available",
+        (SensorCategory.Gpu, SensorType.SmallData, "D3D Dedicated Memory Used") => "GPU D3D Memory Dedicated",
+        (SensorCategory.Gpu, SensorType.SmallData, "D3D Shared Memory Used") => "GPU D3D Memory Dynamic",
+
+        // « Total Memory » est la mémoire vive ; « Virtual Memory » y ajoute le fichier d'échange.
+        (SensorCategory.Memory, SensorType.Load, "Memory") => (device.Name == "Virtual Memory" ? "Virtual" : "Physical") + " Memory Load",
+        (SensorCategory.Memory, SensorType.Data, _) => $"{(device.Name == "Virtual Memory" ? "Virtual" : "Physical")} {sensor.Name}",
+
+        (SensorCategory.Network, SensorType.Throughput, "Download Speed") => "Current DL rate",
+        (SensorCategory.Network, SensorType.Throughput, "Upload Speed") => "Current UP rate",
+        _ => sensor.Name,
+    };
+
     private SensorReading? Read(RawDevice device, DeviceKey deviceKey, RawSensor sensor, int deviceIndex)
     {
         var id = (device.Id, sensor.Type, sensor.Index, sensor.Name);
@@ -114,17 +155,22 @@ internal sealed class SnapshotBuilder
             _statistics[id] = statistics = new Statistics(KeyOf(deviceKey, device.Category, sensor));
         }
 
-        var (type, unit, factor) = Describe(sensor.Type);
+        var (type, unit, factor) = device.Category == SensorCategory.Memory && sensor.Type == SensorType.Data
+            ? (SensorReadingType.Other, "MB", 1024)
+            : Describe(sensor.Type);
+        var label = LabelOf(device, sensor);
         var value = sensor.Value * factor;
         statistics.Add(value);
         return statistics.Count == 0 ? null : new SensorReading(
             statistics.Key,
             deviceIndex,
             type,
-            sensor.Name,
-            sensor.Name,
+            label,
+            label,
             unit,
-            SensorCategorizer.CategorizeReading(device.Category, type, sensor.Name),
+
+            // Les ventilateurs d'une carte graphique sont regroupés avec les autres.
+            type == SensorReadingType.Fan ? SensorCategory.Fans : device.Category,
             value,
             statistics.Minimum,
             statistics.Maximum,

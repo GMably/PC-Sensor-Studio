@@ -8,7 +8,7 @@ public sealed class HardwareCaptureTests
     public void Un_composant_en_panne_ne_bloque_pas_les_autres()
     {
         var failures = new List<string>();
-        var capture = new HardwareCapture(LowLevelAccess.Available, (name, _) => failures.Add(name));
+        var capture = new HardwareCapture((name, _) => failures.Add(name));
         var broken = new FakeHardware("En panne") { Broken = true };
         var healthy = new FakeHardware("Sain");
 
@@ -41,37 +41,26 @@ public sealed class HardwareCaptureTests
     public void Les_cartes_reseau_internes_de_Windows_sont_ignorees(string name, bool kept)
     {
         var devices = new List<RawDevice>();
-        new HardwareCapture(LowLevelAccess.Available, null).Capture(new FakeHardware(name, HardwareType.Network), devices);
+        new HardwareCapture(null).Capture(new FakeHardware(name, HardwareType.Network), devices);
 
         Assert.Equal(kept, devices.Count == 1);
     }
 
     [Theory]
-    [InlineData(SensorType.Temperature, 0f, true, false)]
-    [InlineData(SensorType.Temperature, -273.15f, true, false)]
-    [InlineData(SensorType.Temperature, 41f, true, true)]
-    [InlineData(SensorType.Fan, 0f, true, true)]
-    [InlineData(SensorType.Factor, 0f, false, false)]
-    [InlineData(SensorType.Factor, 12f, true, true)]
-    public void Une_valeur_inventee_est_ecartee(SensorType type, float value, bool countersReadable, bool kept) =>
-        Assert.Equal(kept, double.IsFinite(HardwareCapture.Clean(type, value, countersReadable)));
+    [InlineData(SensorType.Temperature, 0f, false)]
+    [InlineData(SensorType.Temperature, -273.15f, false)]
+    [InlineData(SensorType.Temperature, 41f, true)]
+    [InlineData(SensorType.Fan, 0f, true)]
+    public void Une_valeur_inventee_est_ecartee(SensorType type, float value, bool kept) =>
+        Assert.Equal(kept, double.IsFinite(HardwareCapture.Clean(type, value)));
 
     [Theory]
-    [InlineData(LowLevelAccess.Available, 55, 3)]
-    [InlineData(LowLevelAccess.Available, double.NaN, 1)]
-    [InlineData(LowLevelAccess.DriverMissing, 55, 1)]
-    [InlineData(LowLevelAccess.AdministratorRequired, 55, 1)]
-    public void Sans_pilote_seule_l_utilisation_du_processeur_est_gardee(LowLevelAccess access, double temperature, int expected)
-    {
-        List<RawSensor> sensors =
-        [
-            new(SensorType.Load, 0, "CPU Total", 12),
-            new(SensorType.Temperature, 2, "Core (Tctl/Tdie)", temperature),
-            new(SensorType.Voltage, 1, "Core (SVI2 TFN)", 1.55),
-        ];
-
-        Assert.Equal(expected, HardwareCapture.TrustedCpu(sensors, access).Count);
-    }
+    [InlineData(HardwareType.Cpu, SensorType.Load, true)]
+    [InlineData(HardwareType.Cpu, SensorType.Temperature, false)]
+    [InlineData(HardwareType.Cpu, SensorType.Voltage, false)]
+    [InlineData(HardwareType.GpuNvidia, SensorType.Temperature, true)]
+    public void Sans_pilote_seule_l_utilisation_du_processeur_est_gardee(HardwareType hardware, SensorType sensor, bool kept) =>
+        Assert.Equal(kept, HardwareCapture.IsTrusted(hardware, sensor));
 
     private sealed class FakeHardware(string name, HardwareType type = HardwareType.GpuNvidia)
         : LibreHardwareMonitor.Hardware.Hardware(name, new Identifier("test", "0"), new NoSettings())

@@ -99,7 +99,7 @@ public sealed record WidgetItem
 
     /// <summary>
     /// Nom d'origine du composant, mémorisé pour retrouver le capteur si son identifiant change
-    /// (mise à jour de HWiNFO, matériel déplacé).
+    /// (matériel déplacé, widget créé quand les capteurs venaient de HWiNFO).
     /// </summary>
     public string? DeviceHint { get; init; }
 

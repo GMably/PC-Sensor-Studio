@@ -8,13 +8,13 @@ using PcSensorStudio.App.Shell;
 using PcSensorStudio.App.Widgets;
 using PcSensorStudio.App.Windowing;
 using PcSensorStudio.Core.Sensors;
-using PcSensorStudio.HWiNFO;
+using PcSensorStudio.Hardware;
 using PcSensorStudio.Storage;
 
 namespace PcSensorStudio.App;
 
 /// <summary>
-/// Point d'entrée : une seule copie par session, lecture de HWiNFO, widgets, icône près de l'horloge et
+/// Point d'entrée : une seule copie par session, lecture des capteurs, widgets, icône près de l'horloge et
 /// fenêtre principale (créée à la demande et libérée à sa fermeture).
 /// </summary>
 /// <remarks>
@@ -27,7 +27,7 @@ public partial class App : Application
     private SingleInstance? _instance;
     private SettingsService? _settings;
     private ThemeManager? _themes;
-    private HwinfoSensorSource? _source;
+    private HardwareSensorSource? _source;
     private SensorHub? _hub;
     private WidgetManager? _widgets;
     private StartupRegistration? _startup;
@@ -83,8 +83,10 @@ public partial class App : Application
         _themes.Apply(_settings.Current);
         FontLibrary.Initialize(_settings);
 
-        _source = new HwinfoSensorSource(TimeSpan.FromMilliseconds(_settings.Current.RefreshIntervalMs));
-        _source.StatusChanged += (_, status) => AppLog.Info($"HWiNFO : {status.State} — {status.Message}");
+        _source = new HardwareSensorSource(
+            TimeSpan.FromMilliseconds(_settings.Current.RefreshIntervalMs),
+            (component, ex) => AppLog.Error($"Capteurs illisibles : {component}.", ex));
+        _source.StatusChanged += (_, status) => AppLog.Info($"Capteurs : {status.State} — {status.Message}");
 #if DEBUG
         _hub = new SensorHub(TestCapture.Wrap(_source), Dispatcher);
 #else
@@ -312,7 +314,7 @@ public partial class App : Application
     {
         if (_tray is not null && _hub is not null)
         {
-            _tray.ToolTip = $"{AppPaths.AppName} · {L.T("HWiNFO : {0}", Palette.ShortTextOf(_hub.Status.State))}";
+            _tray.ToolTip = $"{AppPaths.AppName} · {L.T("Capteurs : {0}", Palette.ShortTextOf(_hub.Status.State))}";
         }
     }
 

@@ -9,7 +9,7 @@ public class GraphsAndSimulationTests
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
-    private static readonly SourceInfo Source = new("Test", "1", null, DateTimeOffset.UnixEpoch, TimeSpan.Zero);
+    private static readonly SourceInfo Source = new(DateTimeOffset.UnixEpoch, TimeSpan.Zero);
 
     private static SensorReading Reading(uint id, string label, string unit, double value, SensorCategory category, int device = 0, double maximum = 0) =>
         new(new ReadingKey(1, (uint)device, id), device, SensorReadingType.Other, label, label, unit, category, value, 0, maximum, value);

@@ -1,8 +1,8 @@
 # PC Sensor Studio
 
 A Windows app that shows your PC's sensors right on the desktop, in widgets you build yourself: temperatures, usage,
-clock speeds, power draw, FPS, memory, network, time and volume.
-All readings come exclusively from HWiNFO's shared memory.
+clock speeds, power draw, memory, network, time and volume.
+The app reads the sensors itself: no other program, no driver and no administrator rights.
 
 ![Animated overview: the sensors you pick land on the desktop, a widget is built with the mouse, the themes change](docs/images/presentation.webp)
 
@@ -31,14 +31,14 @@ clicks through.
 - Graphs cover from 1 minute to 1 hour, smoothed or not, with an adjustable gradient and scale.
 - "Simulate sensors" animates the widgets with made-up values, so you can set them up without launching a game.
 
-### Every HWiNFO sensor
+### Your PC's sensors
 
 ![Sensor list, sorted by component](docs/images/capteurs.png)
 
 - Search and filter by component, with current, minimum, maximum and average values.
 - Add a sensor to a widget straight from the list.
 - Refresh every 0.5, 1, 2 or 5 seconds.
-- If HWiNFO stops responding, the affected widgets say so, then the app reconnects on its own.
+- If the sensors can no longer be read, the affected widgets say so, then the app tries again on its own.
 
 ### A look of your own
 
@@ -64,18 +64,33 @@ clicks through.
 ### Stays out of the way
 
 - Starts with Windows, without a window: only the widgets and an icon near the clock appear.
-- About 0.6% of one CPU core, measured with eight widgets (see "Resource usage").
+- A few percent of one CPU core (see "Resource usage").
 - Handles multiple monitors, even when they are unplugged and plugged back in.
 
-*The graphs and FPS values in these images are examples.*
+*The values in these images are examples, and some come from an earlier version that relied on HWiNFO (FPS, processor
+temperature).*
 
 ## Requirements
 
 - Windows 11 x64
 - .NET 10 SDK (version pinned in `global.json`)
-- HWiNFO64 running, with the "Shared Memory Support" option enabled.
-  In the free version of HWiNFO, this option turns itself off after 12 hours and has to be re-enabled by hand.
-  Widgets that show a sensor then say so ("Contact lost with HWiNFO"); the app reconnects on its own.
+
+### What the app can read
+
+| Component | Readings |
+|---|---|
+| Processor | Usage (total and per thread), clock speed, package power |
+| Graphics card | Everything its driver provides: temperatures, usage, clocks, power, video memory, fans |
+| Memory | Load, used and available, physical and virtual |
+| Drives | Temperature |
+| Network | Download and upload speeds, totals |
+| Battery | Charge, voltage, power |
+
+**Not available: processor temperature and voltage, motherboard sensors, case and processor fans, FPS.** Windows only gives
+access to the first ones through a driver, which this app does not install. They are left out, never estimated.
+
+Widgets created with version 1.2.0 and earlier, which used HWiNFO, are all kept. They find their sensors again when the match
+is certain; otherwise the value shows "—" and you can pick another sensor in the editor.
 
 ## Install
 
@@ -85,7 +100,7 @@ clicks through.
    paid signature, so Windows does not know who made it.
 3. Follow the wizard. No administrator rights are needed, and .NET is included.
 
-You need Windows 11 (64-bit) and HWiNFO64 open, with the "Shared Memory Support" option enabled.
+You need Windows 11 (64-bit), nothing else.
 
 - Updating: **Settings › Update** inside the app (version 1.2.0 and later) downloads the latest release from GitHub, checks it,
   installs it and reopens the app. The app only contacts GitHub when you click there. You can also open the new installer;
@@ -117,14 +132,12 @@ publishes it under "Releases" (`.github/workflows/release.yml`).
 
 | Project | Role |
 |---|---|
-| `src/PcSensorStudio.Core` | Sensor models, registry, categorization, history, widget and profile models. No dependency on WPF. |
-| `src/PcSensorStudio.HWiNFO` | Reads HWiNFO shared memory v2, connection states, reconnection. |
-| `src/PcSensorStudio.Hardware` | Reads the sensors directly with LibreHardwareMonitor. Not used by the app yet. |
+| `src/PcSensorStudio.Core` | Sensor models, registry, history, widget and profile models. No dependency on WPF. |
+| `src/PcSensorStudio.Hardware` | Reads the sensors: LibreHardwareMonitor (usage, graphics card, memory, network, battery), Windows counters (processor power and clock) and Windows storage queries (drive temperature). |
 | `src/PcSensorStudio.Storage` | Settings and profiles as JSON, import and export. |
 | `src/PcSensorStudio.App` | WPF application: main window, widgets, editor, themes, Windows integration. |
-| `tests/*` | xUnit tests. The HWiNFO tests rely on a real capture of the shared memory. |
-| `tools/PcSensorStudio.Diagnostic` | Lists every sensor read by `PcSensorStudio.Hardware`, to compare it with HWiNFO. |
-| `tools/Capture-HwinfoSnapshot.ps1` | Captures HWiNFO's shared memory (read-only, drive serial numbers masked). |
+| `tests/*` | xUnit tests. |
+| `tools/PcSensorStudio.Diagnostic` | Lists every sensor read by `PcSensorStudio.Hardware`. |
 | `installer/*` | Installer (Inno Setup), how it is built and its automated trial run. |
 | `tools/Install-PcSensorStudio.ps1`, `tools/Uninstall-PcSensorStudio.ps1` | Install and uninstall from the source code. |
 | `tools/New-AppIcon.ps1` | Generates the app icon (`Assets/AppIcon.ico`); run it with PowerShell 7 (`pwsh`). |
@@ -143,7 +156,7 @@ NuGet package versions are centralized in `Directory.Packages.props`, and shared
 - Profiles: one JSON file per profile in `%APPDATA%\PC Sensor Studio\profiles`
   (`pc-sensor-studio-profile` format, schema version 1; exported files use the same format)
 - Graph history: in memory only (at most 3,600 readings per displayed sensor, which is one hour at the default rate).
-  HWiNFO only shares the current, minimum, maximum and average values: graphs fill up from the moment the app starts.
+  Graphs fill up from the moment the app starts.
 - Start with Windows: "PC Sensor Studio" value in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, launched with
   `--background` (no window, only the widgets and the icon near the clock)
 - Log: `%LOCALAPPDATA%\PC Sensor Studio\logs\app.log`
@@ -156,6 +169,11 @@ place, then go back as soon as the monitor is plugged in again. A temporary widg
 place.
 
 ## Resource usage
+
+The figures below were measured up to version 1.2.0, when HWiNFO did the reading in its own process. The app now reads the sensors
+itself, which costs more: ≈ 4.6% of one core and 97 MB of private memory, measured over 25 seconds with three widgets (Debug
+build, Ryzen 5 5600 and GeForce RTX 4070, reading every second, while other programs kept the processor busy). Most of it goes
+to the graphics card; a slower refresh in Settings lowers it.
 
 Measured in a Release build (`dotnet build -c Release`) on a Ryzen 7 7800X3D, with HWiNFO refreshing every second,
 three widgets (panoramic bar, gauge, text) and the main window closed:
@@ -171,8 +189,6 @@ With five panels (31 elements, including five one-hour graphs already full), the
 window closed, over 8 minutes: ≈ 0.36% of one core and 117 to 126 MB of private memory, stable (version 1.0.0). Since
 version 1.0.1, graphs are redrawn at every reading: ≈ 0.6% of one core, measured over 50 seconds with 30-minute graphs.
 
-- Reading HWiNFO is almost free (widgets hidden: less than 0.01% of one core): only readings whose description has
-  changed are decoded again.
 - Widgets are drawn by the CPU: for a small transparent window, this costs less than drawing on the GPU and then copying
   every frame back.
 - Only visible widgets are updated, and only the texts that changed; graphs move forward at every reading.

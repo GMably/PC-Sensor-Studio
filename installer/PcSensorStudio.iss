@@ -40,9 +40,6 @@ OutputBaseFilename=PC-Sensor-Studio-Setup-{#AppVersion}
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
-[Messages]
-FinishedLabel=[name] est installé.%n%nPour afficher les capteurs, HWiNFO64 doit être ouvert avec l'option « Shared Memory Support » activée.
-
 [Tasks]
 Name: "desktopicon"; Description: "Créer une icône sur le bureau"; Flags: unchecked
 
@@ -60,7 +57,7 @@ Type: files; Name: "{app}\Desinstaller.ps1"
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; Comment: "Widgets de bureau pour le monitoring matériel (données HWiNFO)"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; Comment: "Widgets de bureau pour le monitoring matériel"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Registry]

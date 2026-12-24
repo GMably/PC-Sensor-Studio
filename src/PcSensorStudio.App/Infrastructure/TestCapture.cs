@@ -25,7 +25,7 @@ namespace PcSensorStudio.App.Infrastructure;
 /// <c>frames.request</c> (cherche le contour du mode édition sur chaque widget, à toutes les tailles, dans <c>frames.txt</c>),
 /// <c>reorder.request</c> (« de vers » : tirer une ligne de « Mes widgets » à la place d'une autre), <c>volume.request</c>
 /// (« hover », « leave », « wheel 120 », « click 0.5 », « mute » : gestes sur le premier widget de volume, dont le son est
-/// simulé), <c>status.request</c> (nom d'un <see cref="SourceState"/> à simuler, ou vide pour revenir au vrai HWiNFO).
+/// simulé), <c>status.request</c> (nom d'un <see cref="SourceState"/> à simuler, ou vide pour revenir au vrai).
 /// </remarks>
 internal static class TestCapture
 {
@@ -34,7 +34,7 @@ internal static class TestCapture
 
     private static bool IsTesting => Environment.GetEnvironmentVariable("PCSENSORSTUDIO_TEST") == "1";
 
-    /// <summary>Pendant un test, la source peut faire croire à une coupure de HWiNFO, sans toucher au vrai.</summary>
+    /// <summary>Pendant un test, la source peut faire croire à une coupure.</summary>
     public static ISensorSource Wrap(ISensorSource source) => IsTesting ? _source = new PretendingSource(source) : source;
 
     public static void StartIfTesting()

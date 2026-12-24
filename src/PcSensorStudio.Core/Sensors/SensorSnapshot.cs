@@ -37,7 +37,7 @@ public sealed class SensorSnapshot
     /// </summary>
     public long LayoutVersion { get; }
 
-    /// <summary>Informations sur la source et la lecture.</summary>
+    /// <summary>Informations sur la lecture.</summary>
     public SourceInfo Source { get; }
 
     /// <summary>Recherche un relevé par son identifiant stable.</summary>
@@ -67,16 +67,8 @@ public sealed class SensorSnapshot
 }
 
 /// <summary>
-/// Informations sur la source et sur la lecture qui a produit un instantané.
+/// Informations sur la lecture qui a produit un instantané.
 /// </summary>
-/// <param name="SourceName">Nom de la source (« HWiNFO »).</param>
-/// <param name="InterfaceVersion">Version de l'interface de la source (par exemple « 2.1 »).</param>
-/// <param name="SourcePollingPeriod">Période de relevé annoncée par la source, si elle est connue.</param>
-/// <param name="SourceTimestamp">Date du dernier relevé effectué par la source.</param>
-/// <param name="ReadDuration">Temps passé à copier et analyser les données.</param>
-public sealed record SourceInfo(
-    string SourceName,
-    string InterfaceVersion,
-    TimeSpan? SourcePollingPeriod,
-    DateTimeOffset SourceTimestamp,
-    TimeSpan ReadDuration);
+/// <param name="Timestamp">Date du relevé.</param>
+/// <param name="ReadDuration">Temps passé à lire les capteurs.</param>
+public sealed record SourceInfo(DateTimeOffset Timestamp, TimeSpan ReadDuration);

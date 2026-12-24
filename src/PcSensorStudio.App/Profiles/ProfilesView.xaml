@@ -141,7 +141,7 @@
       <TextBlock Margin="2,0,0,10"
                  Style="{StaticResource BodyText}"
                  Foreground="{DynamicResource TextTertiaryBrush}"
-                 Text="{l:T 'Composés d\'après les capteurs que HWiNFO détecte sur ce PC : un capteur absent est simplement omis.'}"
+                 Text="{l:T 'Composés d\'après les capteurs détectés sur ce PC : un capteur absent est simplement omis.'}"
                  TextWrapping="Wrap" />
       <ItemsControl ItemsSource="{Binding Templates}" Focusable="False">
         <ItemsControl.ItemsPanel>

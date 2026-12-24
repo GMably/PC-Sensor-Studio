@@ -217,7 +217,7 @@
                                      AutomationProperties.Name="{Binding Title, StringFormat={l:T 'Libellé de {0}'}}"
                                      Style="{StaticResource InputBox}"
                                      Text="{Binding Label, UpdateSourceTrigger=PropertyChanged, Delay=300}"
-                                     ToolTip="{l:T 'Vide : nom du capteur dans HWiNFO'}" />
+                                     ToolTip="{l:T 'Vide : nom du capteur'}" />
                           </Grid>
                           <ListBox Margin="0,8,0,-6"
                                    AutomationProperties.Name="{Binding Title, StringFormat={l:T 'Affichage de {0}'}}"
@@ -314,7 +314,7 @@
           <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}" Visibility="{Binding IsGauge, Converter={StaticResource BoolToVisibility}}">
             <StackPanel>
               <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Échelle de la jauge'}" />
-              <TextBlock Style="{StaticResource Hint}" Text="{l:T 'Laissez vide pour une échelle automatique : 0 à 100 pour les pourcentages, au moins 100 °C pour les températures, sinon d\'après le maximum relevé par HWiNFO.'}" TextWrapping="Wrap" />
+              <TextBlock Style="{StaticResource Hint}" Text="{l:T 'Laissez vide pour une échelle automatique : 0 à 100 pour les pourcentages, au moins 100 °C pour les températures, sinon d\'après le maximum relevé.'}" TextWrapping="Wrap" />
               <Grid Margin="0,10,0,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" />
@@ -339,7 +339,7 @@
               <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Durée affichée'}" />
               <ListBox AutomationProperties.Name="{l:T 'Durée des courbes'}" DisplayMemberPath="Title" ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration, Mode=TwoWay}" Style="{StaticResource ChipList}" />
               <TextBlock Style="{StaticResource Hint}"
-                         Text="{l:T 'HWiNFO ne partage que la valeur actuelle : l\'historique est enregistré par PC Sensor Studio, depuis son lancement, tant que le widget est affiché. Les moments sans données (HWiNFO arrêté) restent vides.'}"
+                         Text="{l:T 'L\'historique commence au lancement de PC Sensor Studio et avance tant que le widget est affiché. Les moments sans données restent vides.'}"
                          TextWrapping="Wrap" />
             </StackPanel>
           </Border>

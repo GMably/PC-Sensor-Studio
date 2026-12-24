@@ -740,7 +740,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         _searchLayout = snapshot?.LayoutVersion ?? -1;
         if (snapshot is null)
         {
-            SearchSummary = L.T("Les capteurs apparaîtront ici dès que HWiNFO partagera ses données.");
+            SearchSummary = L.T("Les capteurs apparaîtront ici dès leur première lecture.");
             OnPropertyChanged(nameof(SearchSummary));
             return;
         }
@@ -845,7 +845,7 @@ public sealed class EditorItem : ObservableObject
         private set => SetProperty(ref _source, value);
     }
 
-    /// <summary>Libellé affiché dans le widget (vide : nom du capteur dans HWiNFO).</summary>
+    /// <summary>Libellé affiché dans le widget (vide : nom du capteur).</summary>
     public string Label
     {
         get => _label;
@@ -905,13 +905,13 @@ public sealed class EditorItem : ObservableObject
 
         if (snapshot is null)
         {
-            Source = L.T("En attente des données de HWiNFO.");
+            Source = L.T("En attente de la première lecture des capteurs.");
             return;
         }
 
         if (WidgetItemFactory.Resolve(snapshot, Item) is not { } reading)
         {
-            Source = L.T("Introuvable dans HWiNFO ({0}) : la valeur s'affiche « — ».", Item.DeviceHint ?? L.T("composant inconnu"));
+            Source = L.T("Capteur introuvable sur ce PC ({0}) : la valeur s'affiche « — ».", Item.DeviceHint ?? L.T("composant inconnu"));
             return;
         }
 

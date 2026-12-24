@@ -102,7 +102,7 @@
             <TextBlock Style="{DynamicResource FieldLabel}" Text="{l:T 'Chiffres après la virgule'}" />
             <ListBox AutomationProperties.Name="{l:T 'Chiffres après la virgule'}" ItemTemplate="{StaticResource ChoiceTitle}" ItemsSource="{Binding DecimalOptions}" SelectedItem="{Binding SelectedDecimals, Mode=TwoWay}" Style="{StaticResource ChipList}" />
             <CheckBox Margin="0,6,0,0" Content="{l:T 'Afficher l\'unité'}" IsChecked="{Binding ShowUnit, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
-            <CheckBox Margin="0,10,0,0" Content="{l:T 'Garder l\'unité de HWiNFO (MB au lieu de GB)'}" IsChecked="{Binding KeepUnit, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
+            <CheckBox Margin="0,10,0,0" Content="{l:T 'Garder l\'unité du capteur (MB au lieu de GB)'}" IsChecked="{Binding KeepUnit, Mode=TwoWay}" Style="{StaticResource SwitchToggle}" />
           </StackPanel>
 
           <!-- Texte fixe -->

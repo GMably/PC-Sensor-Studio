@@ -1,29 +1,17 @@
 namespace PcSensorStudio.Core.Sensors;
 
 /// <summary>
-/// État de la connexion à la source de capteurs.
+/// État de la lecture des capteurs.
 /// </summary>
 public enum SourceState
 {
-    /// <summary>Première tentative de connexion pas encore effectuée.</summary>
+    /// <summary>Première lecture pas encore terminée.</summary>
     Starting,
 
     /// <summary>Les données sont lues et actualisées normalement.</summary>
     Connected,
 
-    /// <summary>La source répond mais ses données ne sont plus actualisées.</summary>
-    Stale,
-
-    /// <summary>Le logiciel source (HWiNFO) n'est pas lancé.</summary>
-    SourceNotRunning,
-
-    /// <summary>Le logiciel source est lancé mais ne partage pas ses données.</summary>
-    SharingDisabled,
-
-    /// <summary>Les données partagées ont un format non pris en charge.</summary>
-    Incompatible,
-
-    /// <summary>Erreur inattendue (accès refusé, lecture impossible…). Une nouvelle tentative suit.</summary>
+    /// <summary>Lecture impossible. Une nouvelle tentative suit.</summary>
     Error,
 }
 
@@ -35,7 +23,7 @@ public enum SourceState
 /// <param name="Detail">Précision facultative (conseil, détail technique).</param>
 public sealed record SourceStatus(SourceState State, string Message, string? Detail = null)
 {
-    public static SourceStatus Initial => new(SourceState.Starting, L.T("Connexion à HWiNFO…"));
+    public static SourceStatus Initial => new(SourceState.Starting, L.T("Lecture des capteurs…"));
 
     /// <summary>Vrai si les données de la source sont actuellement fiables.</summary>
     public bool IsLive => State == SourceState.Connected;

@@ -11,8 +11,8 @@ using PcSensorStudio.Core.Widgets;
 namespace PcSensorStudio.App.Widgets;
 
 /// <summary>
-/// Valeur affichée dans un widget pour un capteur. N'affiche que ce que HWiNFO fournit : si le capteur est
-/// introuvable ou si HWiNFO ne répond plus, la valeur est remplacée par « — » et l'infobulle explique pourquoi.
+/// Valeur affichée dans un widget pour un capteur. N'affiche que ce qui est lu : si le capteur est
+/// introuvable ou illisible, la valeur est remplacée par « — » et l'infobulle explique pourquoi.
 /// </summary>
 public sealed class WidgetValue : ObservableObject
 {
@@ -113,21 +113,21 @@ public sealed class WidgetValue : ObservableObject
         private set => SetProperty(ref _toolTip, value);
     }
 
-    /// <summary>Minimum relevé par HWiNFO (depuis son lancement ou sa dernière remise à zéro).</summary>
+    /// <summary>Minimum relevé depuis le lancement.</summary>
     public string MinimumText
     {
         get => _minimumText;
         private set => SetProperty(ref _minimumText, value);
     }
 
-    /// <summary>Moyenne calculée par HWiNFO.</summary>
+    /// <summary>Moyenne depuis le lancement.</summary>
     public string AverageText
     {
         get => _averageText;
         private set => SetProperty(ref _averageText, value);
     }
 
-    /// <summary>Maximum relevé par HWiNFO.</summary>
+    /// <summary>Maximum relevé depuis le lancement.</summary>
     public string MaximumText
     {
         get => _maximumText;
@@ -161,7 +161,7 @@ public sealed class WidgetValue : ObservableObject
     /// <summary>Bas et haut de la courbe choisis dans l'éditeur (vide : échelle automatique).</summary>
     public (double? Minimum, double? Maximum) ScaleOverride { get; set; }
 
-    /// <summary>Bas et haut de la courbe affichée, dans l'unité de HWiNFO (null : pas encore de courbe).</summary>
+    /// <summary>Bas et haut de la courbe affichée, dans l'unité du capteur (null : pas encore de courbe).</summary>
     public (double Minimum, double Maximum)? GraphRange { get; private set; }
 
     /// <summary>Couleur d'accent imposée par l'apparence du widget (null : couleur de la catégorie).</summary>
@@ -248,7 +248,7 @@ public sealed class WidgetValue : ObservableObject
         GraphBottomText = FormatScale(minimum, reading.Unit, culture);
     }
 
-    /// <summary>Met à jour la valeur. <paramref name="unavailableReason"/> non vide : données HWiNFO indisponibles.</summary>
+    /// <summary>Met à jour la valeur. <paramref name="unavailableReason"/> non vide : capteurs illisibles.</summary>
     public void Update(SensorSnapshot? snapshot, string? unavailableReason)
     {
         Reading = snapshot is null ? null : Resolve(snapshot);
@@ -256,8 +256,8 @@ public sealed class WidgetValue : ObservableObject
         if (Reading is not { } reading)
         {
             SetUnavailable(snapshot is null
-                ? unavailableReason ?? L.T("En attente des données de HWiNFO.")
-                : L.T("Capteur introuvable dans HWiNFO : {0}.", Item.LabelHint ?? Item.Sensor));
+                ? unavailableReason ?? L.T("En attente de la première lecture des capteurs.")
+                : L.T("Capteur introuvable sur ce PC : {0}.", Item.LabelHint ?? Item.Sensor));
             return;
         }
 

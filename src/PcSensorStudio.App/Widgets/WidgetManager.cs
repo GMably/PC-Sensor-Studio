@@ -136,7 +136,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         }
     }
 
-    /// <summary>La simulation reprend la liste des capteurs de HWiNFO : elle doit avoir été lue au moins une fois.</summary>
+    /// <summary>La simulation reprend la liste des capteurs du PC : elle doit avoir été lue au moins une fois.</summary>
     public bool CanSimulate => _hub.Snapshot is not null;
 
     /// <summary>Tous les widgets sont masqués temporairement (ils réapparaissent au même endroit).</summary>
@@ -642,7 +642,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
             }
         }
 
-        // Historique : seulement les capteurs affichés en courbe, et seulement quand HWiNFO fournit des valeurs
+        // Historique : seulement les capteurs affichés en courbe, et seulement quand les capteurs sont lus
         // à jour (des valeurs figées ne sont pas enregistrées).
         var now = DateTime.UtcNow;
         if (_hub.Status.IsLive && _hub.Snapshot is { } snapshot)

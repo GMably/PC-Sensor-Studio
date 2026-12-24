@@ -22,7 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PcSensorStudio.Core\PcSensorStudio.Core.csproj" />
-    <ProjectReference Include="..\PcSensorStudio.HWiNFO\PcSensorStudio.HWiNFO.csproj" />
+    <ProjectReference Include="..\PcSensorStudio.Hardware\PcSensorStudio.Hardware.csproj" />
     <ProjectReference Include="..\PcSensorStudio.Storage\PcSensorStudio.Storage.csproj" />
   </ItemGroup>
 

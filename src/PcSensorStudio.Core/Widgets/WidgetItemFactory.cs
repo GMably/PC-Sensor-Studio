@@ -65,6 +65,32 @@ public static class WidgetItemFactory
             }
         }
 
-        return null;
+        return item.DeviceHint?.Contains(": ", StringComparison.Ordinal) == true ? ResolveFromHwinfo(snapshot, item.LabelHint, item.DeviceHint) : null;
+    }
+
+    /// <summary>
+    /// Capteur d'un widget créé avec HWiNFO, qui nommait les composants autrement (« GPU [#0]: NVIDIA GeForce RTX 4070: ASUS… »).
+    /// En cas de doute (deux cartes graphiques identiques, plusieurs cartes réseau), rien n'est choisi : le widget reste tel quel et
+    /// affiche « — », jamais la valeur d'un autre composant.
+    /// </summary>
+    private static SensorReading? ResolveFromHwinfo(SensorSnapshot snapshot, string label, string device)
+    {
+        // Mêmes mesures, nommées autrement selon la marque de la carte graphique.
+        var name = label switch
+        {
+            "GPU Utilization" => "GPU Core Load",
+            "GPU Memory Controller Utilization" => "GPU Memory Controller Load",
+            "GPU Hotspot Temperature" => "GPU Hot Spot Temperature",
+            "GPU Core Voltage (VDDCR_GFX)" => "GPU Core Voltage",
+            _ => label,
+        };
+
+        var candidates = snapshot.Readings
+            .Where(r => r.OriginalLabel == name
+                && (r.Category is SensorCategory.Cpu or SensorCategory.Memory or SensorCategory.Network
+                    || device.Contains(snapshot.Devices[r.DeviceIndex].OriginalName, StringComparison.OrdinalIgnoreCase)))
+            .Take(2)
+            .ToList();
+        return candidates.Count == 1 ? candidates[0] : null;
     }
 }

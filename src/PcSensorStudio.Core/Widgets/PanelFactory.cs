@@ -86,7 +86,7 @@ public static class PanelFactory
             yield break;
         }
 
-        // HWiNFO ne donne pas la mémoire totale : c'est la mémoire utilisée plus la mémoire disponible.
+        // Mémoire totale : la mémoire utilisée plus la mémoire disponible.
         var total = SensorPresets.Find(snapshot, SensorPreset.RamUsed) is { } used
             && SensorPresets.Find(snapshot, SensorPreset.RamAvailable) is { } available
             && used.Unit == available.Unit

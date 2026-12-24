@@ -29,13 +29,13 @@ public enum SensorPreset
 }
 
 /// <summary>
-/// Retrouve les capteurs classiques parmi ceux exposés par HWiNFO, d'après leurs libellés d'origine.
+/// Retrouve les capteurs classiques parmi ceux du PC, d'après leurs libellés d'origine.
 /// </summary>
 /// <remarks>
 /// <para>Les libellés diffèrent selon le matériel (AMD, Intel, NVIDIA…) : chaque capteur a une liste de libellés
 /// essayés dans l'ordre. Si aucun n'existe, le capteur est simplement absent (jamais de valeur inventée).</para>
-/// <para>« GPU Memory Usage » n'est volontairement pas utilisé pour la VRAM : sur certaines cartes AMD
-/// (RX 7900 XT notamment), HWiNFO l'expose en Mo avec une valeur incohérente (plus de 170 000 Mo).</para>
+/// <para>Les libellés sont ceux de HWiNFO, d'où venaient les capteurs jusqu'à la version 1.2.0 : la lecture directe les reprend,
+/// pour que les widgets de cette époque retrouvent leurs capteurs.</para>
 /// </remarks>
 public static class SensorPresets
 {
@@ -67,7 +67,7 @@ public static class SensorPresets
             new(SensorCategory.Motherboard, ["Vcore"]),
             new(SensorCategory.Cpu, ["Core 0 VID", "P-core 0 VID"]),
         ],
-        [SensorPreset.CpuClock] = [new(SensorCategory.Cpu, ["Average Effective Clock", "Core 0 Clock", "P-core 0 Clock"])],
+        [SensorPreset.CpuClock] = [new(SensorCategory.Cpu, ["Average Effective Clock", "CPU Clock", "Core 0 Clock", "P-core 0 Clock"])],
         [SensorPreset.GpuVoltage] = [new(SensorCategory.Gpu, ["GPU Core Voltage (VDDCR_GFX)", "GPU Core Voltage"])],
         [SensorPreset.GpuClock] = [new(SensorCategory.Gpu, ["GPU Clock", "GPU Front End Clock"])],
         [SensorPreset.RamAvailable] = [new(SensorCategory.Memory, ["Physical Memory Available"])],
@@ -106,7 +106,7 @@ public static class SensorPresets
         _ => preset.ToString(),
     };
 
-    /// <summary>Cherche le capteur correspondant, ou <c>null</c> s'il n'est pas exposé par HWiNFO.</summary>
+    /// <summary>Cherche le capteur correspondant, ou <c>null</c> s'il n'existe pas sur ce PC.</summary>
     public static SensorReading? Find(SensorSnapshot snapshot, SensorPreset preset)
     {
         ArgumentNullException.ThrowIfNull(snapshot);

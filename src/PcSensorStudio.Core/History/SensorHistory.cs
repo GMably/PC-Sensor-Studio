@@ -135,7 +135,7 @@ public sealed class HistorySeries(int capacity)
     /// <param name="points">Nombre d'intervalles.</param>
     /// <param name="interval">Temps entre deux mesures.</param>
     /// <param name="ignoreBriefZeros">
-    /// Ignore les zéros de quelques secondes : pour les images par seconde, HWiNFO envoie parfois 0 pendant une mesure
+    /// Ignore les zéros de quelques secondes : pour les images par seconde, le capteur donne parfois 0 pendant une mesure
     /// alors que le jeu tourne normalement.
     /// </param>
     public GraphPoint[] Trace(DateTime now, TimeSpan duration, int points, TimeSpan interval, bool ignoreBriefZeros = false)
@@ -280,7 +280,7 @@ public sealed class HistorySeries(int capacity)
 }
 
 /// <summary>
-/// Historiques des relevés affichés en courbe. HWiNFO ne fournit que la valeur actuelle (et ses minimum, maximum,
+/// Historiques des relevés affichés en courbe. Un relevé ne contient que la valeur actuelle (et ses minimum, maximum,
 /// moyenne) : l'historique est donc construit par l'application, uniquement pour les relevés qu'un widget demande,
 /// afin de limiter la mémoire (environ 40 ko par relevé pour une heure à une mesure par seconde).
 /// </summary>

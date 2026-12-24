@@ -9,7 +9,7 @@ using PcSensorStudio.Core.Sensors;
 namespace PcSensorStudio.App.Settings;
 
 /// <summary>
-/// Section « Paramètres » : état de la connexion HWiNFO, diagnostic et fréquence d'actualisation.
+/// Section « Paramètres » : état de la lecture des capteurs, diagnostic et fréquence d'actualisation.
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject, IDisposable
 {
@@ -90,22 +90,16 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public string? StatusDetail => _hub.Status.Detail;
 
-    public string InterfaceVersion => _hub.Snapshot?.Source.InterfaceVersion ?? "—";
-
     public string DeviceCount => _hub.Snapshot?.Devices.Count.ToString(CultureInfo.CurrentCulture) ?? "—";
 
     public string ReadingCount => _hub.Snapshot?.Readings.Count.ToString(CultureInfo.CurrentCulture) ?? "—";
 
-    public string SourcePollingPeriod => _hub.Snapshot?.Source.SourcePollingPeriod is { } period
-        ? string.Create(CultureInfo.CurrentCulture, $"{period.TotalMilliseconds:0} ms")
-        : "—";
-
-    public string LastSourceUpdate => _hub.Snapshot?.Source.SourceTimestamp is { } time && time != DateTimeOffset.MinValue
+    public string LastUpdate => _hub.Snapshot?.Source.Timestamp is { } time
         ? time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.CurrentCulture)
         : "—";
 
     public string ReadDuration => _hub.Snapshot?.Source.ReadDuration is { } duration
-        ? string.Create(CultureInfo.CurrentCulture, $"{duration.TotalMilliseconds:0.00} ms")
+        ? string.Create(CultureInfo.CurrentCulture, $"{duration.TotalMilliseconds:0} ms")
         : "—";
 
     public string SettingsFilePath => _settings.FilePath;
@@ -115,11 +109,9 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(StatusMessage));
         OnPropertyChanged(nameof(StatusDetail));
-        OnPropertyChanged(nameof(InterfaceVersion));
         OnPropertyChanged(nameof(DeviceCount));
         OnPropertyChanged(nameof(ReadingCount));
-        OnPropertyChanged(nameof(SourcePollingPeriod));
-        OnPropertyChanged(nameof(LastSourceUpdate));
+        OnPropertyChanged(nameof(LastUpdate));
         OnPropertyChanged(nameof(ReadDuration));
     }
 
