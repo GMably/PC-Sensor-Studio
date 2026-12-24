@@ -11,6 +11,18 @@ public enum SourceState
     /// <summary>Les données sont lues et actualisées normalement.</summary>
     Connected,
 
+    /// <summary>HWiNFO répond, mais ses données ne sont plus actualisées.</summary>
+    Stale,
+
+    /// <summary>HWiNFO n'est pas lancé.</summary>
+    SourceNotRunning,
+
+    /// <summary>HWiNFO est lancé, mais ne partage pas ses données.</summary>
+    SharingDisabled,
+
+    /// <summary>Les données partagées par HWiNFO ont un format non pris en charge.</summary>
+    Incompatible,
+
     /// <summary>Lecture impossible. Une nouvelle tentative suit.</summary>
     Error,
 }

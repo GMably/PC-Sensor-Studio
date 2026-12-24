@@ -35,7 +35,8 @@ public static class Palette
     public static SolidColorBrush ForState(SourceState state) => state switch
     {
         SourceState.Connected => Good,
-        SourceState.Error => Bad,
+        SourceState.Stale or SourceState.SharingDisabled or SourceState.SourceNotRunning => Warning,
+        SourceState.Incompatible or SourceState.Error => Bad,
         _ => Neutral,
     };
 

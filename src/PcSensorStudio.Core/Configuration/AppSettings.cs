@@ -46,6 +46,9 @@ public sealed record AppSettings
     /// <summary>Intervalle de lecture des capteurs, en millisecondes.</summary>
     public int RefreshIntervalMs { get; init; } = DefaultRefreshIntervalMs;
 
+    /// <summary>Ajoute les capteurs de HWiNFO à ceux que l'application lit elle-même.</summary>
+    public bool UseHwinfo { get; init; }
+
     /// <summary>Tous les widgets sont masqués temporairement.</summary>
     public bool WidgetsHidden { get; init; }
 

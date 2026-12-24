@@ -155,6 +155,38 @@
             <TextBlock Grid.Row="1" Grid.Column="3" Style="{StaticResource FactLabel}" Text="{l:T 'Durée de lecture'}" />
             <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource FactValue}" Text="{Binding ReadDuration}" />
           </Grid>
+
+          <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
+
+          <CheckBox Content="{l:T 'Ajouter les capteurs de HWiNFO'}"
+                    IsChecked="{Binding UseHwinfo, Mode=TwoWay}"
+                    Style="{StaticResource SwitchToggle}" />
+          <TextBlock Margin="50,4,0,0"
+                     Style="{StaticResource BodyText}"
+                     Text="{l:T 'Pour ce que Windows ne donne pas : température du processeur, carte mère, ventilateurs, images par seconde. HWiNFO64 est un logiciel à part, à installer et à garder ouvert. S\'il s\'arrête, l\'application garde ses propres capteurs. Certains capteurs apparaissent alors deux fois dans la liste.'}" />
+          <Grid Margin="50,12,0,0" Visibility="{Binding UseHwinfo, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Ellipse Width="10"
+                     Height="10"
+                     Margin="0,5,12,0"
+                     VerticalAlignment="Top"
+                     Fill="{Binding HwinfoState, Converter={StaticResource StateBrush}}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock AutomationProperties.LiveSetting="Polite"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         Text="{Binding HwinfoMessage}"
+                         TextWrapping="Wrap" />
+              <TextBlock Margin="0,4,0,0"
+                         Style="{StaticResource BodyText}"
+                         Text="{Binding HwinfoDetail}"
+                         Visibility="{Binding HwinfoDetail, Converter={StaticResource TextToVisibility}}" />
+            </StackPanel>
+          </Grid>
         </StackPanel>
       </Border>
 

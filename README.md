@@ -2,7 +2,8 @@
 
 A Windows app that shows your PC's sensors right on the desktop, in widgets you build yourself: temperatures, usage,
 clock speeds, power draw, memory, network, time and volume.
-The app reads the sensors itself: no other program, no driver and no administrator rights.
+The app reads the sensors itself: no other program, no driver and no administrator rights. If you use HWiNFO, one switch adds its
+sensors.
 
 ![Animated overview: the sensors you pick land on the desktop, a widget is built with the mouse, the themes change](docs/images/presentation.webp)
 
@@ -87,11 +88,17 @@ temperature).*
 | Network | Download and upload speeds, totals |
 | Battery | Charge, voltage, power |
 
-**Not available: processor temperature and voltage, motherboard sensors, case and processor fans, FPS.** Windows only gives
-access to the first ones through a driver, which this app does not install. They are left out, never estimated.
+**Not available on its own: processor temperature and voltage, motherboard sensors, case and processor fans, FPS.** Windows only
+gives access to the first ones through a driver, which this app does not install. They are left out, never estimated.
 
-Widgets created with version 1.2.0 and earlier, which used HWiNFO, are all kept. They find their sensors again when the match
-is certain; otherwise the value shows "—" and you can pick another sensor in the editor.
+**Settings › Sensor reading › Add HWiNFO sensors** brings them in (off by default). [HWiNFO64](https://www.hwinfo.com) is a
+separate program: it must be open, with its "Shared Memory Support" option enabled. In the free version of HWiNFO, this option
+turns itself off after 12 hours and has to be re-enabled by hand. If HWiNFO stops, the app keeps its own sensors and the others
+show "—".
+
+Widgets created with version 1.2.0 and earlier, which used HWiNFO, are all kept. With the switch on, they work as before. With it
+off, they find their sensors again when the match is certain; otherwise the value shows "—" and you can pick another sensor in
+the editor.
 
 ## Install
 
@@ -101,7 +108,7 @@ is certain; otherwise the value shows "—" and you can pick another sensor in t
    paid signature, so Windows does not know who made it.
 3. Follow the wizard. No administrator rights are needed, and .NET is included.
 
-You need Windows 11 (64-bit), nothing else.
+You need Windows 11 (64-bit), nothing else. HWiNFO64 is optional (see "What the app can read").
 
 - Updating: **Settings › Update** inside the app (version 1.2.0 and later) downloads the latest release from GitHub, checks it,
   installs it and reopens the app. The app only contacts GitHub when you click there. You can also open the new installer;
@@ -135,9 +142,10 @@ publishes it under "Releases" (`.github/workflows/release.yml`).
 |---|---|
 | `src/PcSensorStudio.Core` | Sensor models, registry, history, widget and profile models. No dependency on WPF. |
 | `src/PcSensorStudio.Hardware` | Reads the sensors: LibreHardwareMonitor (usage, graphics card, memory, network, battery), Windows counters (processor power and clock) and Windows storage queries (drive temperature). |
+| `src/PcSensorStudio.HWiNFO` | Optional source: reads HWiNFO shared memory v2, connection states, reconnection. |
 | `src/PcSensorStudio.Storage` | Settings and profiles as JSON, import and export. |
 | `src/PcSensorStudio.App` | WPF application: main window, widgets, editor, themes, Windows integration. |
-| `tests/*` | xUnit tests. |
+| `tests/*` | xUnit tests. The HWiNFO tests rely on a real capture of the shared memory. |
 | `tools/PcSensorStudio.Diagnostic` | Lists every sensor read by `PcSensorStudio.Hardware`. |
 | `installer/*` | Installer (Inno Setup), how it is built and its automated trial run. |
 | `tools/Install-PcSensorStudio.ps1`, `tools/Uninstall-PcSensorStudio.ps1` | Install and uninstall from the source code. |

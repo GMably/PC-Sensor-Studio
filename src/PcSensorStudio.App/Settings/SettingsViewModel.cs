@@ -16,13 +16,15 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     private static readonly int[] IntervalChoicesMs = [500, 1000, 2000, 5000];
 
     private readonly SensorHub _hub;
+    private readonly CombinedSensorSource _sensors;
     private readonly SettingsService _settings;
     private readonly StartupRegistration _startup;
     private StartupState _startupState;
 
-    public SettingsViewModel(SensorHub hub, SettingsService settings, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
+    public SettingsViewModel(SensorHub hub, CombinedSensorSource sensors, SettingsService settings, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
     {
         _hub = hub;
+        _sensors = sensors;
         _settings = settings;
         _startup = startup;
         _startupState = startup.State;
@@ -88,7 +90,26 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public string StatusMessage => _hub.Status.Message;
 
-    public string? StatusDetail => _hub.Status.Detail;
+    /// <summary>Précision de l'état. Inutile quand HWiNFO donne les capteurs qu'elle dit absents.</summary>
+    public string? StatusDetail => _hub.Status.IsLive && _sensors.ExtraStatus is { IsLive: true } ? null : _hub.Status.Detail;
+
+    /// <summary>Ajoute les capteurs de HWiNFO à ceux que l'application lit elle-même.</summary>
+    public bool UseHwinfo
+    {
+        get => _sensors.IsExtraEnabled;
+        set
+        {
+            _sensors.IsExtraEnabled = value;
+            _settings.Update(s => s with { UseHwinfo = value });
+            Refresh();
+        }
+    }
+
+    public SourceState? HwinfoState => _sensors.ExtraStatus?.State;
+
+    public string? HwinfoMessage => _sensors.ExtraStatus?.Message;
+
+    public string? HwinfoDetail => _sensors.ExtraStatus?.Detail;
 
     public string DeviceCount => _hub.Snapshot?.Devices.Count.ToString(CultureInfo.CurrentCulture) ?? "—";
 
@@ -109,6 +130,10 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(StatusMessage));
         OnPropertyChanged(nameof(StatusDetail));
+        OnPropertyChanged(nameof(UseHwinfo));
+        OnPropertyChanged(nameof(HwinfoState));
+        OnPropertyChanged(nameof(HwinfoMessage));
+        OnPropertyChanged(nameof(HwinfoDetail));
         OnPropertyChanged(nameof(DeviceCount));
         OnPropertyChanged(nameof(ReadingCount));
         OnPropertyChanged(nameof(LastUpdate));
