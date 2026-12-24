@@ -29,13 +29,11 @@ internal static partial class DiskReader
     {
         // Un disque en veille n'est pas réveillé pour répondre.
         var isAwake = !GetDevicePowerState(disk, out var isOn) || isOn;
-        return Describe(
-            description,
-            number,
-            [
-                .. Temperatures(isAwake ? Query(disk, Property(TemperatureProperty)) : null),
-                .. Health(isAwake ? Query(disk, HealthRequest()) : null),
-            ]);
+        var health = isAwake ? Query(disk, HealthRequest()) : null;
+        var temperatures = Temperatures(isAwake ? Query(disk, Property(TemperatureProperty)) : null);
+
+        // Windows refuse la température de certains SSD NVMe (erreur 1117), alors que leur journal de santé la donne.
+        return Describe(description, number, [.. double.IsNaN(temperatures[0].Value) ? LogTemperatures(health) : temperatures, .. Health(health)]);
     });
 
     /// <summary>Compteurs d'activité tenus par Windows pour les disques déjà trouvés : le disque lui-même n'est pas interrogé.</summary>
@@ -69,18 +67,8 @@ internal static partial class DiskReader
     /// </summary>
     internal static RawSensor[] Health(ReadOnlySpan<byte> answer)
     {
-        const int Header = 8;
-        const int LogLength = 512;
-        var log = ReadOnlySpan<byte>.Empty;
-        if (answer.Length >= Header + 24
-            && BinaryPrimitives.ReadUInt32LittleEndian(answer[(Header + 16)..]) is var offset
-            && offset <= answer.Length - Header - LogLength)
-        {
-            log = answer.Slice(Header + (int)offset, LogLength);
-        }
-
-        // Sans température, le journal est vide : le disque a accepté la demande sans y répondre.
-        var isRead = log.Length > 0 && BinaryPrimitives.ReadUInt16LittleEndian(log[1..]) != 0;
+        var log = HealthLog(answer);
+        var isRead = log.Length > 0;
         return
         [
             new(SensorType.Level, 0, "Drive Remaining Life", isRead ? Math.Max(0, 100 - log[5]) : double.NaN),
@@ -91,6 +79,49 @@ internal static partial class DiskReader
             new(SensorType.Data, 2, "Total Host Writes", isRead ? BinaryPrimitives.ReadUInt64LittleEndian(log[48..]) * 512000.0 / Gigabyte : double.NaN),
             new(SensorType.Data, 3, "Total Host Reads", isRead ? BinaryPrimitives.ReadUInt64LittleEndian(log[32..]) * 512000.0 / Gigabyte : double.NaN),
         ];
+    }
+
+    /// <summary>
+    /// Températures du journal de santé d'un SSD NVMe, avec les mêmes noms et numéros que <see cref="Temperatures"/> : les widgets
+    /// gardent leurs capteurs quelle que soit la provenance.
+    /// </summary>
+    internal static List<RawSensor> LogTemperatures(ReadOnlySpan<byte> answer)
+    {
+        const int Chips = 8;
+        var log = HealthLog(answer);
+        var temperatures = new List<RawSensor> { new(SensorType.Temperature, 0, "Drive Temperature", log.Length > 0 ? Celsius(log[1..]) : double.NaN) };
+        for (var index = 1; index <= Chips && log.Length > 0; index++)
+        {
+            // Zéro : le SSD n'a pas cette puce.
+            var celsius = Celsius(log[(198 + (2 * index))..]);
+            if (!double.IsNaN(celsius))
+            {
+                temperatures.Add(new RawSensor(SensorType.Temperature, index, $"Drive Temperature {index + 1}", celsius));
+            }
+        }
+
+        return temperatures;
+
+        // La norme compte en kelvins.
+        static double Celsius(ReadOnlySpan<byte> field) => BinaryPrimitives.ReadUInt16LittleEndian(field) is var kelvin and not 0
+            ? HardwareCapture.Clean(SensorType.Temperature, kelvin - 273)
+            : double.NaN;
+    }
+
+    /// <summary>Journal de santé contenu dans la réponse d'un disque ; vide s'il n'y en a pas.</summary>
+    private static ReadOnlySpan<byte> HealthLog(ReadOnlySpan<byte> answer)
+    {
+        const int Header = 8;
+        const int LogLength = 512;
+        if (answer.Length < Header + 24
+            || BinaryPrimitives.ReadUInt32LittleEndian(answer[(Header + 16)..]) is var offset && offset > answer.Length - Header - LogLength)
+        {
+            return [];
+        }
+
+        // Sans température, le journal est vide : le disque a accepté la demande sans y répondre.
+        var log = answer.Slice(Header + (int)offset, LogLength);
+        return BinaryPrimitives.ReadUInt16LittleEndian(log[1..]) != 0 ? log : [];
     }
 
     /// <summary>Windows peut renuméroter les disques à chaque démarrage : leur numéro de série les identifie mieux.</summary>

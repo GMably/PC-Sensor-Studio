@@ -85,6 +85,28 @@ public sealed class DiskReaderTests
     }
 
     [Fact]
+    public void Le_journal_d_un_SSD_donne_sa_temperature_quand_Windows_la_refuse()
+    {
+        // Relevé d'un Crucial P1 : 35 °C pour l'ensemble, puces 1, 2 et 5 présentes.
+        var answer = new byte[48 + 512];
+        BinaryPrimitives.WriteInt32LittleEndian(answer.AsSpan(24), 40);
+        var log = answer.AsSpan(48);
+        foreach (var (position, celsius) in new[] { (1, 35), (200, 35), (202, 34), (208, 43) })
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(log[position..], (ushort)(celsius + 273));
+        }
+
+        Assert.Equal(
+            [("Drive Temperature", 0, 35), ("Drive Temperature 2", 1, 35), ("Drive Temperature 3", 2, 34), ("Drive Temperature 6", 5, 43)],
+            DiskReader.LogTemperatures(answer).Select(t => (t.Name, t.Index, t.Value)));
+
+        // Journal vide ou disque sans journal : aucune température inventée (-273 °C).
+        log.Clear();
+        Assert.Equal(double.NaN, Assert.Single(DiskReader.LogTemperatures(answer)).Value);
+        Assert.Equal(double.NaN, Assert.Single(DiskReader.LogTemperatures(null)).Value);
+    }
+
+    [Fact]
     public void Un_disque_garde_son_identifiant_quand_Windows_le_renumerote()
     {
         var description = Description("KINGSTON SNV2S1000G   ", "  0026_B768");
