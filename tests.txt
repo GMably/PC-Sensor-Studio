@@ -1,0 +1,26 @@
+  Determining projects to restore...
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Core\PcSensorStudio.Core.csproj (in 268 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.HWiNFO\PcSensorStudio.HWiNFO.csproj (in 271 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Storage\PcSensorStudio.Storage.csproj (in 270 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.App\PcSensorStudio.App.csproj (in 9 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Core.Tests\PcSensorStudio.Core.Tests.csproj (in 4.51 sec).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Storage.Tests\PcSensorStudio.Storage.Tests.csproj (in 4.91 sec).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.HWiNFO.Tests\PcSensorStudio.HWiNFO.Tests.csproj (in 4.51 sec).
+  PcSensorStudio.Core -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Core\bin\Debug\net10.0\PcSensorStudio.Core.dll
+  PcSensorStudio.HWiNFO -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.HWiNFO\bin\Debug\net10.0-windows\PcSensorStudio.HWiNFO.dll
+  PcSensorStudio.Storage -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Storage\bin\Debug\net10.0\PcSensorStudio.Storage.dll
+  PcSensorStudio.HWiNFO.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.HWiNFO.Tests\bin\Debug\net10.0-windows\PcSensorStudio.HWiNFO.Tests.dll
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.HWiNFO.Tests\bin\Debug\net10.0-windows\PcSensorStudio.HWiNFO.Tests.dll (.NETCoreApp,Version=v10.0)
+  PcSensorStudio.Core.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Core.Tests\bin\Debug\net10.0\PcSensorStudio.Core.Tests.dll
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Core.Tests\bin\Debug\net10.0\PcSensorStudio.Core.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    71, Skipped:     0, Total:    71, Duration: 377 ms - PcSensorStudio.HWiNFO.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   295, Skipped:     0, Total:   295, Duration: 756 ms - PcSensorStudio.Core.Tests.dll (net10.0)
+  PcSensorStudio.Storage.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Storage.Tests\bin\Debug\net10.0\PcSensorStudio.Storage.Tests.dll
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Storage.Tests\bin\Debug\net10.0\PcSensorStudio.Storage.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    25, Skipped:     0, Total:    25, Duration: 333 ms - PcSensorStudio.Storage.Tests.dll (net10.0)
