@@ -20,12 +20,13 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     private readonly StartupRegistration _startup;
     private StartupState _startupState;
 
-    public SettingsViewModel(SensorHub hub, SettingsService settings, StartupRegistration startup, Action<string?> changeLanguage)
+    public SettingsViewModel(SensorHub hub, SettingsService settings, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
     {
         _hub = hub;
         _settings = settings;
         _startup = startup;
         _startupState = startup.State;
+        Update = new UpdateViewModel(updater);
 
         IntervalOptions = IntervalChoicesMs
             .Select(ms => new IntervalOption(ms, ms == settings.Current.RefreshIntervalMs, OnIntervalSelected))
@@ -63,9 +64,16 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>Inscrit, mais désactivé dans les Paramètres Windows (Applications de démarrage).</summary>
     public bool StartupBlockedByWindows => _startupState == StartupState.DisabledByWindows;
 
-    public void Dispose() => _hub.PropertyChanged -= OnHubPropertyChanged;
+    public void Dispose()
+    {
+        _hub.PropertyChanged -= OnHubPropertyChanged;
+        Update.Dispose();
+    }
 
     private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Refresh();
+
+    /// <summary>Mise à jour depuis GitHub.</summary>
+    public UpdateViewModel Update { get; }
 
     /// <summary>Celle de Windows, puis chaque langue sous son propre nom.</summary>
     public IReadOnlyList<LanguageOption> LanguageOptions { get; }

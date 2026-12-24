@@ -22,7 +22,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly SensorHub _hub;
     private NavigationItem _selected;
 
-    public MainViewModel(SensorHub hub, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup, Action<string?> changeLanguage)
+    public MainViewModel(SensorHub hub, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
     {
         _hub = hub;
 
@@ -59,7 +59,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 L.T("Paramètres"),
                 L.T("Langue, connexion à HWiNFO, actualisation et démarrage."),
                 "\uE713",
-                new SettingsViewModel(hub, settings, startup, changeLanguage)),
+                new SettingsViewModel(hub, settings, startup, updater, changeLanguage)),
         ];
 
         // Sans widget, on commence par le catalogue ; sinon par la liste des capteurs.

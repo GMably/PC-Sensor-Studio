@@ -86,7 +86,9 @@ clicks through.
 
 You need Windows 11 (64-bit) and HWiNFO64 open, with the "Shared Memory Support" option enabled.
 
-- Updating: open the new installer; it replaces the installed version (and closes it if it is running).
+- Updating: **Settings › Update** inside the app (version 1.2.0 and later) downloads the latest release from GitHub, checks it,
+  installs it and reopens the app. The app only contacts GitHub when you click there. You can also open the new installer;
+  it replaces the installed version (and closes it if it is running).
 - Installing never touches your settings, widgets and profiles (`%APPDATA%\PC Sensor Studio`).
 - Uninstalling: **Settings › Apps › Installed apps**. You are asked whether to delete the settings as well.
 - If launch at Windows startup is enabled, it points to the installed version.

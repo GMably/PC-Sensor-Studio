@@ -26,8 +26,11 @@ function Check([string]$what, [bool]$ok) {
     Write-Output "$(if ($ok) { 'OK    ' } else { 'ECHEC ' }) $what"
     if (-not $ok) { $script:failures++ }
 }
-function Install([string]$name) {
-    $process = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$Report\$name.log`"" -PassThru -Wait
+function Install([string]$name, [string[]]$options = @()) {
+    $process = Start-Process $Setup -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$Report\$name.log`"") + $options) -PassThru
+    # Pas « -Wait » : il attendrait aussi la fermeture de l'application rouverte par l'installateur.
+    $null = $process.Handle
+    $process.WaitForExit()
     Check "$name : l'installateur se termine sans erreur (code $($process.ExitCode))" ($process.ExitCode -eq 0)
 }
 function Get-App { Get-Process PcSensorStudio -ErrorAction SilentlyContinue | Where-Object Path -eq $Exe }
@@ -71,6 +74,13 @@ if (Test-Path $Log) { Get-Content $Log -Tail 6 -Encoding utf8 | ForEach-Object {
 Install 'mise-a-jour'
 Check "l'application ouverte a été fermée pour la mise à jour" (@(Get-App).Count -eq 0)
 Check 'programme toujours présent' (Test-Path $Exe)
+
+# Mise à jour lancée depuis l'application : elle se rouvre toute seule.
+Install 'mise-a-jour-depuis-l-application' '/RELANCER=1'
+Start-Sleep -Seconds 5
+Check "l'application s'est rouverte après la mise à jour" (@(Get-App).Count -eq 1)
+Get-App | Stop-Process -Force
+Start-Sleep -Seconds 1
 Check 'une seule entrée dans les applications installées' (@(Get-ChildItem $Uninstall | Where-Object { $_.GetValue('DisplayName') -like 'PC Sensor Studio*' }).Count -eq 1)
 
 Start-Process $Exe -ArgumentList '--background' -WorkingDirectory $App

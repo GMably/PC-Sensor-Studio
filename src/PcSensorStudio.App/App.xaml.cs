@@ -31,6 +31,7 @@ public partial class App : Application
     private SensorHub? _hub;
     private WidgetManager? _widgets;
     private StartupRegistration? _startup;
+    private AppUpdater? _updater;
     private TrayIcon? _tray;
     private Shell.MainWindow? _mainWindow;
     private MainViewModel? _mainViewModel;
@@ -99,6 +100,7 @@ public partial class App : Application
 
         _startup = new StartupRegistration();
         _startup.RefreshPath();
+        _updater = new AppUpdater(ExitApplication);
 
         _widgets = new WidgetManager(new JsonWidgetStore(AppPaths.WidgetsFile), _hub, _settings);
         WidgetMenu.OpenMainWindow = ShowMainWindow;
@@ -127,6 +129,7 @@ public partial class App : Application
         _exiting = true;
         _widgets?.Dispose();
         _mainViewModel?.Dispose();
+        _updater?.Dispose();
         _tray?.Dispose();
         _hub?.Dispose();
         _source?.Dispose();
@@ -152,7 +155,7 @@ public partial class App : Application
 
     private void ShowMainWindow(bool behindOtherWindows)
     {
-        if (_exiting || _hub is null || _settings is null || _themes is null || _widgets is null || _startup is null)
+        if (_exiting || _hub is null || _settings is null || _themes is null || _widgets is null || _startup is null || _updater is null)
         {
             return;
         }
@@ -161,7 +164,7 @@ public partial class App : Application
         {
             // Fenêtre ouverte : l'utilisateur s'en sert, pas de ménage régulier.
             MemoryRelief.SetMaintenance(Dispatcher, enabled: false);
-            _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup, ChangeLanguage);
+            _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup, _updater, ChangeLanguage);
             _mainWindow = new Shell.MainWindow(_themes) { DataContext = _mainViewModel };
             _mainWindow.Closed += OnMainWindowClosed;
             MainWindow = _mainWindow;
@@ -194,7 +197,7 @@ public partial class App : Application
 
     private void OnLanguageChanged()
     {
-        if (_exiting || _hub is null || _settings is null || _themes is null || _widgets is null || _startup is null)
+        if (_exiting || _hub is null || _settings is null || _themes is null || _widgets is null || _startup is null || _updater is null)
         {
             return;
         }
@@ -210,7 +213,7 @@ public partial class App : Application
 
         // Les textes des vues changent seuls ; ceux préparés par les sections (listes, titres) sont refaits.
         var previous = _mainViewModel;
-        _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup, ChangeLanguage);
+        _mainViewModel = new MainViewModel(_hub, _settings, _themes, _widgets, _startup, _updater, ChangeLanguage);
         _mainViewModel.OpenSettings();
         _mainWindow.ApplyLanguage();
         _mainWindow.DataContext = _mainViewModel;

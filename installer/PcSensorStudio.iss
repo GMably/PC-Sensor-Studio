@@ -69,11 +69,18 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\PCSenso
 
 [Run]
 Filename: "{app}\{#ExeName}"; Description: "Ouvrir {#AppName}"; Flags: nowait postinstall skipifsilent
+; Mise à jour lancée depuis l'application (AppUpdater.cs) : elle se rouvre à la fin.
+Filename: "{app}\{#ExeName}"; Flags: nowait; Check: ReopenRequested
 
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   ApprovedKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
+
+function ReopenRequested: Boolean;
+begin
+  Result := ExpandConstant('{param:RELANCER|0}') = '1';
+end;
 
 { Ferme l'application installée si elle est ouverte. Ses réglages sont enregistrés au fil de l'eau : rien n'est perdu. }
 procedure CloseInstalledApp;
