@@ -234,7 +234,7 @@
   "Données HWiNFO incohérentes, nouvelle tentative…": "HWiNFO のデータに矛盾があります。再試行中…",
   "Les sections annoncées dépassent la zone partagée (HWiNFO est peut-être en train de se réorganiser).": "通知された領域が共有範囲を超えています（HWiNFO が再構成中の可能性があります）。",
   "Actualisation des capteurs": "センサーの更新",
-  "Temps entre deux lectures. Les disques sont lus au plus une fois toutes les 10 secondes.": "読み取りの間隔。ディスクの読み取りは最短でも 10 秒に 1 回です。",
+  "Temps entre deux lectures. La température et la santé des disques sont lues au plus une fois toutes les 10 secondes.": "読み取りの間隔。ディスクの温度と状態の読み取りは最短でも 10 秒に 1 回です。",
   "Démarrage et arrière-plan": "起動とバックグラウンド",
   "Lancer PC Sensor Studio au démarrage de Windows": "Windows の起動時に PC Sensor Studio を開始",
   "L'application démarre en arrière-plan, sans fenêtre : seuls vos widgets et l'icône près de l'horloge apparaissent. Aucun droit administrateur n'est nécessaire.": "アプリはウィンドウなしでバックグラウンドで起動し、ウィジェットと時計の近くのアイコンだけが表示されます。管理者権限は必要ありません。",

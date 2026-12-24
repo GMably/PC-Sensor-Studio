@@ -157,6 +157,7 @@ internal sealed class SnapshotBuilder
 
         var (type, unit, factor) = device.Category == SensorCategory.Memory && sensor.Type == SensorType.Data
             ? (SensorReadingType.Other, "MB", 1024)
+            : device.Category == SensorCategory.Storage && sensor.Type == SensorType.Factor ? (SensorReadingType.Other, "Yes/No", 1)
             : Describe(sensor.Type);
         var label = LabelOf(device, sensor);
         var value = sensor.Value * factor;

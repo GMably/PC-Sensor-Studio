@@ -234,7 +234,7 @@
   "Données HWiNFO incohérentes, nouvelle tentative…": "Данные HWiNFO противоречивы, новая попытка…",
   "Les sections annoncées dépassent la zone partagée (HWiNFO est peut-être en train de se réorganiser).": "Заявленные разделы выходят за пределы общей области (возможно, HWiNFO перестраивает данные).",
   "Actualisation des capteurs": "Обновление датчиков",
-  "Temps entre deux lectures. Les disques sont lus au plus une fois toutes les 10 secondes.": "Время между двумя чтениями. Диски опрашиваются не чаще одного раза в 10 секунд.",
+  "Temps entre deux lectures. La température et la santé des disques sont lues au plus une fois toutes les 10 secondes.": "Время между двумя чтениями. Температура и состояние дисков считываются не чаще одного раза в 10 секунд.",
   "Démarrage et arrière-plan": "Запуск и фоновая работа",
   "Lancer PC Sensor Studio au démarrage de Windows": "Запускать PC Sensor Studio вместе с Windows",
   "L'application démarre en arrière-plan, sans fenêtre : seuls vos widgets et l'icône près de l'horloge apparaissent. Aucun droit administrateur n'est nécessaire.": "Приложение запускается в фоне, без окна: появляются только виджеты и значок рядом с часами. Права администратора не нужны.",

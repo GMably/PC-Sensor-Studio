@@ -96,7 +96,13 @@ public sealed class WidgetPresetsTests
     [InlineData("GPU [#0]: NVIDIA GeForce RTX 3080: MSI", "GPU Temperature", null)]
     [InlineData("S.M.A.R.T.: Samsung SSD 990 PRO (XXXX) [D:]", "Drive Temperature", null)]
     [InlineData("CPU [#0]: AMD Ryzen 5 5600: Enhanced", "CPU (Tctl/Tdie)", null)]
-    [InlineData("CPU [#0]: AMD Ryzen 5 5600", "Average Effective Clock", null)]
+    [InlineData("CPU [#0]: AMD Ryzen 5 5600", "Average Effective Clock", "Average Effective Clock")]
+    [InlineData("CPU [#0]: AMD Ryzen 5 5600: Enhanced", "Core 0 Power", "Core 0 Power")]
+    [InlineData("System: ASRock B850M", "Virtual Memory Committed", "Virtual Memory Used")]
+    [InlineData("System: ASRock B850M", "Page File Usage", "Page File Usage")]
+    [InlineData("Network: RealTek Semiconductor RTL8125", "Total DL", "Data Downloaded")]
+    [InlineData("Drive: KINGSTON SNV2S1000G (XXXX) [C:]", "Read Rate", "Read Rate")]
+    [InlineData("Drive: Samsung SSD 990 PRO (XXXX) [D:]", "Read Rate", null)]
     public void Un_widget_cree_avec_HWiNFO_retrouve_son_capteur_ou_reste_vide(string device, string label, string? expected)
     {
         var item = new WidgetItem { Sensor = "F0000300:0:07000000", DeviceHint = device, LabelHint = label };
@@ -135,6 +141,8 @@ public sealed class WidgetPresetsTests
         new(SensorType.Load, 0, "CPU Total", 12),
         new(SensorType.Load, 1, "CPU Core Max", 40),
         new(SensorType.Power, 0, "CPU Package", 71),
+        new(SensorType.Power, 1, "Core 0 Power", 7),
+        new(SensorType.Clock, 0, "Average Effective Clock", 900),
         new(SensorType.Clock, 0, "CPU Clock", 4448),
     ]);
 
@@ -161,9 +169,10 @@ public sealed class WidgetPresetsTests
         [new(SensorType.Load, 0, "Memory", 50), new(SensorType.Data, 0, "Memory Used", 16), new(SensorType.Data, 1, "Memory Available", 16)]);
 
     private static RawDevice VirtualMemory() => new("/vram", "Virtual Memory", SensorCategory.Memory,
-        [new(SensorType.Load, 0, "Memory", 80), new(SensorType.Data, 0, "Memory Used", 40), new(SensorType.Data, 1, "Memory Available", 10)]);
+        [new(SensorType.Load, 0, "Memory", 80), new(SensorType.Data, 0, "Memory Used", 40), new(SensorType.Data, 1, "Memory Available", 10), new(SensorType.Load, 0, "Page File Usage", 13)]);
 
-    private static RawDevice Disk() => new("/disk/0", "KINGSTON SNV2S1000G", SensorCategory.Storage, [new(SensorType.Temperature, 0, "Drive Temperature", 47)]);
+    private static RawDevice Disk() => new("/disk/0", "KINGSTON SNV2S1000G", SensorCategory.Storage,
+        [new(SensorType.Temperature, 0, "Drive Temperature", 47), new(SensorType.Throughput, 0, "Read Rate", 1048576), new(SensorType.Factor, 0, "Drive Warning", 0)]);
 
     private static RawDevice Network(string name, double received) => new($"/nic/{name}", name, SensorCategory.Network,
         [new(SensorType.Data, 3, "Data Downloaded", received), new(SensorType.Throughput, 7, "Upload Speed", 4096), new(SensorType.Throughput, 8, "Download Speed", 8192)]);

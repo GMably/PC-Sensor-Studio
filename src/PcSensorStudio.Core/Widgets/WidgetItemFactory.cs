@@ -75,13 +75,16 @@ public static class WidgetItemFactory
     /// </summary>
     private static SensorReading? ResolveFromHwinfo(SensorSnapshot snapshot, string label, string device)
     {
-        // Mêmes mesures, nommées autrement selon la marque de la carte graphique.
+        // Mêmes mesures, nommées autrement.
         var name = label switch
         {
             "GPU Utilization" => "GPU Core Load",
             "GPU Memory Controller Utilization" => "GPU Memory Controller Load",
             "GPU Hotspot Temperature" => "GPU Hot Spot Temperature",
             "GPU Core Voltage (VDDCR_GFX)" => "GPU Core Voltage",
+            "Virtual Memory Committed" => "Virtual Memory Used",
+            "Total DL" => "Data Downloaded",
+            "Total UP" => "Data Uploaded",
             _ => label,
         };
 

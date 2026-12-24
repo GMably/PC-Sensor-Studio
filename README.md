@@ -81,15 +81,16 @@ temperature).*
 
 | Component | Readings |
 |---|---|
-| Processor | Usage (total and per thread), clock speed, package power |
+| Processor | Usage and clock speed (total and per thread), effective clock, power (total and per core) |
 | Graphics card | Everything its driver provides: temperatures, usage, clocks, power, video memory, fans |
-| Memory | Load, used and available, physical and virtual |
-| Drives | Temperature |
+| Memory | Load, used and available, physical and virtual; page file |
+| Drives | Temperature, activity, read and write speeds, totals; for NVMe SSDs: remaining life, spare, warning, lifetime reads and writes |
 | Network | Download and upload speeds, totals |
 | Battery | Charge, voltage, power |
 
-**Not available on its own: processor temperature and voltage, motherboard sensors, case and processor fans, FPS.** Windows only
-gives access to the first ones through a driver, which this app does not install. They are left out, never estimated.
+**Not available on its own: processor temperature and voltage, motherboard sensors, case and processor fans, memory timings, FPS.**
+Windows only gives access to these through a driver, or administrator rights for FPS, and this app asks for neither. They are left
+out, never estimated.
 
 **Settings › Sensor reading › Add HWiNFO sensors** brings them in (off by default). [HWiNFO64](https://www.hwinfo.com) is a
 separate program: it must be open, with its "Shared Memory Support" option enabled. In the free version of HWiNFO, this option
@@ -141,7 +142,7 @@ publishes it under "Releases" (`.github/workflows/release.yml`).
 | Project | Role |
 |---|---|
 | `src/PcSensorStudio.Core` | Sensor models, registry, history, widget and profile models. No dependency on WPF. |
-| `src/PcSensorStudio.Hardware` | Reads the sensors: LibreHardwareMonitor (usage, graphics card, memory, network, battery), Windows counters (processor power and clock) and Windows storage queries (drive temperature). |
+| `src/PcSensorStudio.Hardware` | Reads the sensors: LibreHardwareMonitor (usage, graphics card, memory, network, battery), Windows counters (processor power and clocks, page file) and Windows storage queries (drive temperature, health and activity). |
 | `src/PcSensorStudio.HWiNFO` | Optional source: reads HWiNFO shared memory v2, connection states, reconnection. |
 | `src/PcSensorStudio.Storage` | Settings and profiles as JSON, import and export. |
 | `src/PcSensorStudio.App` | WPF application: main window, widgets, editor, themes, Windows integration. |

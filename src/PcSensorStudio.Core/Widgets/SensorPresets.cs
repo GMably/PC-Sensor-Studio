@@ -67,7 +67,7 @@ public static class SensorPresets
             new(SensorCategory.Motherboard, ["Vcore"]),
             new(SensorCategory.Cpu, ["Core 0 VID", "P-core 0 VID"]),
         ],
-        [SensorPreset.CpuClock] = [new(SensorCategory.Cpu, ["Average Effective Clock", "CPU Clock", "Core 0 Clock", "P-core 0 Clock"])],
+        [SensorPreset.CpuClock] = [new(SensorCategory.Cpu, ["CPU Clock", "Average Effective Clock", "Core 0 Clock", "P-core 0 Clock"])],
         [SensorPreset.GpuVoltage] = [new(SensorCategory.Gpu, ["GPU Core Voltage (VDDCR_GFX)", "GPU Core Voltage"])],
         [SensorPreset.GpuClock] = [new(SensorCategory.Gpu, ["GPU Clock", "GPU Front End Clock"])],
         [SensorPreset.RamAvailable] = [new(SensorCategory.Memory, ["Physical Memory Available"])],

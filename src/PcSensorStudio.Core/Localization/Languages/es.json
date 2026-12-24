@@ -234,7 +234,7 @@
   "Données HWiNFO incohérentes, nouvelle tentative…": "Datos de HWiNFO incoherentes, nuevo intento…",
   "Les sections annoncées dépassent la zone partagée (HWiNFO est peut-être en train de se réorganiser).": "Las secciones anunciadas superan la zona compartida (puede que HWiNFO se esté reorganizando).",
   "Actualisation des capteurs": "Actualización de los sensores",
-  "Temps entre deux lectures. Les disques sont lus au plus une fois toutes les 10 secondes.": "Tiempo entre dos lecturas. Las unidades de disco se leen como máximo una vez cada 10 segundos.",
+  "Temps entre deux lectures. La température et la santé des disques sont lues au plus une fois toutes les 10 secondes.": "Tiempo entre dos lecturas. La temperatura y el estado de las unidades de disco se leen como máximo una vez cada 10 segundos.",
   "Démarrage et arrière-plan": "Inicio y segundo plano",
   "Lancer PC Sensor Studio au démarrage de Windows": "Iniciar PC Sensor Studio con Windows",
   "L'application démarre en arrière-plan, sans fenêtre : seuls vos widgets et l'icône près de l'horloge apparaissent. Aucun droit administrateur n'est nécessaire.": "La aplicación arranca en segundo plano, sin ventana: solo aparecen tus widgets y el icono junto al reloj. No hacen falta derechos de administrador.",

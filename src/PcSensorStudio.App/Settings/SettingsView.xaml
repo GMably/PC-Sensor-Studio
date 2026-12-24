@@ -196,7 +196,7 @@
           <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Actualisation des capteurs'}" />
           <TextBlock Margin="0,6,0,12"
                      Style="{StaticResource BodyText}"
-                     Text="{l:T 'Temps entre deux lectures. Les disques sont lus au plus une fois toutes les 10 secondes.'}" />
+                     Text="{l:T 'Temps entre deux lectures. La température et la santé des disques sont lues au plus une fois toutes les 10 secondes.'}" />
           <ItemsControl ItemsSource="{Binding IntervalOptions}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>

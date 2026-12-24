@@ -7,7 +7,8 @@ namespace PcSensorStudio.Hardware;
 
 /// <summary>Lit les capteurs du PC, sans autre logiciel, sans pilote à installer et sans droits administrateur.</summary>
 /// <remarks>
-/// <para>Les disques sont lus à part et moins souvent : l'un d'eux peut mettre plusieurs secondes à répondre.</para>
+/// <para>Les disques sont lus à part : l'un d'eux peut mettre plusieurs secondes à répondre. Leur température et leur santé le sont
+/// moins souvent.</para>
 /// <para>Prévu pour être appelé par un seul fil à la fois.</para>
 /// </remarks>
 public sealed class HardwareReader : IDisposable
@@ -18,9 +19,11 @@ public sealed class HardwareReader : IDisposable
     private readonly ProcessorCounters _processor = new();
     private readonly SnapshotBuilder _builder = new();
     private readonly HardwareCapture _capture;
-    private Task<List<RawDevice>>? _diskRead;
-    private List<RawDevice> _disks = [];
+    private Task<List<(int Number, RawDevice Device)>>? _diskRead;
+    private List<(int Number, RawDevice Device)> _disks = [];
     private long _diskReadStarted;
+    private Task<Dictionary<(int, string), RawSensor[]>>? _activityRead;
+    private Dictionary<(int, string), byte[]> _diskCounters = [];
 
     /// <param name="onFailure">
     /// Prévenu quand un composant devient illisible (une seule fois par panne), éventuellement depuis un autre fil.
@@ -64,14 +67,24 @@ public sealed class HardwareReader : IDisposable
             devices[cpu] = devices[cpu] with { Sensors = [.. devices[cpu].Sensors, .. _processor.Read()] };
         }
 
-        devices.AddRange(_disks);
+        var virtualMemory = devices.FindIndex(d => d is { Category: SensorCategory.Memory, Name: "Virtual Memory" });
+        if (virtualMemory >= 0)
+        {
+            devices[virtualMemory] = devices[virtualMemory] with { Sensors = [.. devices[virtualMemory].Sensors, .. PageFile.Read()] };
+        }
+
+        var activity = ReadDiskActivity();
+        devices.AddRange(_disks.Select(d => d.Device with
+        {
+            Sensors = [.. d.Device.Sensors, .. activity.GetValueOrDefault((d.Number, d.Device.Id)) ?? DiskReader.Activity(null, null)],
+        }));
         return _builder.Build(devices.OrderByDescending(Traffic), new SourceInfo(DateTimeOffset.Now, Stopwatch.GetElapsedTime(started)));
     }
 
     public void Dispose()
     {
         // Un disque qui ne répond pas ne doit pas empêcher l'arrêt.
-        _diskRead?.Wait(TimeSpan.FromSeconds(1));
+        Task.WaitAll([_diskRead ?? Task.CompletedTask, _activityRead ?? Task.CompletedTask], TimeSpan.FromSeconds(1));
         _processor.Dispose();
         _capture.Try("Fermeture", _computer.Close);
     }
@@ -94,10 +107,32 @@ public sealed class HardwareReader : IDisposable
             _diskReadStarted = Stopwatch.GetTimestamp();
             _diskRead = Task.Run(() =>
             {
-                var disks = new List<RawDevice>();
+                var disks = new List<(int, RawDevice)>();
                 _capture.Try("Disques", () => disks = DiskReader.Read());
                 return disks;
             });
         }
+    }
+
+    /// <summary>
+    /// Activité mesurée depuis la lecture précédente, sans l'attendre. Si un disque la bloque, elle devient inconnue plutôt que figée.
+    /// </summary>
+    private Dictionary<(int, string), RawSensor[]> ReadDiskActivity()
+    {
+        if (_activityRead is { IsCompleted: false })
+        {
+            return [];
+        }
+
+        var latest = _activityRead?.Result ?? [];
+        var numbers = _disks.ConvertAll(d => d.Number);
+        _activityRead = Task.Run(() =>
+        {
+            var before = _diskCounters;
+            _diskCounters = [];
+            _capture.Try("Activité des disques", () => _diskCounters = DiskReader.ReadCounters(numbers));
+            return _diskCounters.ToDictionary(d => d.Key, d => DiskReader.Activity(before.GetValueOrDefault(d.Key), d.Value));
+        });
+        return latest;
     }
 }
