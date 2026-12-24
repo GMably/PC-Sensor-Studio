@@ -7,6 +7,7 @@ using PcSensorStudio.App.Services;
 using PcSensorStudio.App.Settings;
 using PcSensorStudio.App.Widgets;
 using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Hardware;
 using PcSensorStudio.Storage;
 
 namespace PcSensorStudio.App.Shell;
@@ -22,7 +23,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly SensorHub _hub;
     private NavigationItem _selected;
 
-    public MainViewModel(SensorHub hub, CombinedSensorSource sensors, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
+    public MainViewModel(SensorHub hub, CombinedSensorSource sensors, HardwareSensorSource source, DriverSetup driverSetup, SettingsService settings, ThemeManager themes, WidgetManager widgets, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
     {
         _hub = hub;
 
@@ -59,7 +60,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 L.T("Paramètres"),
                 L.T("Langue, mise à jour, lecture des capteurs et démarrage."),
                 "\uE713",
-                new SettingsViewModel(hub, sensors, settings, startup, updater, changeLanguage)),
+                new SettingsViewModel(hub, sensors, new DriverViewModel(source, driverSetup, settings), settings, startup, updater, changeLanguage)),
         ];
 
         // Sans widget, on commence par le catalogue ; sinon par la liste des capteurs.

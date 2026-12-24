@@ -2,11 +2,14 @@ using System.Diagnostics;
 using System.Reflection;
 using LibreHardwareMonitor.Hardware;
 using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Hardware.Driver;
 
 namespace PcSensorStudio.Hardware;
 
-/// <summary>Lit les capteurs du PC, sans autre logiciel, sans pilote à installer et sans droits administrateur.</summary>
+/// <summary>Lit les capteurs du PC, sans autre logiciel et sans droits administrateur.</summary>
 /// <remarks>
+/// <para>Ce que Windows ne donne pas (température du processeur, carte mère, ventilateurs) vient du service facultatif
+/// <see cref="DriverService"/>, si l'utilisateur l'a installé.</para>
 /// <para>Les disques sont lus à part : l'un d'eux peut mettre plusieurs secondes à répondre. Leur température et leur santé le sont
 /// moins souvent.</para>
 /// <para>Prévu pour être appelé par un seul fil à la fois.</para>
@@ -19,6 +22,7 @@ public sealed class HardwareReader : IDisposable
     private readonly ProcessorCounters _processor = new();
     private readonly SnapshotBuilder _builder = new();
     private readonly HardwareCapture _capture;
+    private readonly SensorServiceClient _service;
     private Task<List<(int Number, RawDevice Device)>>? _diskRead;
     private List<(int Number, RawDevice Device)> _disks = [];
     private long _diskReadStarted;
@@ -29,7 +33,15 @@ public sealed class HardwareReader : IDisposable
     /// Prévenu quand un composant devient illisible (une seule fois par panne), éventuellement depuis un autre fil.
     /// </param>
     public HardwareReader(Action<string, Exception>? onFailure = null)
+        : this(new SensorServiceClient(onFailure), onFailure)
     {
+    }
+
+    /// <param name="service">Service de lecture, que l'appelant active ou non.</param>
+    /// <param name="onFailure">Prévenu quand un composant devient illisible.</param>
+    internal HardwareReader(SensorServiceClient service, Action<string, Exception>? onFailure)
+    {
+        _service = service;
         _capture = new HardwareCapture(onFailure);
         _computer.Open();
 
@@ -49,8 +61,9 @@ public sealed class HardwareReader : IDisposable
         }
     }
 
-    /// <summary>Lit tous les capteurs. Les disques apparaissent dès que leur première lecture est terminée.</summary>
-    public SensorSnapshot Read()
+    /// <summary>Lit tous les capteurs. Les disques et le service apparaissent dès que leur première lecture est terminée.</summary>
+    /// <param name="interval">Temps entre deux lectures.</param>
+    public SensorSnapshot Read(TimeSpan interval)
     {
         var started = Stopwatch.GetTimestamp();
         RefreshDisks();
@@ -73,12 +86,34 @@ public sealed class HardwareReader : IDisposable
             devices[virtualMemory] = devices[virtualMemory] with { Sensors = [.. devices[virtualMemory].Sensors, .. PageFile.Read()] };
         }
 
+        Merge(devices, _service.Read(interval));
+
         var activity = ReadDiskActivity();
         devices.AddRange(_disks.Select(d => d.Device with
         {
             Sensors = [.. d.Device.Sensors, .. activity.GetValueOrDefault((d.Number, d.Device.Id)) ?? DiskReader.Activity(null, null)],
         }));
         return _builder.Build(devices.OrderByDescending(Traffic), new SourceInfo(DateTimeOffset.Now, Stopwatch.GetElapsedTime(started)));
+    }
+
+    /// <summary>
+    /// Ajoute ce que le service a lu : au même composant s'il est déjà là (le processeur garde sa température avec son utilisation), à la
+    /// suite sinon.
+    /// </summary>
+    internal static void Merge(List<RawDevice> devices, IReadOnlyList<RawDevice> others)
+    {
+        foreach (var other in others)
+        {
+            var index = devices.FindIndex(d => d.Id == other.Id && d.Category == other.Category);
+            if (index >= 0)
+            {
+                devices[index] = devices[index] with { Sensors = [.. devices[index].Sensors, .. other.Sensors] };
+            }
+            else
+            {
+                devices.Add(other);
+            }
+        }
     }
 
     public void Dispose()

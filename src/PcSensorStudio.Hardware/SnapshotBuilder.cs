@@ -119,6 +119,17 @@ internal sealed class SnapshotBuilder
         (SensorCategory.Cpu, SensorType.Load, var name) when name.StartsWith("CPU Core #", StringComparison.Ordinal) && !name.Contains("Thread") =>
             name.Replace("Core", "Thread", StringComparison.Ordinal),
         (SensorCategory.Cpu, SensorType.Power, "CPU Package") => "CPU Package Power",
+        (SensorCategory.Cpu, SensorType.Temperature, "Core (Tctl/Tdie)" or "Core (Tctl)" or "Core (Tdie)") => sensor.Name.Replace("Core", "CPU", StringComparison.Ordinal),
+        (SensorCategory.Cpu, SensorType.Temperature, var name) when name.StartsWith("CCD", StringComparison.Ordinal) || name.StartsWith("IOD", StringComparison.Ordinal) =>
+            "CPU " + name,
+        (SensorCategory.Cpu, SensorType.Voltage, "Core (SVI2 TFN)") => "CPU Core Voltage (SVI2 TFN)",
+        (SensorCategory.Cpu, SensorType.Voltage, "SoC (SVI2 TFN)") => "SoC Voltage (SVI2 TFN)",
+        (SensorCategory.Cpu, SensorType.Clock, "Fabric") => "Infinity Fabric Clock (FCLK)",
+        (SensorCategory.Cpu, SensorType.Clock, "Uncore") => "Memory Controller Clock (UCLK)",
+        (SensorCategory.Cpu, SensorType.Clock, "Memory") => "Memory Clock",
+
+        // Vitesse demandée au ventilateur, en % : la même prise donne aussi ses tours par minute.
+        (SensorCategory.Motherboard, SensorType.Control, _) => sensor.Name + " PWM",
 
         (SensorCategory.Gpu, SensorType.Load, "GPU Core") => "GPU Core Load",
         (SensorCategory.Gpu, SensorType.Load, "GPU Memory Controller") => "GPU Memory Controller Load",
@@ -139,6 +150,7 @@ internal sealed class SnapshotBuilder
         (SensorCategory.Gpu, SensorType.SmallData, "D3D Shared Memory Used") => "GPU D3D Memory Dynamic",
 
         // « Total Memory » est la mémoire vive ; « Virtual Memory » y ajoute le fichier d'échange.
+        (SensorCategory.Memory, SensorType.Temperature, _) => sensor.Name + " Temperature",
         (SensorCategory.Memory, SensorType.Load, "Memory") => (device.Name == "Virtual Memory" ? "Virtual" : "Physical") + " Memory Load",
         (SensorCategory.Memory, SensorType.Data, _) => $"{(device.Name == "Virtual Memory" ? "Virtual" : "Physical")} {sensor.Name}",
 

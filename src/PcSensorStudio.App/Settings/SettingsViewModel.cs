@@ -21,10 +21,11 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     private readonly StartupRegistration _startup;
     private StartupState _startupState;
 
-    public SettingsViewModel(SensorHub hub, CombinedSensorSource sensors, SettingsService settings, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
+    public SettingsViewModel(SensorHub hub, CombinedSensorSource sensors, DriverViewModel driver, SettingsService settings, StartupRegistration startup, AppUpdater updater, Action<string?> changeLanguage)
     {
         _hub = hub;
         _sensors = sensors;
+        Driver = driver;
         _settings = settings;
         _startup = startup;
         _startupState = startup.State;
@@ -70,9 +71,13 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     {
         _hub.PropertyChanged -= OnHubPropertyChanged;
         Update.Dispose();
+        Driver.Dispose();
     }
 
     private void OnHubPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Refresh();
+
+    /// <summary>Lecture du processeur, de la carte mère et des ventilateurs avec le pilote PawnIO.</summary>
+    public DriverViewModel Driver { get; }
 
     /// <summary>Mise à jour depuis GitHub.</summary>
     public UpdateViewModel Update { get; }
@@ -127,6 +132,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     private void Refresh()
     {
+        Driver.Refresh();
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(StatusMessage));
         OnPropertyChanged(nameof(StatusDetail));

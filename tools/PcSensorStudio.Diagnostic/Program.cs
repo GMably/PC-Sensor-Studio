@@ -5,12 +5,12 @@ using PcSensorStudio.Hardware;
 Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine("Lecture des capteurs pendant 13 secondes…");
 using var reader = new HardwareReader((component, ex) => Console.WriteLine($"[!] {component} illisible : {ex.Message}"));
-var snapshot = reader.Read();
+var snapshot = reader.Read(TimeSpan.FromSeconds(1));
 // Les disques sont relus toutes les 10 secondes.
 for (var i = 0; i < 13; i++)
 {
     Thread.Sleep(1000);
-    snapshot = reader.Read();
+    snapshot = reader.Read(TimeSpan.FromSeconds(1));
 }
 
 foreach (var device in snapshot.Devices)

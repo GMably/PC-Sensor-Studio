@@ -2,8 +2,8 @@
 
 A Windows app that shows your PC's sensors right on the desktop, in widgets you build yourself: temperatures, usage,
 clock speeds, power draw, memory, network, time and volume.
-The app reads the sensors itself: no other program, no driver and no administrator rights. If you use HWiNFO, one switch adds its
-sensors.
+The app reads the sensors itself: no other program and no administrator rights. One switch adds processor temperature, motherboard
+and fans through a small driver, and another adds the sensors of HWiNFO if you use it.
 
 ![Animated overview: the sensors you pick land on the desktop, a widget is built with the mouse, the themes change](docs/images/presentation.webp)
 
@@ -88,11 +88,27 @@ temperature).*
 | Network | Download and upload speeds, totals |
 | Battery | Charge, voltage, power |
 
-**Not available on its own: processor temperature and voltage, motherboard sensors, case and processor fans, memory timings, FPS.**
-Windows only gives access to these through a driver, or administrator rights for FPS, and this app asks for neither. They are left
-out, never estimated.
+Windows gives the readings below only to a driver, so they are off by default and left out, never estimated.
 
-**Settings › Sensor reading › Add HWiNFO sensors** brings them in (off by default). [HWiNFO64](https://www.hwinfo.com) is a
+**Settings › Sensor reading › Read the processor, motherboard and fans** adds them, without HWiNFO:
+
+| Component | Readings |
+|---|---|
+| Processor | Temperature (total and per chiplet), voltages when they are reliable |
+| Motherboard | Temperatures, voltages, speed and command of each connected fan |
+| Memory | Temperature of each module that has a sensor |
+
+- The app downloads [PawnIO](https://pawnio.eu), an open-source driver signed by Microsoft, from its official GitHub page, checks
+  the file, and installs it with your permission. Nothing is downloaded if it is already installed.
+- PawnIO only answers administrators. The app keeps running without those rights: a small Windows service reads the sensors for it.
+  The service takes no orders, starts when the app needs it, and stops about a minute after the app closes.
+- Some game anti-cheat systems may reject drivers of this kind. **Remove the service** in the same place undoes the installation;
+  PawnIO itself is removed from **Settings › Apps › Installed apps** in Windows, since other programs may use it.
+- What is read depends on the motherboard and the processor. Fans are only read, never controlled.
+
+**Never read by the app itself:** FPS, memory timings and the temperature of each core.
+
+**Settings › Sensor reading › Add HWiNFO sensors** brings those in (off by default). [HWiNFO64](https://www.hwinfo.com) is a
 separate program: it must be open, with its "Shared Memory Support" option enabled. In the free version of HWiNFO, this option
 turns itself off after 12 hours and has to be re-enabled by hand. If HWiNFO stops, the app keeps its own sensors and the others
 show "—".
@@ -115,7 +131,8 @@ You need Windows 11 (64-bit), nothing else. HWiNFO64 is optional (see "What the 
   installs it and reopens the app. The app only contacts GitHub when you click there. You can also open the new installer;
   it replaces the installed version (and closes it if it is running).
 - Installing never touches your settings, widgets and profiles (`%APPDATA%\PC Sensor Studio`).
-- Uninstalling: **Settings › Apps › Installed apps**. You are asked whether to delete the settings as well.
+- Uninstalling: **Settings › Apps › Installed apps**. You are asked whether to delete the settings as well. If you installed the
+  sensor service, Windows asks for permission to remove it too.
 - If launch at Windows startup is enabled, it points to the installed version.
 
 ## Build and test
@@ -142,7 +159,8 @@ publishes it under "Releases" (`.github/workflows/release.yml`).
 | Project | Role |
 |---|---|
 | `src/PcSensorStudio.Core` | Sensor models, registry, history, widget and profile models. No dependency on WPF. |
-| `src/PcSensorStudio.Hardware` | Reads the sensors: LibreHardwareMonitor (usage, graphics card, memory, network, battery), Windows counters (processor power and clocks, page file) and Windows storage queries (drive temperature, health and activity). |
+| `src/PcSensorStudio.Hardware` | Reads the sensors: LibreHardwareMonitor (usage, graphics card, memory, network, battery), Windows counters (processor power and clocks, page file) and Windows storage queries (drive temperature, health and activity). `Driver` folder: what only a driver can read, and the link between the app and the service. |
+| `src/PcSensorStudio.SensorService` | Optional Windows service that reads the sensors with PawnIO. Installs and removes itself. |
 | `src/PcSensorStudio.HWiNFO` | Optional source: reads HWiNFO shared memory v2, connection states, reconnection. |
 | `src/PcSensorStudio.Storage` | Settings and profiles as JSON, import and export. |
 | `src/PcSensorStudio.App` | WPF application: main window, widgets, editor, themes, Windows integration. |
@@ -170,6 +188,7 @@ NuGet package versions are centralized in `Directory.Packages.props`, and shared
 - Start with Windows: "PC Sensor Studio" value in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, launched with
   `--background` (no window, only the widgets and the icon near the clock)
 - Log: `%LOCALAPPDATA%\PC Sensor Studio\logs\app.log`
+- Sensor service, only if you installed it: `C:\Program Files\PC Sensor Studio\Sensors` (Windows service `PcSensorStudioSensors`)
 
 ## Multiple monitors
 

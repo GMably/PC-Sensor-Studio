@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Hardware.Driver;
 
 namespace PcSensorStudio.Hardware;
 
@@ -14,6 +15,7 @@ public sealed class HardwareSensorSource : ISensorSource
 
     private readonly Func<SensorSnapshot> _read;
     private readonly Action? _close;
+    private readonly SensorServiceClient _service;
     private readonly Lock _lifecycleLock = new();
 
     private long _intervalTicks;
@@ -30,14 +32,16 @@ public sealed class HardwareSensorSource : ISensorSource
     {
         // Ouvert à la première lecture, sur le fil d'arrière-plan : chercher les composants prend un moment.
         HardwareReader? reader = null;
-        _read = () => (reader ??= new HardwareReader(onFailure)).Read();
+        _service = new SensorServiceClient(onFailure);
+        _read = () => (reader ??= new HardwareReader(_service, onFailure)).Read(Interval);
         _close = () => reader?.Dispose();
         Interval = interval;
     }
 
-    internal HardwareSensorSource(TimeSpan interval, Func<SensorSnapshot> read)
+    internal HardwareSensorSource(TimeSpan interval, Func<SensorSnapshot> read, SensorServiceClient? service = null)
     {
         _read = read;
+        _service = service ?? new SensorServiceClient();
         Interval = interval;
     }
 
@@ -54,6 +58,20 @@ public sealed class HardwareSensorSource : ISensorSource
         get => TimeSpan.FromTicks(Interlocked.Read(ref _intervalTicks));
         set => Interlocked.Exchange(ref _intervalTicks, Math.Clamp(value.Ticks, MinimumInterval.Ticks, MaximumInterval.Ticks));
     }
+
+    /// <summary>Lit aussi, par le service <see cref="DriverService"/>, ce que Windows ne donne pas. Modifiable à tout moment.</summary>
+    public bool UseDriver
+    {
+        get => _service.IsEnabled;
+        set
+        {
+            _service.IsEnabled = value;
+            Refresh();
+        }
+    }
+
+    /// <summary>Où en est la lecture par le service.</summary>
+    public DriverState DriverState => _service.State;
 
     public void Start()
     {
@@ -105,7 +123,7 @@ public sealed class HardwareSensorSource : ISensorSource
             SetStatus(new SourceStatus(
                 SourceState.Connected,
                 L.T("Capteurs lus directement par PC Sensor Studio"),
-                L.T("La température du processeur, la carte mère et les ventilateurs du boîtier restent absents : Windows ne les donne pas sans un pilote à installer.")));
+                DriverState == DriverState.Live ? null : L.T("La température du processeur, la carte mère et les ventilateurs du boîtier sont absents. Vous pouvez les ajouter dans Paramètres › Lecture des capteurs.")));
             Raise(SnapshotAvailable, snapshot);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

@@ -34,6 +34,7 @@ public partial class App : Application
     private WidgetManager? _widgets;
     private StartupRegistration? _startup;
     private AppUpdater? _updater;
+    private DriverSetup? _driverSetup;
     private TrayIcon? _tray;
     private Shell.MainWindow? _mainWindow;
     private MainViewModel? _mainViewModel;
@@ -111,6 +112,7 @@ public partial class App : Application
         _startup = new StartupRegistration();
         _startup.RefreshPath();
         _updater = new AppUpdater(ExitApplication);
+        _driverSetup = new DriverSetup();
 
         _widgets = new WidgetManager(new JsonWidgetStore(AppPaths.WidgetsFile), _hub, _settings);
         WidgetMenu.OpenMainWindow = ShowMainWindow;
@@ -120,6 +122,7 @@ public partial class App : Application
         _instance.ListenForShowRequests(Dispatcher, ShowMainWindow);
         SessionEnding += (_, _) => _widgets.SaveNow();
 
+        _source.UseDriver = _settings.Current.UseDriver;
         _sensors.IsExtraEnabled = _settings.Current.UseHwinfo;
         _sensors.Start();
         _widgets.Start();
@@ -141,6 +144,7 @@ public partial class App : Application
         _widgets?.Dispose();
         _mainViewModel?.Dispose();
         _updater?.Dispose();
+        _driverSetup?.Dispose();
         _tray?.Dispose();
         _hub?.Dispose();
         _sensors?.Dispose();
@@ -166,7 +170,7 @@ public partial class App : Application
 
     private void ShowMainWindow(bool behindOtherWindows)
     {
-        if (_exiting || _hub is null || _sensors is null || _settings is null || _themes is null || _widgets is null || _startup is null || _updater is null)
+        if (_exiting || _hub is null || _sensors is null || _settings is null || _themes is null || _widgets is null || _startup is null || _updater is null || _source is null || _driverSetup is null)
         {
             return;
         }
@@ -175,7 +179,7 @@ public partial class App : Application
         {
             // Fenêtre ouverte : l'utilisateur s'en sert, pas de ménage régulier.
             MemoryRelief.SetMaintenance(Dispatcher, enabled: false);
-            _mainViewModel = new MainViewModel(_hub, _sensors, _settings, _themes, _widgets, _startup, _updater, ChangeLanguage);
+            _mainViewModel = new MainViewModel(_hub, _sensors, _source, _driverSetup, _settings, _themes, _widgets, _startup, _updater, ChangeLanguage);
             _mainWindow = new Shell.MainWindow(_themes) { DataContext = _mainViewModel };
             _mainWindow.Closed += OnMainWindowClosed;
             MainWindow = _mainWindow;
@@ -208,13 +212,13 @@ public partial class App : Application
 
     private void OnLanguageChanged()
     {
-        if (_exiting || _hub is null || _sensors is null || _settings is null || _themes is null || _widgets is null || _startup is null || _updater is null)
+        if (_exiting || _hub is null || _sensors is null || _settings is null || _themes is null || _widgets is null || _startup is null || _updater is null || _source is null || _driverSetup is null)
         {
             return;
         }
 
         AppLog.Info($"Langue de l'application : {L.Current}.");
-        _source?.Refresh();
+        _source.Refresh();
         _widgets.ApplyLanguage();
         UpdateTrayToolTip();
         if (_mainWindow is null)
@@ -224,7 +228,7 @@ public partial class App : Application
 
         // Les textes des vues changent seuls ; ceux préparés par les sections (listes, titres) sont refaits.
         var previous = _mainViewModel;
-        _mainViewModel = new MainViewModel(_hub, _sensors, _settings, _themes, _widgets, _startup, _updater, ChangeLanguage);
+        _mainViewModel = new MainViewModel(_hub, _sensors, _source, _driverSetup, _settings, _themes, _widgets, _startup, _updater, ChangeLanguage);
         _mainViewModel.OpenSettings();
         _mainWindow.ApplyLanguage();
         _mainWindow.DataContext = _mainViewModel;

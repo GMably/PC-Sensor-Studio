@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Lecture directe des capteurs, sans pilote ni droits administrateur : LibreHardwareMonitorLib et les fonctions de Windows.
+    Lecture directe des capteurs, sans droits administrateur : LibreHardwareMonitorLib et les fonctions de Windows. Dossier Driver :
+    ce que seul un pilote peut lire, par un service Windows facultatif.
     Clés stables, unités et statistiques.
   -->
   <PropertyGroup>
@@ -12,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +27,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PcSensorStudio.Hardware.Tests" />
+    <InternalsVisibleTo Include="PcSensorStudio.SensorService" />
   </ItemGroup>
 
 </Project>

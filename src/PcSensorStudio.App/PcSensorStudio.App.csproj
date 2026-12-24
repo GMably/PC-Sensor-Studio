@@ -25,11 +25,39 @@
     <ProjectReference Include="..\PcSensorStudio.Hardware\PcSensorStudio.Hardware.csproj" />
     <ProjectReference Include="..\PcSensorStudio.HWiNFO\PcSensorStudio.HWiNFO.csproj" />
     <ProjectReference Include="..\PcSensorStudio.Storage\PcSensorStudio.Storage.csproj" />
+    <!-- Programme du service facultatif, posé dans le même dossier : l'application le lance, elle n'utilise pas son code. -->
+    <ProjectReference Include="..\PcSensorStudio.SensorService\PcSensorStudio.SensorService.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- L.T("…") : textes traduits, disponibles partout. -->
     <Using Include="PcSensorStudio.Core.Localization" />
+  </ItemGroup>
+
+  <!--
+    Bibliothèques du service que l'application trouve dans la partie « bureau » de .NET : .NET les retire donc du dossier, et le service,
+    qui n'utilise pas cette partie, ne démarrerait pas. Avec .NET inclus (installateur), elles sont déjà là. S'il en manque une,
+    l'installation du service échoue en donnant son nom (ServiceSetup.cs).
+  -->
+  <PropertyGroup>
+    <!-- « Ces packages sont déjà fournis par .NET » : voulu, voir ci-dessus. -->
+    <NoWarn>$(NoWarn);NU1510</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CodeDom" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="System.Diagnostics.EventLog" ExcludeAssets="all" GeneratePathProperty="true" />
+    <None Include="$(PkgSystem_CodeDom)\lib\net10.0\System.CodeDom.dll"
+          Condition="'$(SelfContained)' != 'true'"
+          Link="System.CodeDom.dll"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest"
+          Visible="false" />
+    <None Include="$(PkgSystem_Diagnostics_EventLog)\runtimes\win\lib\net10.0\*.dll"
+          Condition="'$(SelfContained)' != 'true'"
+          Link="runtimes\win\lib\net10.0\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest"
+          Visible="false" />
   </ItemGroup>
 
 </Project>

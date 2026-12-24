@@ -7,7 +7,8 @@
     Paramètres > Applications > Applications installées > PC Sensor Studio > Désinstaller.
 
     Retire : l'application, le raccourci du menu Démarrer, l'entrée des applications installées et le lancement
-    au démarrage de Windows. Les réglages, widgets et profils (%APPDATA%\PC Sensor Studio) et le journal
+    au démarrage de Windows, ainsi que le service facultatif de lecture des capteurs s'il est installé (Windows
+    demande alors une autorisation administrateur). Les réglages, widgets et profils (%APPDATA%\PC Sensor Studio) et le journal
     (%LOCALAPPDATA%\PC Sensor Studio) ne sont supprimés que si l'utilisateur le demande.
 
 .PARAMETER RemoveData
@@ -35,6 +36,17 @@ try {
     Get-Process -Name 'PcSensorStudio' -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -and $_.Path.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase) } |
         ForEach-Object { $_ | Stop-Process -Force; $_ | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue }
+
+    # Service facultatif de lecture des capteurs. Sans autorisation il reste, mais ne démarre jamais tout seul.
+    $service = Join-Path $InstallDir 'PcSensorStudio.SensorService.exe'
+    if ((Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Services\PcSensorStudioSensors') -and (Test-Path $service)) {
+        Write-Host 'Retrait du service de lecture des capteurs : répondez Oui à la demande de Windows.'
+        try {
+            $removal = Start-Process -FilePath $service -ArgumentList '--uninstall' -Verb RunAs -Wait -PassThru
+            if ($removal.ExitCode -ne 0) { throw "code $($removal.ExitCode)" }
+        }
+        catch { Write-Host "Le service n'a pas été retiré : $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
 
     # Lancement au démarrage : retiré seulement s'il désigne la copie installée.
     $run = Get-ItemProperty -Path $RunKey -Name $AppName -ErrorAction SilentlyContinue

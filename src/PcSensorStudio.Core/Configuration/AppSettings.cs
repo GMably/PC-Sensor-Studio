@@ -49,6 +49,9 @@ public sealed record AppSettings
     /// <summary>Ajoute les capteurs de HWiNFO à ceux que l'application lit elle-même.</summary>
     public bool UseHwinfo { get; init; }
 
+    /// <summary>Lit aussi, par le service facultatif et le pilote PawnIO, le processeur, la carte mère et les ventilateurs.</summary>
+    public bool UseDriver { get; init; }
+
     /// <summary>Tous les widgets sont masqués temporairement.</summary>
     public bool WidgetsHidden { get; init; }
 

@@ -20,6 +20,8 @@ $Link = "$([Environment]::GetFolderPath('Programs'))\PC Sensor Studio.lnk"
 $Run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $Uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $Entry = "$Uninstall\{6E0C5C0B-4B7D-4C63-9C0F-7A1E5D2B8F31}_is1"
+$Service = "$App\PcSensorStudio.SensorService.exe"
+$ServiceDir = "$env:ProgramFiles\PC Sensor Studio"
 $script:failures = 0
 
 function Check([string]$what, [bool]$ok) {
@@ -83,6 +85,22 @@ Get-App | Stop-Process -Force
 Start-Sleep -Seconds 1
 Check 'une seule entrée dans les applications installées' (@(Get-ChildItem $Uninstall | Where-Object { $_.GetValue('DisplayName') -like 'PC Sensor Studio*' }).Count -eq 1)
 
+# Service facultatif de lecture des capteurs. Cette machine n'a pas PawnIO : le service s'installe, démarre et répond qu'il manque.
+$setup = Start-Process $Service -ArgumentList '--install' -Wait -PassThru
+Check "service : installé, PawnIO annoncé absent (code $($setup.ExitCode))" ($setup.ExitCode -eq 2)
+Get-Content "$ServiceDir\Sensors\setup.log" -Encoding utf8 -ErrorAction SilentlyContinue | ForEach-Object { "        $_" }
+Start-Service PcSensorStudioSensors
+$pipe = [IO.Pipes.NamedPipeClientStream]::new('.', 'PcSensorStudio.Sensors', [IO.Pipes.PipeDirection]::In)
+$answer = ''
+try {
+    $pipe.Connect(15000)
+    $reader = [IO.BinaryReader]::new($pipe)
+    $answer = [Text.Encoding]::UTF8.GetString($reader.ReadBytes($reader.ReadInt32()))
+}
+catch { "        $($_.Exception.Message)" }
+finally { $pipe.Dispose() }
+Check "service : répond ($answer)" ($answer -like '*"IsDriverReady":false*')
+
 Start-Process $Exe -ArgumentList '--background' -WorkingDirectory $App
 Start-Sleep -Seconds 5
 $command = (Get-ItemProperty $Entry).UninstallString.Trim('"')
@@ -90,6 +108,7 @@ Start-Process $command -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORES
 for ($i = 0; $i -lt 20 -and (Test-Path $App); $i++) { Start-Sleep -Milliseconds 500 }
 Check 'désinstallation : application fermée' (@(Get-App).Count -eq 0)
 Check 'désinstallation : dossier retiré' (-not (Test-Path $App))
+Check 'désinstallation : service retiré' (-not (Get-Service PcSensorStudioSensors -ErrorAction SilentlyContinue) -and -not (Test-Path $ServiceDir))
 Check 'désinstallation : raccourci et entrée retirés' (-not (Test-Path $Link) -and -not (Test-Path $Entry))
 Check 'désinstallation : démarrage avec Windows retiré' ($null -eq (Get-RunValue))
 Check 'désinstallation : réglages conservés' (Test-Path "$Settings\settings.json")

@@ -4,9 +4,14 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
-  <!-- Lecture des capteurs (MPL-2.0). Avant de changer de version : vérifier que les libellés et identifiants n'ont pas changé. -->
+  <!-- Lecture des capteurs (MPL-2.0). Avant de changer de version : vérifier que les libellés et identifiants n'ont pas changé,
+       et les corrections de Driver/DriverReader.cs. -->
   <ItemGroup>
     <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
+    <!-- Mêmes versions que celles demandées par System.ServiceProcess.ServiceController et LibreHardwareMonitorLib. -->
+    <PackageVersion Include="System.Diagnostics.EventLog" Version="10.0.16" />
+    <PackageVersion Include="System.CodeDom" Version="10.0.2" />
   </ItemGroup>
 
   <!-- Tests uniquement. -->

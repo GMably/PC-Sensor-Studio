@@ -158,12 +158,53 @@
 
           <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
 
+          <!-- Pilote -->
+          <CheckBox Content="{l:T 'Lire le processeur, la carte mère et les ventilateurs'}"
+                    IsChecked="{Binding Driver.IsEnabled, Mode=TwoWay}"
+                    IsEnabled="{Binding Driver.CanChange}"
+                    Style="{StaticResource SwitchToggle}" />
+          <TextBlock Margin="50,4,0,0"
+                     Style="{StaticResource BodyText}"
+                     Text="{l:T 'Températures, tensions, tours par minute et température de la mémoire, sans HWiNFO. Windows ne les donne qu\'à un pilote : PawnIO, libre et signé par Microsoft, lu par un petit service. L\'application reste sans droits administrateur.'}" />
+          <Grid Margin="50,12,0,0" Visibility="{Binding Driver.HasStatus, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Ellipse Width="10"
+                     Height="10"
+                     Margin="0,5,12,0"
+                     VerticalAlignment="Top"
+                     Fill="{Binding Driver.State, Converter={StaticResource StateBrush}}" />
+            <TextBlock Grid.Column="1"
+                       AutomationProperties.LiveSetting="Polite"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Text="{Binding Driver.Message}"
+                       TextWrapping="Wrap" />
+          </Grid>
+          <WrapPanel Margin="50,0,0,0">
+            <Button Margin="0,12,8,0"
+                    Command="{Binding Driver.RepairCommand}"
+                    Content="{Binding Driver.RepairText}"
+                    Style="{StaticResource AccentButton}"
+                    Visibility="{Binding Driver.RepairText, Converter={StaticResource TextToVisibility}}" />
+            <Button Margin="0,12,0,0"
+                    Command="{Binding Driver.RemoveCommand}"
+                    Content="{l:T 'Retirer le service'}"
+                    Style="{StaticResource SubtleButton}"
+                    Visibility="{Binding Driver.CanRemove, Converter={StaticResource BoolToVisibility}}" />
+          </WrapPanel>
+
+          <Rectangle Height="1" Margin="0,16" Fill="{DynamicResource DividerBrush}" />
+
           <CheckBox Content="{l:T 'Ajouter les capteurs de HWiNFO'}"
                     IsChecked="{Binding UseHwinfo, Mode=TwoWay}"
                     Style="{StaticResource SwitchToggle}" />
           <TextBlock Margin="50,4,0,0"
                      Style="{StaticResource BodyText}"
-                     Text="{l:T 'Pour ce que Windows ne donne pas : température du processeur, carte mère, ventilateurs, images par seconde. HWiNFO64 est un logiciel à part, à installer et à garder ouvert. S\'il s\'arrête, l\'application garde ses propres capteurs. Certains capteurs apparaissent alors deux fois dans la liste.'}" />
+                     Text="{l:T 'Pour ce que l\'application ne lit pas seule, comme les images par seconde ou les réglages de la mémoire. HWiNFO64 est un logiciel à part, à installer et à garder ouvert. S\'il s\'arrête, l\'application garde ses propres capteurs. Certains capteurs apparaissent alors deux fois dans la liste.'}" />
           <Grid Margin="50,12,0,0" Visibility="{Binding UseHwinfo, Converter={StaticResource BoolToVisibility}}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />

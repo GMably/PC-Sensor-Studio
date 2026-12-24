@@ -73,6 +73,8 @@ Filename: "{app}\{#ExeName}"; Flags: nowait; Check: ReopenRequested
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   ApprovedKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
+  { Service facultatif de lecture des capteurs, installé depuis les paramètres de l'application (DriverService.cs). }
+  ServiceKey = 'SYSTEM\CurrentControlSet\Services\PcSensorStudioSensors';
 
 function ReopenRequested: Boolean;
 begin
@@ -129,6 +131,26 @@ begin
     RegWriteStringValue(HKCU, RunKey, '{#AppName}', '"' + ExpandConstant('{app}\{#ExeName}') + '" --background');
 end;
 
+{ Retire le service facultatif, avant les fichiers de l'application : c'est elle qui fournit le programme qui le retire. Windows
+  demande une autorisation administrateur. Sans elle, le service reste, mais il ne démarre jamais tout seul. }
+procedure RemoveSensorService;
+var
+  Code: Integer;
+  Again: Boolean;
+begin
+  repeat
+    Again := False;
+    if RegKeyExists(HKLM, ServiceKey) then
+    begin
+      if not ShellExec('runas', ExpandConstant('{app}\PcSensorStudio.SensorService.exe'), '--uninstall', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+      begin
+        Log('Service de lecture des capteurs non retiré : code ' + IntToStr(Code));
+        Again := not UninstallSilent and (MsgBox('Le service de lecture des capteurs n''a pas été retiré : Windows demande une autorisation administrateur.' + #13#10#13#10 + 'Réessayer ?', mbConfirmation, MB_YESNO) = IDYES);
+      end;
+    end;
+  until not Again;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Command, Settings: String;
@@ -136,6 +158,7 @@ begin
   if CurUninstallStep = usUninstall then
   begin
     CloseInstalledApp;
+    RemoveSensorService;
     if RegQueryStringValue(HKCU, RunKey, '{#AppName}', Command) and (Pos(Lowercase(ExpandConstant('{app}')), Lowercase(Command)) > 0) then
     begin
       RegDeleteValue(HKCU, RunKey, '{#AppName}');
