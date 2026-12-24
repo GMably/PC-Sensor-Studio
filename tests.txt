@@ -1,0 +1,36 @@
+  Determining projects to restore...
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.HWiNFO\PcSensorStudio.HWiNFO.csproj (in 385 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Core\PcSensorStudio.Core.csproj (in 382 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Storage.Tests\PcSensorStudio.Storage.Tests.csproj (in 8.87 sec).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.HWiNFO.Tests\PcSensorStudio.HWiNFO.Tests.csproj (in 18 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Hardware\PcSensorStudio.Hardware.csproj (in 10.27 sec).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tools\PcSensorStudio.Diagnostic\PcSensorStudio.Diagnostic.csproj (in 9.56 sec).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Hardware.Tests\PcSensorStudio.Hardware.Tests.csproj (in 184 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.App\PcSensorStudio.App.csproj (in 10.27 sec).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Storage\PcSensorStudio.Storage.csproj (in 3 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Core.Tests\PcSensorStudio.Core.Tests.csproj (in 6 ms).
+  Restored D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.SensorService\PcSensorStudio.SensorService.csproj (in 7 ms).
+  PcSensorStudio.Core -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Core\bin\Debug\net10.0\PcSensorStudio.Core.dll
+  PcSensorStudio.Storage -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Storage\bin\Debug\net10.0\PcSensorStudio.Storage.dll
+  PcSensorStudio.HWiNFO -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.HWiNFO\bin\Debug\net10.0-windows\PcSensorStudio.HWiNFO.dll
+  PcSensorStudio.Hardware -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\src\PcSensorStudio.Hardware\bin\Debug\net10.0-windows\PcSensorStudio.Hardware.dll
+  PcSensorStudio.HWiNFO.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.HWiNFO.Tests\bin\Debug\net10.0-windows\PcSensorStudio.HWiNFO.Tests.dll
+  PcSensorStudio.Core.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Core.Tests\bin\Debug\net10.0\PcSensorStudio.Core.Tests.dll
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Core.Tests\bin\Debug\net10.0\PcSensorStudio.Core.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.HWiNFO.Tests\bin\Debug\net10.0-windows\PcSensorStudio.HWiNFO.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    66, Skipped:     0, Total:    66, Duration: 250 ms - PcSensorStudio.HWiNFO.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   334, Skipped:     0, Total:   334, Duration: 701 ms - PcSensorStudio.Core.Tests.dll (net10.0)
+  PcSensorStudio.Storage.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Storage.Tests\bin\Debug\net10.0\PcSensorStudio.Storage.Tests.dll
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Storage.Tests\bin\Debug\net10.0\PcSensorStudio.Storage.Tests.dll (.NETCoreApp,Version=v10.0)
+  PcSensorStudio.Hardware.Tests -> D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Hardware.Tests\bin\Debug\net10.0-windows\PcSensorStudio.Hardware.Tests.dll
+Test run for D:\a\PC-Sensor-Studio\PC-Sensor-Studio\tests\PcSensorStudio.Hardware.Tests\bin\Debug\net10.0-windows\PcSensorStudio.Hardware.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    25, Skipped:     0, Total:    25, Duration: 372 ms - PcSensorStudio.Storage.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    98, Skipped:     0, Total:    98, Duration: 3 s - PcSensorStudio.Hardware.Tests.dll (net10.0)
