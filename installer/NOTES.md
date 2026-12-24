@@ -1,8 +1,19 @@
-Move your widgets on a map of your screens, one by one or as a whole block. / Déplacez vos widgets sur un plan de vos écrans, un par un ou en bloc.
+Processor temperature, motherboard and fans without HWiNFO, as an option. / Température du processeur, carte mère et ventilateurs sans HWiNFO, en option.
 
 ## English
 
-**What's new in 2.2**
+**What's new in 2.3**
+
+- **Processor temperature, motherboard, fans and memory temperature without HWiNFO.** Turn on **Settings › Sensor reading › Read the
+  processor, motherboard and fans**. It is off by default.
+- Windows only gives these to a driver. The app downloads PawnIO, open source and signed by Microsoft, from its official page (3.4 MB),
+  checks it and installs it with your permission. A small Windows service then reads the sensors, so the app itself still has no
+  administrator rights. To go back: **Remove the service** in the same place, then remove PawnIO from the installed apps in Windows.
+- Some game anti-cheat systems may reject drivers of this kind. What can be read depends on your motherboard and processor.
+- Widgets created with HWiNFO for the processor temperature find it again on their own.
+- NVMe SSDs: the temperature now also shows on drives where it was missing.
+
+**New in 2.2**
 
 - **Layout** is now an interactive map: drag a widget on it and it moves on your desktop at the same time.
 - A background moves with everything placed on it. Turn off **Move the whole block** to move a single widget.
@@ -21,8 +32,7 @@ Move your widgets on a map of your screens, one by one or as a whole block. / D�
 
 **Still missing without HWiNFO**
 
-- **Processor temperature and voltage, motherboard sensors, case and processor fans, memory timings and FPS**: Windows does not
-  provide them without a driver or administrator rights. If you rely on them, turn on **Settings › Sensor reading › Add HWiNFO
+- **FPS, memory timings and the temperature of each core.** If you rely on them, turn on **Settings › Sensor reading › Add HWiNFO
   sensors** and keep HWiNFO64 open with "Shared Memory Support" enabled.
 
 **If you are updating from 1.2.0**
@@ -34,16 +44,28 @@ Move your widgets on a map of your screens, one by one or as a whole block. / D�
 
 **Install**
 
-1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.2.0.exe**
+1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.3.0.exe**
    below, then open it (the installer itself is in French).
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the installer does not have a
    paid signature, so Windows does not know who made it.
-3. Follow the wizard. No administrator rights are needed, and .NET is included.
+3. Follow the wizard. No administrator rights are needed (only the new sensor option asks for them), and .NET is included.
 
 You need Windows 11 (64-bit); HWiNFO64 is optional.
 An installed version is updated: your settings, widgets and profiles are kept.
 
 ## Français
+
+**Nouveautés de la 2.3**
+
+- **Température du processeur, carte mère, ventilateurs et température de la mémoire sans HWiNFO.** Activez **Paramètres › Lecture des
+  capteurs › Lire le processeur, la carte mère et les ventilateurs**. L'option est désactivée au départ.
+- Windows ne donne ces mesures qu'à un pilote. L'application télécharge PawnIO, libre et signé par Microsoft, depuis sa page officielle
+  (3,4 Mo), le vérifie et l'installe avec votre accord. Un petit service Windows lit ensuite les capteurs : l'application reste donc sans
+  droits administrateur. Pour revenir en arrière : **Retirer le service**, au même endroit, puis PawnIO dans les applications installées
+  de Windows.
+- Certains anti-triche de jeux peuvent refuser ce type de pilote. Ce qui est lu dépend de votre carte mère et de votre processeur.
+- Les widgets créés avec HWiNFO pour la température du processeur la retrouvent tout seuls.
+- SSD NVMe : la température s'affiche aussi sur ceux où elle manquait.
 
 **Nouveautés de la 2.2**
 
@@ -64,10 +86,8 @@ An installed version is updated: your settings, widgets and profiles are kept.
 
 **Toujours absents sans HWiNFO**
 
-- **Température et tension du processeur, capteurs de la carte mère, ventilateurs du boîtier et du processeur, réglages de la
-  mémoire et FPS** : Windows ne les donne pas sans pilote ou sans droits administrateur. Si vous y tenez, activez
-  **Paramètres › Lecture des capteurs › Ajouter les capteurs de HWiNFO** et gardez HWiNFO64 ouvert avec « Shared Memory
-  Support » activé.
+- **FPS, réglages de la mémoire et température de chaque cœur.** Si vous y tenez, activez **Paramètres › Lecture des capteurs › Ajouter
+  les capteurs de HWiNFO** et gardez HWiNFO64 ouvert avec « Shared Memory Support » activé.
 
 **Si vous venez de la 1.2.0**
 
@@ -80,10 +100,10 @@ An installed version is updated: your settings, widgets and profiles are kept.
 **Installer**
 
 1. Depuis la version 1.2.0 ou plus récente : **Paramètres › Mise à jour** dans l'application. Sinon, téléchargez
-   **PC-Sensor-Studio-Setup-2.2.0.exe** ci-dessous, puis ouvrez-le.
+   **PC-Sensor-Studio-Setup-2.3.0.exe** ci-dessous, puis ouvrez-le.
 2. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur
    **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
-3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire, et .NET est inclus.
+3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire (seule la nouvelle option de lecture en demande), et .NET est inclus.
 
 Il faut Windows 11 (64 bits) ; HWiNFO64 est facultatif.
 Une version déjà installée est mise à jour : vos réglages, widgets et profils sont conservés.
