@@ -203,6 +203,55 @@
     </ContentControl>
   </DataTemplate>
 
+  <!-- Barre des tâches : tient dans la hauteur d'une barre de Windows 10 (40) ou 11 (48) -->
+  <DataTemplate DataType="{x:Type w:TaskbarWidgetViewModel}">
+    <ContentControl Height="40" Style="{StaticResource WidgetCard}" Padding="4,0">
+      <StackPanel Orientation="Horizontal">
+        <StackPanel Margin="8,0,4,0"
+                    VerticalAlignment="Center"
+                    Background="Transparent"
+                    Orientation="Horizontal"
+                    ToolTip="{Binding Notice.ToolTip}"
+                    Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}">
+          <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Style="{StaticResource IconText}" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
+          <TextBlock MaxWidth="96" VerticalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" Text="{Binding Notice.Title}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Values}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type w:WidgetValue}">
+              <!-- Largeur minimale : le widget ne bouge pas quand une valeur passe de deux à trois chiffres. -->
+              <StackPanel MinWidth="50" Margin="8,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding ToolTip}">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse Width="5" Height="5" Margin="0,0,5,0" VerticalAlignment="Center" Fill="{Binding Accent}" />
+                  <TextBlock MaxWidth="90" Style="{StaticResource WidgetLabelText}" FontSize="10" Text="{Binding Label}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock FontSize="14" Style="{StaticResource WidgetValueText}" Text="{Binding ValueText}" />
+                  <TextBlock Margin="2,0,0,1" Style="{StaticResource WidgetUnitText}" FontSize="10" Text="{Binding UnitText}" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock MaxWidth="230"
+                   Margin="8,0"
+                   VerticalAlignment="Center"
+                   FontSize="10"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="{l:T 'Aucun capteur : ajoutez-en depuis la section Capteurs de PC Sensor Studio.'}"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+      </StackPanel>
+    </ContentControl>
+  </DataTemplate>
+
   <!-- Jauge circulaire -->
   <DataTemplate DataType="{x:Type w:GaugeWidgetViewModel}">
     <ContentControl Width="178" Style="{StaticResource WidgetCard}" Padding="14,14,14,12">

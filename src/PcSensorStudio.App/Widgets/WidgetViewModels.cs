@@ -69,6 +69,9 @@ public abstract class WidgetViewModel : ObservableObject
     /// <summary>Le widget est un fond, à garder derrière tous les autres.</summary>
     public bool IsBackdrop => _definition.Kind == WidgetKind.Backdrop;
 
+    /// <summary>Le widget est posé dans la barre des tâches de Windows.</summary>
+    public bool IsInTaskbar => _definition.Kind == WidgetKind.Taskbar;
+
     /// <summary>Relit la police (celle de l'application ou la liste des polices a changé).</summary>
     internal virtual void RefreshFont() => OnPropertyChanged(nameof(WidgetFont));
 
@@ -277,6 +280,9 @@ public sealed class PanoramicWidgetViewModel(WidgetDefinition definition) : Widg
 
 /// <summary>Valeurs texte minimalistes, empilées.</summary>
 public sealed class TextWidgetViewModel(WidgetDefinition definition) : WidgetViewModel(definition);
+
+/// <summary>Valeurs côte à côte dans la barre des tâches de Windows.</summary>
+public sealed class TaskbarWidgetViewModel(WidgetDefinition definition) : WidgetViewModel(definition);
 
 /// <summary>Courbes : une par capteur, sur la durée choisie.</summary>
 public sealed class GraphWidgetViewModel(WidgetDefinition definition) : WidgetViewModel(definition)

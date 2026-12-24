@@ -46,6 +46,9 @@ internal interface IWidgetHost
 /// <para>Couche « Bureau » : chaque fois que Windows veut changer l'ordre des fenêtres, le widget est renvoyé
 /// sous toutes les autres. En mode édition, tous les widgets passent temporairement au premier plan.</para>
 /// <para>Un fond reste toujours derrière les autres widgets de sa couche, même quand on clique dessus.</para>
+/// <para>Barre des tâches : le widget se replace au-dessus de la barre chaque seconde et à chaque changement de fenêtre active,
+/// et se cache quand elle passe derrière un plein écran. Il ne quitte jamais le premier plan : essayé, posé juste au-dessus de la
+/// barre parmi les fenêtres normales, il empêchait Windows de la remettre au premier plan ensuite.</para>
 /// </remarks>
 public partial class WidgetWindow : Window
 {
@@ -65,6 +68,9 @@ public partial class WidgetWindow : Window
     private Size _resizeStartSize;
     private NativeMethods.Point _moveOffset;
     private bool _changingTopmost;
+    private bool _isDragged;
+    private NativeMethods.WinEventProc? _onForegroundChanged;
+    private IntPtr _foregroundHook;
 
     internal WidgetWindow(WidgetViewModel viewModel, IWidgetHost host)
     {
@@ -136,6 +142,67 @@ public partial class WidgetWindow : Window
         {
             Reorder(NativeMethods.HwndTopmost);
         }
+
+        if (ViewModel.IsInTaskbar)
+        {
+            FollowTaskbar();
+        }
+    }
+
+    /// <summary>
+    /// Garde le widget à sa place dans la barre des tâches : elle se déplace, change d'écran, et la zone de l'horloge s'élargit
+    /// à chaque nouvelle icône. Sans effet pendant un déplacement à la souris ou un redémarrage de l'Explorateur.
+    /// </summary>
+    internal void FollowTaskbar()
+    {
+        var definition = ViewModel.Definition;
+        if (_isDragged || TaskbarSpot(definition is { Left: { } left, Top: { } top } ? (left, top) : null) is not { } spot)
+        {
+            return;
+        }
+
+        if (NativeMethods.GetWindowRect(_hwnd, out var rect) && (rect.Left != spot.Left || rect.Top != spot.Top))
+        {
+            MoveTo(spot.Left, spot.Top);
+        }
+
+        if (!IsVisible)
+        {
+            // Widgets masqués par l'utilisateur.
+            return;
+        }
+
+        var isBarTopmost = NativeMethods.IsTopmost(spot.Bar);
+        if (isBarTopmost && NativeMethods.WindowsFromTop().First(h => h == _hwnd || h == spot.Bar) != _hwnd)
+        {
+            Reorder(NativeMethods.HwndTop);
+        }
+
+        if (NativeMethods.IsWindowVisible(_hwnd) != isBarTopmost)
+        {
+            NativeMethods.ShowWindow(_hwnd, isBarTopmost ? NativeMethods.SwShowNoActivate : NativeMethods.SwHide);
+        }
+    }
+
+    /// <summary>Barre des tâches du widget, et place de sa fenêtre dedans. Vide si l'Explorateur redémarre.</summary>
+    /// <param name="wanted">Place choisie à la souris (vide : à côté de l'horloge).</param>
+    private (IntPtr Bar, int Left, int Top)? TaskbarSpot((int Left, int Top)? wanted)
+    {
+        var bars = NativeMethods.Taskbars();
+        if (bars.Count == 0 || Frame() is not { } frame)
+        {
+            return null;
+        }
+
+        var margin = (int)Math.Round(FrameMargin * DpiScale);
+        var (index, left, top) = TaskbarPlacement.Find(
+            [.. bars.Select(b => b.Bounds)],
+            NativeMethods.ClockAreaLeft(bars[0].Handle) ?? bars[0].Bounds.Right,
+            wanted is { } corner ? (corner.Left + margin, corner.Top + margin) : null,
+            frame.Width,
+            frame.Height,
+            _host.Frames(ViewModel.Id));
+        return (bars[index].Handle, left - margin, top - margin);
     }
 
     /// <summary>
@@ -152,6 +219,12 @@ public partial class WidgetWindow : Window
     {
         if (_hwnd == IntPtr.Zero || !NativeMethods.GetWindowRect(_hwnd, out var rect))
         {
+            return;
+        }
+
+        if (ViewModel.IsInTaskbar)
+        {
+            FollowTaskbar();
             return;
         }
 
@@ -183,6 +256,12 @@ public partial class WidgetWindow : Window
     {
         if (_hwnd == IntPtr.Zero || !NativeMethods.GetWindowRect(_hwnd, out var rect))
         {
+            return;
+        }
+
+        if (ViewModel.IsInTaskbar)
+        {
+            FollowTaskbar();
             return;
         }
 
@@ -257,10 +336,20 @@ public partial class WidgetWindow : Window
         }
 
         ApplyBehavior();
+        if (ViewModel.IsInTaskbar)
+        {
+            _onForegroundChanged = (_, _, _, _, _, _, _) => FollowTaskbar();
+            _foregroundHook = NativeMethods.WatchForeground(_onForegroundChanged);
+        }
     }
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        if (_foregroundHook != IntPtr.Zero)
+        {
+            NativeMethods.UnhookWinEvent(_foregroundHook);
+        }
+
         _source?.RemoveHook(WndProc);
         _source = null;
         _hwnd = IntPtr.Zero;
@@ -273,8 +362,10 @@ public partial class WidgetWindow : Window
             return;
         }
 
+        NativeMethods.GetWindowRect(_hwnd, out var before);
         try
         {
+            _isDragged = true;
             DragMove();
         }
         catch (InvalidOperationException)
@@ -282,12 +373,26 @@ public partial class WidgetWindow : Window
             // Bouton déjà relâché : rien à déplacer.
             return;
         }
+        finally
+        {
+            _isDragged = false;
+        }
 
         if (NativeMethods.GetWindowRect(_hwnd, out var rect))
         {
+            if (ViewModel.IsInTaskbar && rect.Left == before.Left)
+            {
+                // Simple clic : il reste à côté de l'horloge au lieu d'être fixé où il est.
+                return;
+            }
+
             // Déplacé à la main : ce nouvel emplacement devient sa place, même s'il était provisoire.
             IsProvisional = false;
             _host.ReportPosition(ViewModel.Id, rect.Left, rect.Top);
+            if (ViewModel.IsInTaskbar)
+            {
+                FollowTaskbar();
+            }
         }
     }
 
@@ -352,6 +457,19 @@ public partial class WidgetWindow : Window
                 }
 
                 break;
+
+            case NativeMethods.WmMoving when ViewModel.IsInTaskbar:
+                if (NativeMethods.GetCursorPos(out var cursor) && TaskbarSpot((cursor.X - _moveOffset.X, cursor.Y)) is { } spot)
+                {
+                    var bounds = Marshal.PtrToStructure<NativeMethods.Rect>(lParam);
+                    Marshal.StructureToPtr(
+                        new NativeMethods.Rect { Left = spot.Left, Top = spot.Top, Right = spot.Left + bounds.Width, Bottom = spot.Top + bounds.Height },
+                        lParam,
+                        fDeleteOld: false);
+                }
+
+                handled = true;
+                return new IntPtr(1);
 
             case NativeMethods.WmMoving when ViewModel.Definition.Kind is WidgetKind.Panel or WidgetKind.Backdrop or WidgetKind.Volume:
                 var moving = Marshal.PtrToStructure<NativeMethods.Rect>(lParam);

@@ -37,14 +37,22 @@ public static class WidgetMenu
         menu.Items.Add(Item(L.T("Verrouiller la position"), "\uE72E", () => Update(d => d with { IsLocked = !d.IsLocked }), definition.IsLocked));
         menu.Items.Add(new Separator());
 
-        menu.Items.Add(Header(L.T("Position par rapport aux fenêtres")));
-        menu.Items.Add(Item(L.T("Sur le bureau (sous les fenêtres)"), "\uE7F4", () => Update(d => d with { Layer = WidgetLayer.Desktop }), definition.Layer == WidgetLayer.Desktop));
-        if (!widget.IsBackdrop)
+        if (widget.IsInTaskbar)
         {
-            menu.Items.Add(Item(L.T("Normale"), "\uE737", () => Update(d => d with { Layer = WidgetLayer.Normal }), definition.Layer == WidgetLayer.Normal));
+            menu.Items.Add(Item(L.T("Replacer à côté de l'horloge"), "\uE90E", () => Update(d => d with { Left = null, Top = null }), isEnabled: definition.Left is not null));
+        }
+        else
+        {
+            menu.Items.Add(Header(L.T("Position par rapport aux fenêtres")));
+            menu.Items.Add(Item(L.T("Sur le bureau (sous les fenêtres)"), "\uE7F4", () => Update(d => d with { Layer = WidgetLayer.Desktop }), definition.Layer == WidgetLayer.Desktop));
+            if (!widget.IsBackdrop)
+            {
+                menu.Items.Add(Item(L.T("Normale"), "\uE737", () => Update(d => d with { Layer = WidgetLayer.Normal }), definition.Layer == WidgetLayer.Normal));
+            }
+
+            menu.Items.Add(Item(L.T("Toujours au premier plan"), "\uE718", () => Update(d => d with { Layer = WidgetLayer.Topmost }), definition.Layer == WidgetLayer.Topmost));
         }
 
-        menu.Items.Add(Item(L.T("Toujours au premier plan"), "\uE718", () => Update(d => d with { Layer = WidgetLayer.Topmost }), definition.Layer == WidgetLayer.Topmost));
         menu.Items.Add(new Separator());
 
         if (definition.Kind != WidgetKind.Volume)

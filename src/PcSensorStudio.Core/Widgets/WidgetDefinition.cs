@@ -29,6 +29,9 @@ public enum WidgetKind
 
     /// <summary>Volume de Windows : une barre qui se règle à la molette.</summary>
     Volume,
+
+    /// <summary>Valeurs côte à côte, posées dans la barre des tâches de Windows.</summary>
+    Taskbar,
 }
 
 /// <summary>Affichage d'un capteur dans un widget personnalisé.</summary>
@@ -138,7 +141,8 @@ public sealed record WidgetDefinition
 
     /// <summary>
     /// Position du coin supérieur gauche, en pixels de l'écran (coordonnées du bureau virtuel, qui peuvent être
-    /// négatives pour un écran placé à gauche de l'écran principal). Vide : widget centré à sa première apparition.
+    /// négatives pour un écran placé à gauche de l'écran principal). Vide : widget centré à sa première apparition
+    /// (dans la barre des tâches : toujours à côté de l'horloge).
     /// </summary>
     public int? Left { get; init; }
 
@@ -215,6 +219,10 @@ public sealed record WidgetDefinition
                     Items = [],
                     ClickThrough = false,
                 };
+
+            case WidgetKind.Taskbar:
+                // Sous les autres fenêtres, il serait caché par la barre.
+                return this with { Layer = WidgetLayer.Topmost };
 
             default:
                 return this;

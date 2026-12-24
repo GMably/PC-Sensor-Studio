@@ -120,7 +120,7 @@
               <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Nom'}" />
               <TextBox AutomationProperties.Name="{l:T 'Nom du widget'}" Style="{StaticResource InputBox}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
               <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Type'}" Visibility="{Binding HasSensors, Converter={StaticResource BoolToVisibility}}" />
-              <ListBox AutomationProperties.Name="{l:T 'Type de widget'}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}" Style="{StaticResource ChipList}" Visibility="{Binding HasSensors, Converter={StaticResource BoolToVisibility}}">
+              <ListBox AutomationProperties.Name="{l:T 'Type de widget'}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}" Style="{StaticResource ChipList}" Visibility="{Binding CanChangeKind, Converter={StaticResource BoolToVisibility}}">
                 <ListBox.ItemTemplate>
                   <DataTemplate DataType="{x:Type local:WidgetKindInfo}">
                     <StackPanel Orientation="Horizontal" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Title}">
@@ -135,7 +135,7 @@
           </Border>
 
           <!-- Position -->
-          <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}">
+          <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}" Visibility="{Binding HasFreePlace, Converter={StaticResource BoolToVisibility}}">
             <StackPanel>
               <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Position'}" />
               <TextBlock Style="{StaticResource Hint}"
@@ -512,8 +512,8 @@
           <Border Margin="0,14,0,0" Padding="20,16,20,18" Style="{StaticResource GlassCard}">
             <StackPanel>
               <TextBlock Style="{StaticResource SectionTitleText}" Text="{l:T 'Comportement'}" />
-              <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Position par rapport aux fenêtres'}" />
-              <WrapPanel>
+              <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Position par rapport aux fenêtres'}" Visibility="{Binding HasFreePlace, Converter={StaticResource BoolToVisibility}}" />
+              <WrapPanel Visibility="{Binding HasFreePlace, Converter={StaticResource BoolToVisibility}}">
                 <RadioButton Content="{l:T 'Sur le bureau (sous les fenêtres)'}" GroupName="WidgetLayer" IsChecked="{Binding LayerDesktop, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />
                 <RadioButton Content="{l:T 'Normale'}" GroupName="WidgetLayer" IsChecked="{Binding LayerNormal, Mode=TwoWay}" Style="{StaticResource ChipRadio}" Visibility="{Binding HasContent, Converter={StaticResource BoolToVisibility}}" />
                 <RadioButton Content="{l:T 'Toujours au premier plan'}" GroupName="WidgetLayer" IsChecked="{Binding LayerTopmost, Mode=TwoWay}" Style="{StaticResource ChipRadio}" />

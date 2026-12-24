@@ -53,6 +53,57 @@ public static class WidgetPlacement
         left < other.Right + Gap && other.Left < left + width + Gap && top < other.Bottom + Gap && other.Top < top + height + Gap;
 }
 
+/// <summary>Place d'un widget dans une barre des tâches de Windows.</summary>
+public static class TaskbarPlacement
+{
+    /// <summary>Espace laissé entre deux widgets, et avec la zone de l'horloge.</summary>
+    public const int Gap = 4;
+
+    /// <summary>
+    /// Centré en hauteur dans la barre. Sans place choisie : à gauche de la zone de l'horloge, puis des autres widgets.
+    /// </summary>
+    /// <param name="bars">Barres des tâches (une par écran), la principale en premier.</param>
+    /// <param name="clockLeft">Bord gauche de la zone de l'horloge, sur la barre principale.</param>
+    /// <param name="wanted">Coin choisi par l'utilisateur. Ignoré si l'écran correspondant est débranché.</param>
+    /// <param name="width">Largeur du widget.</param>
+    /// <param name="height">Hauteur du widget.</param>
+    /// <param name="others">Autres widgets affichés.</param>
+    /// <returns>Numéro de la barre et coin supérieur gauche du widget.</returns>
+    public static (int Bar, int Left, int Top) Find(
+        IReadOnlyList<PixelRect> bars, int clockLeft, (int Left, int Top)? wanted, int width, int height, IReadOnlyCollection<PixelRect> others)
+    {
+        ArgumentNullException.ThrowIfNull(bars);
+        ArgumentNullException.ThrowIfNull(others);
+
+        var index = 0;
+        var left = clockLeft - Gap - width;
+        var center = wanted?.Left + (width / 2);
+        var chosen = Enumerable.Range(0, bars.Count)
+            .Where(i => center >= bars[i].Left && center < bars[i].Right)
+            .OrderBy(i => Math.Abs(bars[i].Top - wanted!.Value.Top))
+            .ToList();
+        if (chosen.Count > 0)
+        {
+            index = chosen[0];
+            left = wanted!.Value.Left;
+        }
+        else
+        {
+            // De droite à gauche : chaque widget rencontré pousse la place un peu plus loin.
+            foreach (var other in others.Where(o => o.Top < bars[0].Bottom && o.Bottom > bars[0].Top).OrderByDescending(o => o.Right))
+            {
+                if (other.Left < left + width && other.Right > left)
+                {
+                    left = other.Left - Gap - width;
+                }
+            }
+        }
+
+        var bar = bars[index];
+        return (index, Math.Max(bar.Left, Math.Min(left, bar.Right - width)), bar.Top + ((bar.Height - height) / 2));
+    }
+}
+
 /// <summary>Ce qu'il faut faire d'un widget après un changement d'écrans (branchement, résolution, disposition).</summary>
 public enum ScreenAction
 {

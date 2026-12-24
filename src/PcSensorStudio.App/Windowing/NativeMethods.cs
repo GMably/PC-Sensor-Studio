@@ -47,6 +47,12 @@ internal static partial class NativeMethods
     public const uint MonitorDefaultToPrimary = 1;
     public const uint MonitorInfoPrimary = 1;
 
+    private const uint EventSystemForeground = 0x0003;
+    private const uint WinEventSkipOwnProcess = 0x0002;
+
+    public const int SwHide = 0;
+    public const int SwShowNoActivate = 8;
+
     public const int SmCxSmIcon = 49;
     public const int VkShift = 0x10;
 
@@ -106,6 +112,30 @@ internal static partial class NativeMethods
 
     public delegate bool MonitorEnumProc(IntPtr monitor, IntPtr hdc, ref Rect rect, IntPtr data);
 
+    public delegate void WinEventProc(IntPtr hook, uint eventId, IntPtr hwnd, int objectId, int childId, uint thread, uint time);
+
+    /// <summary>
+    /// Prévient, sur le fil appelant, quand une fenêtre d'un autre programme devient active. L'appelant garde
+    /// <paramref name="callback"/> en vie jusqu'à <see cref="UnhookWinEvent"/>.
+    /// </summary>
+    public static IntPtr WatchForeground(WinEventProc callback) =>
+        SetWinEventHook(EventSystemForeground, EventSystemForeground, IntPtr.Zero, callback, 0, 0, WinEventSkipOwnProcess);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr SetWinEventHook(uint first, uint last, IntPtr module, WinEventProc callback, uint process, uint thread, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnhookWinEvent(IntPtr hook);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsWindowVisible(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool ShowWindow(IntPtr hwnd, int command);
+
     /// <summary>Demande à Windows de prévenir (WM_NCMOUSELEAVE) quand la souris quitte le cadre de la fenêtre.</summary>
     public static void TrackNonClientLeave(IntPtr hwnd)
     {
@@ -136,6 +166,9 @@ internal static partial class NativeMethods
 
     [LibraryImport("user32.dll")]
     private static partial IntPtr GetWindow(IntPtr hwnd, uint command);
+
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string? title);
 
     [LibraryImport("user32.dll")]
     public static partial short GetKeyState(int key);
@@ -248,6 +281,28 @@ internal static partial class NativeMethods
             hwnd = GetWindow(hwnd, GwHwndNext);
         }
     }
+
+    /// <summary>Barres des tâches de Windows, la principale en premier. Vide pendant un redémarrage de l'Explorateur.</summary>
+    public static IReadOnlyList<(IntPtr Handle, PcSensorStudio.Core.Widgets.PixelRect Bounds)> Taskbars()
+    {
+        var bars = new List<(IntPtr, PcSensorStudio.Core.Widgets.PixelRect)>();
+        foreach (var name in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" })
+        {
+            for (var bar = FindWindowEx(IntPtr.Zero, IntPtr.Zero, name, null); bar != IntPtr.Zero; bar = FindWindowEx(IntPtr.Zero, bar, name, null))
+            {
+                if (GetWindowRect(bar, out var rect))
+                {
+                    bars.Add((bar, new(rect.Left, rect.Top, rect.Right, rect.Bottom)));
+                }
+            }
+        }
+
+        return bars;
+    }
+
+    /// <summary>Bord gauche de la zone de l'horloge et des icônes dans la barre des tâches principale.</summary>
+    public static int? ClockAreaLeft(IntPtr taskbar) =>
+        FindWindowEx(taskbar, IntPtr.Zero, "TrayNotifyWnd", null) is var area && area != IntPtr.Zero && GetWindowRect(area, out var rect) ? rect.Left : null;
 
     /// <summary>Zone de travail (écran sans la barre des tâches) de l'écran principal, en pixels.</summary>
     public static Rect PrimaryWorkArea()

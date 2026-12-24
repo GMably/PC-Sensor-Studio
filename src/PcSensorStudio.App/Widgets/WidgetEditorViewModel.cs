@@ -149,6 +149,11 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
 
     public bool IsVolume => Definition.Kind == WidgetKind.Volume;
 
+    /// <summary>Le widget se pose librement à l'écran (tout sauf celui de la barre des tâches).</summary>
+    public bool HasFreePlace => Definition.Kind != WidgetKind.Taskbar;
+
+    public bool CanChangeKind => HasSensors && HasFreePlace;
+
     /// <summary>Tout sauf un fond, qui ne contient rien.</summary>
     public bool HasContent => !IsBackdrop;
 
@@ -653,7 +658,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
             nameof(BackgroundOpacity), nameof(CornerRadius), nameof(ShowBorder), nameof(WidgetOpacity), nameof(Scale),
             nameof(PositionX), nameof(PositionY), nameof(CanMove), nameof(LayerDesktop), nameof(LayerNormal), nameof(LayerTopmost),
             nameof(IsLocked), nameof(ClickThrough), nameof(IsVisible),
-            nameof(IsPanel), nameof(IsBackdrop), nameof(HasContent), nameof(HasSize), nameof(HasSensorList), nameof(ShowsNoSensorHint), nameof(SensorsTitle),
+            nameof(IsPanel), nameof(IsBackdrop), nameof(HasFreePlace), nameof(CanChangeKind), nameof(HasContent), nameof(HasSize), nameof(HasSensorList), nameof(ShowsNoSensorHint), nameof(SensorsTitle),
             nameof(PreviewTitle), nameof(PreviewHint), nameof(AccentHint), nameof(MaxSliderWidth), nameof(MaxSliderHeight), nameof(PanelWidth), nameof(PanelHeight),
             nameof(ThemeBackground), nameof(CustomBackground), nameof(BackgroundColor),
         })

@@ -12,7 +12,7 @@ public static class DefaultTexts
     private static readonly string[] Names =
     [
         "Barre panoramique", "Températures", "Courbes", "Processeur", "Carte graphique", "Personnalisé", "Volume",
-        "Fond", "Panneau", "Date et heure", "Essentiel", "Jeu", "Bureau", "Texte",
+        "Fond", "Panneau", "Date et heure", "Essentiel", "Jeu", "Bureau", "Texte", "Barre des tâches",
     ];
 
     /// <summary>Traduit un nom donné par l'application ; tout autre texte est rendu tel quel.</summary>

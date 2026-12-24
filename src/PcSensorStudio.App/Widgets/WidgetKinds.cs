@@ -18,11 +18,12 @@ public static class WidgetKinds
         new(WidgetKind.Panel, L.T("Panneau"), L.T("Plusieurs capteurs, des textes, l'heure et des courbes dans un même cadre, placés où vous voulez."), "\uF246"),
         new(WidgetKind.Backdrop, L.T("Fond"), L.T("Un simple fond, à étirer derrière plusieurs panneaux."), "\uE7FB"),
         new(WidgetKind.Volume, L.T("Volume"), L.T("Le volume de Windows, sur une barre fine : molette pour le régler, icône au survol pour couper le son."), "\uE767"),
+        new(WidgetKind.Taskbar, L.T("Barre des tâches"), L.T("Quelques valeurs dans la barre des tâches de Windows, à côté de l'horloge. En mode édition, faites-le glisser le long de la barre."), "\uE90E"),
         new(WidgetKind.Custom, L.T("Personnalisé"), L.T("Composez librement : pour chaque capteur, une valeur, une barre ou une courbe, et l'heure si vous le souhaitez."), "\uE771"),
     ];
 
-    /// <summary>Types proposés dans l'éditeur (un fond ou un volume n'a pas de capteur : le changer de type n'aurait pas de sens).</summary>
-    public static IReadOnlyList<WidgetKindInfo> Choices => All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Volume)).ToList();
+    /// <summary>Types proposés dans l'éditeur (un fond ou un volume n'a pas de capteur, et la barre des tâches n'est pas le bureau : les changer de type n'aurait pas de sens).</summary>
+    public static IReadOnlyList<WidgetKindInfo> Choices => All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Volume or WidgetKind.Taskbar)).ToList();
 
     /// <summary>Types du catalogue général ; les panneaux et les fonds ont leur propre section.</summary>
     public static IReadOnlyList<WidgetKindInfo> Classic => All.Where(k => k.Kind is not (WidgetKind.Backdrop or WidgetKind.Panel)).ToList();

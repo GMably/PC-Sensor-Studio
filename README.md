@@ -17,6 +17,7 @@ All readings come exclusively from HWiNFO's shared memory.
 - **Panel**: several sensors, texts, the time and graphs, placed wherever you like in a single frame.
 - **Background**: a frame you stretch behind several panels to bring them together.
 - **Volume**: the Windows volume, adjusted with the mouse wheel or a click, with a mute icon on hover.
+- **Taskbar**: a few values inside the Windows taskbar, next to the clock or anywhere along it, on any monitor.
 - **Custom**: a value, a bar or a graph for each sensor.
 
 Every widget can be moved and resized with the mouse, locked, kept on the desktop or above other windows, and set to let
@@ -118,9 +119,11 @@ publishes it under "Releases" (`.github/workflows/release.yml`).
 |---|---|
 | `src/PcSensorStudio.Core` | Sensor models, registry, categorization, history, widget and profile models. No dependency on WPF. |
 | `src/PcSensorStudio.HWiNFO` | Reads HWiNFO shared memory v2, connection states, reconnection. |
+| `src/PcSensorStudio.Hardware` | Reads the sensors directly with LibreHardwareMonitor. Not used by the app yet. |
 | `src/PcSensorStudio.Storage` | Settings and profiles as JSON, import and export. |
 | `src/PcSensorStudio.App` | WPF application: main window, widgets, editor, themes, Windows integration. |
 | `tests/*` | xUnit tests. The HWiNFO tests rely on a real capture of the shared memory. |
+| `tools/PcSensorStudio.Diagnostic` | Lists every sensor read by `PcSensorStudio.Hardware`, to compare it with HWiNFO. |
 | `tools/Capture-HwinfoSnapshot.ps1` | Captures HWiNFO's shared memory (read-only, drive serial numbers masked). |
 | `installer/*` | Installer (Inno Setup), how it is built and its automated trial run. |
 | `tools/Install-PcSensorStudio.ps1`, `tools/Uninstall-PcSensorStudio.ps1` | Install and uninstall from the source code. |

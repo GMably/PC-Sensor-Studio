@@ -116,6 +116,15 @@ public static class WidgetFactory
         Appearance = new WidgetAppearance { BackgroundOpacity = 0, ShowBorder = false, CornerRadius = 10 },
     };
 
+    /// <summary>Barre des tâches : utilisation et température du processeur et de la carte graphique.</summary>
+    public static WidgetDefinition CreateTaskbar(SensorSnapshot? snapshot) => new()
+    {
+        Kind = WidgetKind.Taskbar,
+        Name = L.T("Barre des tâches"),
+        Items = Items(snapshot, [SensorPreset.CpuUsage, SensorPreset.CpuTemperature, SensorPreset.GpuUsage, SensorPreset.GpuTemperature]),
+        Appearance = new WidgetAppearance { ShowBorder = false, CornerRadius = 8 },
+    };
+
     /// <summary>Widget d'un type donné, avec ses capteurs par défaut.</summary>
     public static WidgetDefinition Create(WidgetKind kind, SensorSnapshot? snapshot) => kind switch
     {
@@ -127,6 +136,7 @@ public static class WidgetFactory
         WidgetKind.Panel => PanelFactory.Create(PanelTemplate.Empty, snapshot),
         WidgetKind.Backdrop => PanelFactory.Create(PanelTemplate.Backdrop, snapshot),
         WidgetKind.Volume => CreateVolume(),
+        WidgetKind.Taskbar => CreateTaskbar(snapshot),
         _ => CreateText(snapshot),
     };
 

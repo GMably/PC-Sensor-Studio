@@ -516,6 +516,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
             WidgetKind.Panel => new PanelWidgetViewModel(definition),
             WidgetKind.Backdrop => new BackdropWidgetViewModel(definition),
             WidgetKind.Volume => new VolumeWidgetViewModel(definition),
+            WidgetKind.Taskbar => new TaskbarWidgetViewModel(definition),
             _ => new TextWidgetViewModel(definition),
         };
         widget.IsEditMode = _isEditMode;
@@ -685,6 +686,10 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
             if (_windows.TryGetValue(widget.Id, out var window) && window.IsVisible)
             {
                 widget.Tick(now);
+                if (widget.IsInTaskbar)
+                {
+                    window.FollowTaskbar();
+                }
             }
         }
 

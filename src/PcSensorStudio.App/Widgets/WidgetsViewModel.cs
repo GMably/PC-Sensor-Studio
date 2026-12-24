@@ -217,7 +217,7 @@ public sealed class WidgetEntry : ObservableObject, IDisposable
             var size = definition.Kind == WidgetKind.Backdrop
                 ? string.Create(CultureInfo.CurrentCulture, $"{definition.Width:0} × {definition.Height:0} px")
                 : string.Create(CultureInfo.CurrentCulture, $"{definition.Scale * 100:0} %");
-            var parts = new List<string> { kind, layer, size };
+            List<string> parts = definition.Kind == WidgetKind.Taskbar ? [kind, size] : [kind, layer, size];
             if (definition.IsLocked)
             {
                 parts.Add(L.T("verrouillé"));
