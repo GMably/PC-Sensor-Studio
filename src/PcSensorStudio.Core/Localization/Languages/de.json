@@ -211,6 +211,8 @@
   "Relevés détectés": "Erkannte Messwerte",
   "Dernier relevé": "Letzte Messung",
   "Durée de lecture": "Lesedauer",
+  "Le logiciel libre qui lit la plupart de vos capteurs. Il est inclus dans l'application : rien à installer ni à garder ouvert. Avec l'option ci-dessous et PawnIO, il lit aussi la température du processeur, la carte mère et les ventilateurs.": "Die quelloffene Software, die die meisten Ihrer Sensoren liest. Sie ist in der App enthalten: Sie müssen nichts installieren oder geöffnet lassen. Mit der Option unten und PawnIO liest sie auch die Prozessortemperatur, das Mainboard und die Lüfter.",
+  "Voir LibreHardwareMonitor sur GitHub": "LibreHardwareMonitor auf GitHub ansehen",
   "Lire le processeur, la carte mère et les ventilateurs": "Prozessor, Mainboard und Lüfter lesen",
   "Températures, tensions, tours par minute et température de la mémoire, sans HWiNFO. Windows ne les donne qu'à un pilote : PawnIO, libre et signé par Microsoft, lu par un petit service. L'application reste sans droits administrateur.": "Temperaturen, Spannungen, Lüfterdrehzahlen und Speichertemperatur, ohne HWiNFO. Windows gibt sie nur an einen Treiber weiter: PawnIO, quelloffen und von Microsoft signiert, gelesen von einem kleinen Dienst. Die App selbst läuft weiterhin ohne Administratorrechte.",
   "Retirer le service": "Dienst entfernen",

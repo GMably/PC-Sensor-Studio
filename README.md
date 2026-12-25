@@ -79,6 +79,9 @@ temperature).*
 
 ### What the app can read
 
+Most sensors are read by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0), an
+open-source library included in the app: there is nothing to install. Windows itself provides the rest.
+
 | Component | Readings |
 |---|---|
 | Processor | Usage and clock speed (total and per thread), effective clock, power (total and per core) |

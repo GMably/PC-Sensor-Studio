@@ -18,6 +18,12 @@ public sealed class HardwareReader : IDisposable
 {
     private static readonly TimeSpan DiskInterval = TimeSpan.FromSeconds(10);
 
+    /// <summary>Version de LibreHardwareMonitor livrée avec l'application (« 0.9.6 »).</summary>
+    public static string LibraryVersion { get; } = typeof(Computer).Assembly.GetName().Version?.ToString(3) ?? string.Empty;
+
+    /// <summary>Page du projet LibreHardwareMonitor.</summary>
+    public static Uri LibraryUrl { get; } = new("https://github.com/LibreHardwareMonitor/LibreHardwareMonitor");
+
     private readonly Computer _computer = new();
     private readonly ProcessorCounters _processor = new();
     private readonly SnapshotBuilder _builder = new();

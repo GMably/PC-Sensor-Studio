@@ -5,6 +5,7 @@ using System.Windows.Input;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.App.Services;
 using PcSensorStudio.Core.Sensors;
+using PcSensorStudio.Hardware;
 
 namespace PcSensorStudio.App.Settings;
 
@@ -42,6 +43,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
         OpenSettingsFolderCommand = new RelayCommand(() => OpenFolder(Path.GetDirectoryName(_settings.FilePath)));
         OpenLogFolderCommand = new RelayCommand(() => OpenFolder(Path.GetDirectoryName(AppLog.FilePath)));
+        OpenLibraryPageCommand = new RelayCommand(OpenLibraryPage);
 
         _hub.PropertyChanged += OnHubPropertyChanged;
         Refresh();
@@ -90,6 +92,12 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public ICommand OpenSettingsFolderCommand { get; }
 
     public ICommand OpenLogFolderCommand { get; }
+
+    /// <summary>Ouvre la page de LibreHardwareMonitor dans le navigateur.</summary>
+    public ICommand OpenLibraryPageCommand { get; }
+
+    /// <summary>Bibliothèque qui lit les capteurs, avec sa version. Un nom propre : il ne se traduit pas.</summary>
+    public string LibraryName => $"LibreHardwareMonitor {HardwareReader.LibraryVersion}";
 
     public SourceState State => _hub.Status.State;
 
@@ -158,6 +166,18 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
         _hub.Interval = TimeSpan.FromMilliseconds(option.Milliseconds);
         _settings.Update(s => s with { RefreshIntervalMs = option.Milliseconds });
+    }
+
+    private static void OpenLibraryPage()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(HardwareReader.LibraryUrl.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            AppLog.Error("Ouverture de la page de LibreHardwareMonitor impossible.", ex);
+        }
     }
 
     private static void OpenFolder(string? folder)

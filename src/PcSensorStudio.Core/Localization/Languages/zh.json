@@ -211,6 +211,8 @@
   "Relevés détectés": "检测到的读数",
   "Dernier relevé": "最近一次读数",
   "Durée de lecture": "读取耗时",
+  "Le logiciel libre qui lit la plupart de vos capteurs. Il est inclus dans l'application : rien à installer ni à garder ouvert. Avec l'option ci-dessous et PawnIO, il lit aussi la température du processeur, la carte mère et les ventilateurs.": "读取您大部分传感器的开源软件。它已包含在应用中：无需安装，也无需保持打开。启用下面的选项并使用 PawnIO 后，它还会读取处理器温度、主板和风扇。",
+  "Voir LibreHardwareMonitor sur GitHub": "在 GitHub 上查看 LibreHardwareMonitor",
   "Lire le processeur, la carte mère et les ventilateurs": "读取处理器、主板和风扇",
   "Températures, tensions, tours par minute et température de la mémoire, sans HWiNFO. Windows ne les donne qu'à un pilote : PawnIO, libre et signé par Microsoft, lu par un petit service. L'application reste sans droits administrateur.": "无需 HWiNFO 即可显示温度、电压、风扇转速和内存温度。Windows 只向驱动程序提供这些数据：这里使用开源且由 Microsoft 签名的 PawnIO，由一个小型服务读取。应用本身仍然没有管理员权限。",
   "Retirer le service": "移除服务",
