@@ -725,7 +725,7 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
         {
             foreach (var widget in visible)
             {
-                widget.Refresh(_hub.Snapshot, _hub.Status, _hub.Contact);
+                widget.Refresh(_hub.Snapshot, _hub);
             }
         }
 
@@ -756,12 +756,12 @@ public sealed class WidgetManager : ObservableObject, IWidgetHost, IDisposable
     {
         if (_simulated is { } simulated)
         {
-            widget.Refresh(simulated, _hub.Status, _hub.Contact, simulated: true);
+            widget.Refresh(simulated, _hub, simulated: true);
             widget.SimulateGraphs(_simulationStep, _hub.Interval);
             return;
         }
 
-        widget.Refresh(_hub.Snapshot, _hub.Status, _hub.Contact);
+        widget.Refresh(_hub.Snapshot, _hub);
         widget.UpdateGraphs(_history, DateTime.UtcNow, _hub.Interval);
     }
 

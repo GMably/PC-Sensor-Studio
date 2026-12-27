@@ -569,16 +569,25 @@
                 Visibility="{Binding ShowsIcon, Converter={StaticResource BoolToVisibility}}">
           <TextBlock Style="{StaticResource IconText}" FontSize="12" Foreground="{DynamicResource WarningBrush}" Text="&#xE7BA;" />
         </Border>
-        <!-- Contact perdu : les valeurs ne sont plus que des tirets, le message peut les couvrir. -->
+        <!-- Contact perdu : au milieu si les valeurs ne sont plus que des tirets, en haut s'il en reste à lire. -->
         <Border Margin="4"
-                Padding="9,5,9,6"
+                Padding="9,3,9,4"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
                 Background="{DynamicResource WindowSolidBrush}"
                 BorderBrush="{DynamicResource WarningBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Visibility="{Binding ShowsLoss, Converter={StaticResource BoolToVisibility}}">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="VerticalAlignment" Value="Center" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Notice.IsPartial}" Value="True">
+                  <Setter Property="VerticalAlignment" Value="Top" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
           <ContentPresenter Content="{Binding Notice}" ContentTemplate="{StaticResource WidgetStatus}" />
         </Border>
       </Grid>

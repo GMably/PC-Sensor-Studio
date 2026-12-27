@@ -58,6 +58,8 @@ public static class Palette
     public static string ShortTextOf(SourceState state) => state switch
     {
         SourceState.Connected => L.T("Capteurs actifs"),
+        SourceState.SourceNotRunning => L.T("HWiNFO non lancé"),
+        SourceState.SharingDisabled => L.T("Partage désactivé"),
         SourceState.Error => L.T("Erreur de lecture"),
         _ => L.T("Lecture…"),
     };

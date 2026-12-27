@@ -248,8 +248,9 @@ public sealed class WidgetValue : ObservableObject
         GraphBottomText = FormatScale(minimum, reading.Unit, culture);
     }
 
-    /// <summary>Met à jour la valeur. <paramref name="unavailableReason"/> non vide : capteurs illisibles.</summary>
-    public void Update(SensorSnapshot? snapshot, string? unavailableReason)
+    /// <summary>Met à jour la valeur. <paramref name="unavailableReason"/> non vide : capteurs illisibles.
+    /// <paramref name="missingReason"/> non vide : explique qu'un capteur soit introuvable (HWiNFO coupé).</summary>
+    public void Update(SensorSnapshot? snapshot, string? unavailableReason, string? missingReason = null)
     {
         Reading = snapshot is null ? null : Resolve(snapshot);
 
@@ -257,7 +258,7 @@ public sealed class WidgetValue : ObservableObject
         {
             SetUnavailable(snapshot is null
                 ? unavailableReason ?? L.T("En attente de la première lecture des capteurs.")
-                : L.T("Capteur introuvable sur ce PC : {0}.", Item.LabelHint ?? Item.Sensor));
+                : missingReason ?? L.T("Capteur introuvable sur ce PC : {0}.", Item.LabelHint ?? Item.Sensor));
             return;
         }
 

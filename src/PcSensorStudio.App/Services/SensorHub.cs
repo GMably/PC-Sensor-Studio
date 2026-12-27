@@ -26,6 +26,7 @@ public sealed class SensorHub : ObservableObject, IDisposable
         _dispatcher = dispatcher;
         Status = source.Status;
         Contact.Update(Status.State, DateTime.Now);
+        UpdateExtra();
         Snapshot = source.LatestSnapshot;
         _source.SnapshotAvailable += OnSnapshotAvailable;
         _source.StatusChanged += OnStatusChanged;
@@ -42,6 +43,12 @@ public sealed class SensorHub : ObservableObject, IDisposable
 
     /// <summary>Coupure en cours, s'il y en a une.</summary>
     public ContactTracker Contact { get; } = new();
+
+    /// <summary>État de HWiNFO. Vide : ses capteurs ne sont pas demandés.</summary>
+    public SourceStatus? ExtraStatus { get; private set; }
+
+    /// <summary>Coupure de HWiNFO en cours, s'il y en a une.</summary>
+    public ContactTracker ExtraContact { get; private set; } = new();
 
     /// <summary>Intervalle de lecture de la source.</summary>
     public TimeSpan Interval
@@ -72,6 +79,19 @@ public sealed class SensorHub : ObservableObject, IDisposable
         ScheduleFlush();
     }
 
+    private void UpdateExtra()
+    {
+        ExtraStatus = _source.ExtraStatus;
+        if (ExtraStatus is { } status)
+        {
+            ExtraContact.Update(status.State, DateTime.Now);
+        }
+        else
+        {
+            ExtraContact = new ContactTracker();
+        }
+    }
+
     private void ScheduleFlush()
     {
         if (Interlocked.Exchange(ref _flushScheduled, 1) == 0)
@@ -89,6 +109,7 @@ public sealed class SensorHub : ObservableObject, IDisposable
         {
             Status = status;
             Contact.Update(status.State, DateTime.Now);
+            UpdateExtra();
             OnPropertyChanged(nameof(Status));
         }
 

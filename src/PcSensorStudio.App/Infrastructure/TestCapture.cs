@@ -25,7 +25,8 @@ namespace PcSensorStudio.App.Infrastructure;
 /// <c>frames.request</c> (cherche le contour du mode édition sur chaque widget, à toutes les tailles, dans <c>frames.txt</c>),
 /// <c>reorder.request</c> (« de vers » : tirer une ligne de « Mes widgets » à la place d'une autre), <c>volume.request</c>
 /// (« hover », « leave », « wheel 120 », « click 0.5 », « mute » : gestes sur le premier widget de volume, dont le son est
-/// simulé), <c>status.request</c> (nom d'un <see cref="SourceState"/> à simuler, ou vide pour revenir au vrai).
+/// simulé), <c>status.request</c> (nom d'un <see cref="SourceState"/> à simuler, ou vide pour revenir au vrai ; « hwinfo » suivi du nom :
+/// état de HWiNFO, sans toucher au reste).
 /// </remarks>
 internal static class TestCapture
 {
@@ -312,9 +313,19 @@ internal static class TestCapture
         var request = Path.Combine(AppPaths.ConfigurationDirectory, "status.request");
         if (File.Exists(request))
         {
-            _source?.Pretend(Enum.TryParse<SourceState>(File.ReadAllText(request), out var state)
+            var words = File.ReadAllText(request).Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var status = Enum.TryParse<SourceState>(words.LastOrDefault(), out var state)
                 ? new SourceStatus(state, "Message de l'état simulé.", "Marche à suivre simulée.")
-                : null);
+                : null;
+            if (words.FirstOrDefault() == "hwinfo")
+            {
+                _source?.PretendExtra(status);
+            }
+            else
+            {
+                _source?.Pretend(status);
+            }
+
             File.Delete(request);
         }
     }
@@ -348,6 +359,7 @@ internal static class TestCapture
     {
         private readonly ISensorSource _real;
         private SourceStatus? _pretended;
+        private SourceStatus? _pretendedExtra;
 
         public PretendingSource(ISensorSource real)
         {
@@ -374,6 +386,8 @@ internal static class TestCapture
 
         public SourceStatus Status => _pretended ?? _real.Status;
 
+        public SourceStatus? ExtraStatus => _pretendedExtra ?? _real.ExtraStatus;
+
         public SensorSnapshot? LatestSnapshot => _real.LatestSnapshot;
 
         public TimeSpan Interval
@@ -385,6 +399,12 @@ internal static class TestCapture
         public void Start() => _real.Start();
 
         public void Dispose() => _real.Dispose();
+
+        public void PretendExtra(SourceStatus? status)
+        {
+            _pretendedExtra = status;
+            StatusChanged?.Invoke(this, Status);
+        }
 
         public void Pretend(SourceStatus? status)
         {

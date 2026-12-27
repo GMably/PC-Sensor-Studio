@@ -6,7 +6,7 @@ namespace PcSensorStudio.Core.Sensors;
 /// <remarks>
 /// La source facultative ne remplace rien : ses composants s'ajoutent à la suite, au rythme de la source principale, et
 /// seulement tant que ses données sont à jour. Si elle s'arrête, les autres capteurs continuent. L'état publié est celui de la
-/// source principale.
+/// source principale ; celui de la source facultative est à part (<see cref="ExtraStatus"/>), et ses changements sont signalés aussi.
 /// </remarks>
 /// <param name="main">Source principale.</param>
 /// <param name="createExtra">Crée la source facultative, avec l'intervalle de lecture demandé.</param>
@@ -19,11 +19,7 @@ public sealed class CombinedSensorSource(ISensorSource main, Func<TimeSpan, ISen
 
     public event EventHandler<SensorSnapshot>? SnapshotAvailable;
 
-    public event EventHandler<SourceStatus>? StatusChanged
-    {
-        add => main.StatusChanged += value;
-        remove => main.StatusChanged -= value;
-    }
+    public event EventHandler<SourceStatus>? StatusChanged;
 
     public SourceStatus Status => main.Status;
 
@@ -44,8 +40,9 @@ public sealed class CombinedSensorSource(ISensorSource main, Func<TimeSpan, ISen
             }
 
             var extra = value ? createExtra(main.Interval) : null;
-            Interlocked.Exchange(ref _extra, extra)?.Dispose();
+            ReplaceExtra(extra);
             extra?.Start();
+            StatusChanged?.Invoke(this, Status);
         }
     }
 
@@ -65,15 +62,34 @@ public sealed class CombinedSensorSource(ISensorSource main, Func<TimeSpan, ISen
     public void Start()
     {
         main.SnapshotAvailable += OnMainSnapshot;
+        main.StatusChanged += OnStatusChanged;
         main.Start();
     }
 
     public void Dispose()
     {
         main.SnapshotAvailable -= OnMainSnapshot;
+        main.StatusChanged -= OnStatusChanged;
         main.Dispose();
-        IsExtraEnabled = false;
+        ReplaceExtra(null);
     }
+
+    private void ReplaceExtra(ISensorSource? extra)
+    {
+        if (extra is not null)
+        {
+            extra.StatusChanged += OnStatusChanged;
+        }
+
+        if (Interlocked.Exchange(ref _extra, extra) is { } previous)
+        {
+            previous.StatusChanged -= OnStatusChanged;
+            previous.Dispose();
+        }
+    }
+
+    /// <summary>L'une des deux sources a changé d'état.</summary>
+    private void OnStatusChanged(object? sender, SourceStatus status) => StatusChanged?.Invoke(this, Status);
 
     private void OnMainSnapshot(object? sender, SensorSnapshot snapshot)
     {

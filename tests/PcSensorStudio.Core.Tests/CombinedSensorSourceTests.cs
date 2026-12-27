@@ -59,6 +59,21 @@ public sealed class CombinedSensorSourceTests
     }
 
     [Fact]
+    public void Une_coupure_de_HWiNFO_est_signalee_sans_toucher_a_l_etat_principal()
+    {
+        var states = new List<(SourceState Main, SourceState? Extra)>();
+        _source.StatusChanged += (_, status) => states.Add((status.State, _source.ExtraStatus?.State));
+        _source.IsExtraEnabled = true;
+        states.Clear();
+
+        _extras[0].Change(SourceState.SharingDisabled);
+        _source.IsExtraEnabled = false;
+        _extras[0].Change(SourceState.Connected);
+
+        Assert.Equal([(SourceState.Connected, SourceState.SharingDisabled), (SourceState.Connected, null)], states);
+    }
+
+    [Fact]
     public void Decocher_arrete_HWiNFO_et_retire_ses_capteurs()
     {
         _source.IsExtraEnabled = true;
@@ -125,6 +140,12 @@ public sealed class CombinedSensorSourceTests
         public void Start()
         {
             IsStarted = true;
+            StatusChanged?.Invoke(this, Status);
+        }
+
+        public void Change(SourceState state)
+        {
+            Status = new SourceStatus(state, "état");
             StatusChanged?.Invoke(this, Status);
         }
 

@@ -159,20 +159,25 @@ public abstract class WidgetViewModel : ObservableObject
 
     /// <summary>Met à jour les valeurs à partir du dernier instantané.</summary>
     /// <param name="snapshot">Capteurs.</param>
-    /// <param name="status">État de la lecture.</param>
-    /// <param name="contact">Coupure en cours.</param>
+    /// <param name="hub">État de la lecture et coupures en cours.</param>
     /// <param name="simulated">Les valeurs sont inventées : le widget le signale, pour qu'on ne les prenne pas pour de vraies mesures.</param>
-    public void Refresh(SensorSnapshot? snapshot, SourceStatus status, ContactTracker contact, bool simulated = false)
+    public void Refresh(SensorSnapshot? snapshot, SensorHub hub, bool simulated = false)
     {
+        var status = hub.Status;
         var reason = simulated || status.IsLive ? null : status.Message;
-        Notice = Values.Count == 0 ? null
-            : simulated ? WidgetNotice.Simulated
-            : WidgetNotice.For(snapshot, status, contact);
-
+        var hwinfoLost = !simulated && hub.ExtraContact.IsLost ? hub.ExtraStatus?.Message : null;
         foreach (var value in Values)
         {
-            value.Update(snapshot, reason);
+            value.Update(snapshot, reason, hwinfoLost);
         }
+
+        // Un capteur introuvable pendant une coupure de HWiNFO vient sans doute de lui.
+        Notice = Values.Count == 0 ? null
+            : simulated ? WidgetNotice.Simulated
+            : WidgetNotice.For(snapshot, status, hub.Contact)
+                ?? (Values.Any(v => v.Reading is null)
+                    ? WidgetNotice.ForHwinfo(hub.ExtraStatus, hub.ExtraContact, Values.Any(v => v.IsAvailable))
+                    : null);
 
         OnValuesRefreshed();
     }
