@@ -40,7 +40,7 @@
   "Ajouter un fichier…": "Add a file…",
   "Choisir une police du PC": "Choose a font from this PC",
   "Utiliser pour tous les widgets": "Use for all widgets",
-  "Remplace la police choisie widget par widget": "Replaces the font chosen for each widget",
+  "Remplace aussi la police choisie pour un widget ou pour un élément de panneau": "Also replaces the font chosen for a widget or for a panel element",
   "Retirer cette police": "Remove this font",
   "Rechercher une police": "Search for a font",
   "Polices du PC": "Fonts on this PC",

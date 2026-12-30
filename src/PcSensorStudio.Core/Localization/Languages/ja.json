@@ -40,7 +40,7 @@
   "Ajouter un fichier…": "ファイルを追加…",
   "Choisir une police du PC": "PC のフォントから選ぶ",
   "Utiliser pour tous les widgets": "すべてのウィジェットで使う",
-  "Remplace la police choisie widget par widget": "ウィジェットごとに選んだフォントを置き換えます",
+  "Remplace aussi la police choisie pour un widget ou pour un élément de panneau": "ウィジェットやパネルの要素ごとに選んだフォントも置き換えます",
   "Retirer cette police": "このフォントを外す",
   "Rechercher une police": "フォントを検索",
   "Polices du PC": "PC のフォント",

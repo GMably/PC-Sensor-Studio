@@ -236,7 +236,7 @@
               </StackPanel>
             </Button>
             <Button Margin="0,0,8,8" Command="{Binding BrowseCommand}" Content="{l:T 'Choisir une police du PC'}" Style="{StaticResource SubtleButton}" />
-            <Button Margin="0,0,8,8" Command="{Binding UseForAllWidgetsCommand}" Content="{l:T 'Utiliser pour tous les widgets'}" Style="{StaticResource SubtleButton}" ToolTip="{l:T 'Remplace la police choisie widget par widget'}" />
+            <Button Margin="0,0,8,8" Command="{Binding UseForAllWidgetsCommand}" Content="{l:T 'Utiliser pour tous les widgets'}" Style="{StaticResource SubtleButton}" ToolTip="{l:T 'Remplace aussi la police choisie pour un widget ou pour un élément de panneau'}" />
             <Button Margin="0,0,8,8"
                     Command="{Binding RemoveCommand}"
                     Content="{l:T 'Retirer cette police'}"

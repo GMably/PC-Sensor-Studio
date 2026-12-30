@@ -252,7 +252,7 @@ public sealed class PanelElementEditor : ObservableObject
         _format = Element.Format ?? PanelText.DefaultClockFormat;
         _lastColor = Element.Color ?? CustomColorStart;
 
-        FontOptions = FontLibrary.Options(L.T("Celle du widget"), panel.Widget.WidgetFont);
+        FontOptions = FontLibrary.Options(L.T("Celle du widget"), Element.FontFamily, panel.Widget.WidgetFont);
         PlaceLeftCommand = new RelayCommand(() => PlaceHorizontally(PanelAlignment.Left));
         PlaceCenterCommand = new RelayCommand(() => PlaceHorizontally(PanelAlignment.Center));
         PlaceRightCommand = new RelayCommand(() => PlaceHorizontally(PanelAlignment.Right));

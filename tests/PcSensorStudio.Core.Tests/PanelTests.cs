@@ -212,6 +212,20 @@ public class PanelTests
     }
 
     [Fact]
+    public void App_font_replaces_the_fonts_of_the_widget_and_of_its_elements()
+    {
+        var own = new WidgetItem { Kind = WidgetItemKind.Text, Label = "CPU", Panel = new PanelElement { X = 10, FontSize = 20, FontFamily = "Impact", Color = "#FF8800" } };
+        var sensor = new WidgetItem { Sensor = "F0000300:0:07000000" };
+        var widget = new WidgetDefinition { Kind = WidgetKind.Panel, Items = [own, sensor], Appearance = new WidgetAppearance { FontFamily = "Arial", Accent = "#A78BFA" } };
+
+        var changed = widget.WithAppFont();
+
+        // Seule la police change : place, taille et couleurs restent.
+        Assert.Equal(widget.Appearance with { FontFamily = null }, changed.Appearance);
+        Assert.Equal([own with { Panel = own.Panel with { FontFamily = null } }, sensor], changed.Items);
+    }
+
+    [Fact]
     public void Nearest_line_wins()
     {
         Assert.Equal((104.0, 104.0), Snapping.Snap(103, 50, [100, 104], [], 5));

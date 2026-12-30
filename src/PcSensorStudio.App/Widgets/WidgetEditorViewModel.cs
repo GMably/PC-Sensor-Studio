@@ -22,6 +22,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
     private readonly WidgetManager _manager;
     private readonly SensorHub _hub;
     private readonly Action _close;
+    private readonly FontList _fonts;
     private string _name;
     private string _searchText = string.Empty;
     private string _gaugeMinimumText;
@@ -56,7 +57,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
             .. WidgetAppearance.AccentColors.Select(c => new AccentOption(c, c, WidgetViewModel.BrushFor(c), this)),
         ];
 
-        FontOptions = CreateFontOptions();
+        _fonts = new FontList(CreateFontOptions);
         FontLibrary.Changed += OnFontsChanged;
 
         CloseCommand = new RelayCommand(_close);
@@ -394,12 +395,11 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    public IReadOnlyList<FontOption> FontOptions { get; private set; }
+    public IReadOnlyList<FontOption> FontOptions => _fonts.Shown;
 
     public FontOption? SelectedFont
     {
-        get => FontOptions.FirstOrDefault(f => string.Equals(f.Name, Definition.Appearance.FontFamily, StringComparison.OrdinalIgnoreCase))
-            ?? FontOptions[0];
+        get => _fonts.Find(Definition.Appearance.FontFamily);
         set
         {
             if (value is not null)
@@ -628,16 +628,14 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         Change(d => d with { GaugeMinimum = minimum, GaugeMaximum = maximum });
     }
 
-    private static IReadOnlyList<FontOption> CreateFontOptions() =>
-        FontLibrary.Options(L.T("Police de l'application"), FontLibrary.Resolve(null));
+    private IReadOnlyList<FontOption> CreateFontOptions() =>
+        FontLibrary.Options(L.T("Police de l'application"), Definition.Appearance.FontFamily, FontLibrary.Resolve(null));
 
     private void OnFontsChanged(object? sender, EventArgs e)
     {
         if (Preview is not null)
         {
-            FontOptions = CreateFontOptions();
-            OnPropertyChanged(nameof(FontOptions));
-            OnPropertyChanged(nameof(SelectedFont));
+            _fonts.Refresh(() => OnPropertyChanged(nameof(SelectedFont)));
         }
     }
 

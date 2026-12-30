@@ -10,6 +10,7 @@ namespace PcSensorStudio.App.Appearance;
 /// <summary>Cadre « Police » : choix de la police de l'application, ajout et retrait de polices.</summary>
 public sealed class FontsViewModel : ObservableObject, IDisposable
 {
+    private readonly FontList _fonts = new(() => FontLibrary.Options(DefaultTitle, FontLibrary.AppFont));
     private bool _isBrowsing;
     private string _search = string.Empty;
     private string? _selectedInstalled;
@@ -23,19 +24,18 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
         RemoveCommand = new RelayCommand(Remove);
         UseForAllWidgetsCommand = new RelayCommand(useForAllWidgets);
         FontLibrary.Changed += OnFontsChanged;
-        Options = FontLibrary.Options(DefaultTitle);
     }
 
     private static string DefaultTitle => L.T("Segoe UI Variable (par défaut)");
 
-    public IReadOnlyList<FontOption> Options { get; private set; }
+    public IReadOnlyList<FontOption> Options => _fonts.Shown;
 
     public FontOption? Selected
     {
-        get => Options.FirstOrDefault(f => string.Equals(f.Name, FontLibrary.AppFont, StringComparison.OrdinalIgnoreCase)) ?? Options[0];
+        get => _fonts.Find(FontLibrary.AppFont);
         set
         {
-            // La liste envoie « aucune » quand elle est rechargée : ce n'est pas un choix de l'utilisateur.
+            // La liste envoie « aucune » quand la ligne choisie est retirée : ce n'est pas un choix de l'utilisateur.
             if (value is not null)
             {
                 FontLibrary.SetAppFont(value.Name);
@@ -139,7 +139,7 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
     {
         if (FontLibrary.AppFont is { } name
             && await AppDialog.ConfirmAsync(
-                L.T("Retirer la police « {0} » ?", name),
+                L.T("Retirer la police « {0} » ?", FontLibrary.TitleOf(name)),
                 L.T("Les textes qui l'utilisent reprendront la police par défaut. Une police installée dans Windows y reste."),
                 L.T("Retirer"),
                 isDanger: true))
@@ -150,9 +150,7 @@ public sealed class FontsViewModel : ObservableObject, IDisposable
 
     private void OnFontsChanged(object? sender, EventArgs e)
     {
-        Options = FontLibrary.Options(DefaultTitle);
-        OnPropertyChanged(nameof(Options));
-        OnPropertyChanged(nameof(Selected));
+        _fonts.Refresh(() => OnPropertyChanged(nameof(Selected)));
         OnPropertyChanged(nameof(CanRemove));
     }
 }

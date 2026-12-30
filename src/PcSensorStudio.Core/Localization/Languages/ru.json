@@ -40,7 +40,7 @@
   "Ajouter un fichier…": "Добавить файл…",
   "Choisir une police du PC": "Выбрать шрифт с этого ПК",
   "Utiliser pour tous les widgets": "Использовать для всех виджетов",
-  "Remplace la police choisie widget par widget": "Заменяет шрифт, выбранный для каждого виджета",
+  "Remplace aussi la police choisie pour un widget ou pour un élément de panneau": "Заменяет и шрифт, выбранный для виджета или элемента панели",
   "Retirer cette police": "Убрать этот шрифт",
   "Rechercher une police": "Поиск шрифта",
   "Polices du PC": "Шрифты этого ПК",

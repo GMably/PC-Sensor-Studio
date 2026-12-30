@@ -192,6 +192,13 @@ public sealed record WidgetDefinition
     /// <summary>Couleurs, police, fond, arrondi.</summary>
     public WidgetAppearance Appearance { get; init; } = new();
 
+    /// <summary>Le même widget avec la police de l'application partout, y compris pour les éléments d'un panneau qui avaient la leur.</summary>
+    public WidgetDefinition WithAppFont() => this with
+    {
+        Appearance = Appearance with { FontFamily = null },
+        Items = [.. Items.Select(i => i.Panel is { FontFamily: not null } panel ? i with { Panel = panel with { FontFamily = null } } : i)],
+    };
+
     /// <summary>Ramène chaque valeur dans un intervalle valide.</summary>
     public WidgetDefinition Normalize() => NormalizeCommon().NormalizePanel();
 

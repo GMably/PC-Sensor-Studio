@@ -27,7 +27,7 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
         this.settings = settings;
         this.widgets = widgets;
         MyThemes = new CustomThemesViewModel(themes, settings);
-        Fonts = new FontsViewModel(() => ApplyToAll(a => a with { FontFamily = null }));
+        Fonts = new FontsViewModel(() => ChangeAll(d => d.WithAppFont()));
         themes.ThemeChanged += OnThemeChanged;
 
         WidgetThemes =
@@ -136,11 +136,14 @@ public sealed class AppearanceViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void ApplyToAll(Func<WidgetAppearance, WidgetAppearance> change)
+    private void ApplyToAll(Func<WidgetAppearance, WidgetAppearance> change) =>
+        ChangeAll(d => d with { Appearance = change(d.Appearance) });
+
+    private void ChangeAll(Func<WidgetDefinition, WidgetDefinition> change)
     {
         foreach (var widget in widgets.Widgets.ToList())
         {
-            widgets.Update(widget.Id, d => d with { Appearance = change(d.Appearance) });
+            widgets.Update(widget.Id, change);
         }
     }
 

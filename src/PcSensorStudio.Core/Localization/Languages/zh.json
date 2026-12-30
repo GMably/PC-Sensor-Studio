@@ -40,7 +40,7 @@
   "Ajouter un fichier…": "添加文件…",
   "Choisir une police du PC": "选择电脑中的字体",
   "Utiliser pour tous les widgets": "用于所有小组件",
-  "Remplace la police choisie widget par widget": "替换各小组件单独选择的字体",
+  "Remplace aussi la police choisie pour un widget ou pour un élément de panneau": "同时替换为小组件或面板元素单独选择的字体",
   "Retirer cette police": "移除此字体",
   "Rechercher une police": "搜索字体",
   "Polices du PC": "电脑中的字体",

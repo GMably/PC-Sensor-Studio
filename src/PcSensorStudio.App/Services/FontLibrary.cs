@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Markup;
 using System.Windows.Media;
 using PcSensorStudio.App.Infrastructure;
 using PcSensorStudio.Core.Configuration;
@@ -22,7 +23,8 @@ public sealed class FontImportException(string message, Exception? inner = null)
 /// par l'utilisateur. À utiliser depuis le fil de l'interface.
 /// </summary>
 /// <remarks>
-/// Les fichiers ajoutés sont copiés dans <see cref="AppPaths.FontsDirectory"/>, un sous-dossier par police, sans
+/// Chaque fichier ajouté est une police à part (« Inter Semibold », « Inter Heavy »…), même si les fichiers sont de la même
+/// famille. Ils sont copiés dans <see cref="AppPaths.FontsDirectory"/>, un sous-dossier par police, sans
 /// installation dans Windows. Le contenu d'un sous-dossier ne change jamais : WPF garde en mémoire les polices lues
 /// et ne verrait pas un fichier ajouté ensuite. Un dossier retiré peut rester verrouillé jusqu'à la fermeture :
 /// il est effacé au lancement suivant.
@@ -31,13 +33,15 @@ public static class FontLibrary
 {
     private const long MaxFileSize = 64 * 1024 * 1024;
 
-    /// <summary>Polices proposées d'office (seules celles installées sur ce PC sont affichées).</summary>
-    private static readonly string[] Suggested =
-        ["Segoe UI", "Bahnschrift", "Cascadia Mono", "Consolas", "Calibri", "Arial", "Verdana", "Trebuchet MS", "Georgia"];
+    /// <summary>
+    /// Polices proposées d'office, en plus de celle par défaut : une étroite et une à chiffres de largeur fixe (seules celles
+    /// installées sur ce PC sont affichées). Les autres s'ajoutent depuis la liste des polices du PC.
+    /// </summary>
+    private static readonly string[] Suggested = ["Bahnschrift", "Cascadia Mono"];
 
     private static readonly string[] Extensions = [".ttf", ".otf", ".ttc"];
     private static readonly FontFamily DefaultFont = new("Segoe UI Variable Display, Segoe UI");
-    private static readonly Dictionary<string, FontFamily> Families = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, FontOption> Loaded = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly Lazy<IReadOnlyList<string>> Installed = new(() =>
         [.. Fonts.SystemFontFamilies.Select(f => f.Source).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)]);
@@ -65,13 +69,17 @@ public static class FontLibrary
         ApplyToApplication();
     }
 
-    /// <summary>Polices proposées : le choix par défaut, les polices courantes, puis celles ajoutées par l'utilisateur.</summary>
-    public static IReadOnlyList<FontOption> Options(string defaultTitle, FontFamily? defaultFamily = null)
+    /// <summary>Polices proposées : le choix par défaut, les polices d'office, puis celles ajoutées par l'utilisateur.</summary>
+    /// <param name="defaultTitle">Nom du choix par défaut.</param>
+    /// <param name="current">Police déjà choisie : toujours dans la liste, même si elle n'est plus proposée d'office.</param>
+    /// <param name="defaultFamily">Police du choix par défaut.</param>
+    public static IReadOnlyList<FontOption> Options(string defaultTitle, string? current, FontFamily? defaultFamily = null)
     {
         var names = Suggested.Where(InstalledSet.Value.Contains)
             .Concat(Added.Select(f => f.Name))
+            .Concat(current is not null && IsKnown(current) ? [current] : [])
             .Distinct(StringComparer.OrdinalIgnoreCase);
-        return [new FontOption(null, defaultTitle, defaultFamily ?? DefaultFont), .. names.Select(n => new FontOption(n, n, Resolve(n)))];
+        return [new FontOption(null, defaultTitle, defaultFamily ?? DefaultFont), .. names.Select(Load)];
     }
 
     /// <summary>Police ajoutée par l'utilisateur, qui peut donc être retirée.</summary>
@@ -82,11 +90,14 @@ public static class FontLibrary
     {
         if (name is null || !IsKnown(name))
         {
-            return AppFont is { } appFont && IsKnown(appFont) ? Load(appFont) : DefaultFont;
+            return AppFont is { } appFont && IsKnown(appFont) ? Load(appFont).Family : DefaultFont;
         }
 
-        return Load(name);
+        return Load(name).Family;
     }
+
+    /// <summary>Nom à afficher pour une police enregistrée.</summary>
+    public static string TitleOf(string name) => Load(name).Title;
 
     public static void SetAppFont(string? name)
     {
@@ -114,28 +125,27 @@ public static class FontLibrary
     }
 
     /// <summary>
-    /// Copie des fichiers de police et ajoute les polices qu'ils contiennent. Les fichiers d'une même police
-    /// (normal, gras…) sont réunis. Retourne les noms ajoutés.
+    /// Copie des fichiers de police et ajoute une police par fichier. Retourne les noms enregistrés.
     /// </summary>
     public static IReadOnlyList<string> AddFiles(IReadOnlyList<string> paths)
     {
         try
         {
             // Tout est vérifié avant le premier ajout : un fichier refusé n'en laisse pas la moitié.
-            var found = paths.Select(p => (Path: p, Name: ReadName(p))).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
-            foreach (var group in found)
+            var found = paths.Select(p => (Path: p, Content: Check(p))).DistinctBy(f => f.Content.Title, StringComparer.OrdinalIgnoreCase).ToList();
+            var added = new List<string>();
+            foreach (var (path, content) in found)
             {
-                var files = group.Select(f => f.Path).ToList();
-                if (FindAdded(group.Key) is { Folder: { } existing } && Directory.Exists(FolderPath(existing)))
-                {
-                    var names = files.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                    files.AddRange(Directory.EnumerateFiles(FolderPath(existing)).Where(f => !names.Contains(Path.GetFileName(f))));
-                }
-
-                Register(new AddedFont(group.Key, CopyToNewFolder(files)));
+                // Le gras choisi en même temps que la version normale lui sert aussi pour ses titres : WPF en dessinerait un faux.
+                var bold = content.HasRegular
+                    ? found.Where(f => f.Content.IsBold && IsSame(f.Content.Family, content.Family)).Select(f => f.Path)
+                    : [];
+                var name = NameFor(content.Title);
+                Register(new AddedFont(name, CopyToNewFolder([path, .. bold])));
+                added.Add(name);
             }
 
-            return [.. found.Select(g => g.Key)];
+            return added;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -151,7 +161,7 @@ public static class FontLibrary
             AddedFonts = [.. s.AddedFonts.Where(f => !IsSame(f.Name, name))],
             AppFont = IsSame(s.AppFont, name) ? null : s.AppFont,
         });
-        Families.Remove(name);
+        Loaded.Remove(name);
         DeleteUnusedFolders();
         OnChanged();
     }
@@ -159,7 +169,7 @@ public static class FontLibrary
     private static void Register(AddedFont font)
     {
         _settings?.Update(s => s with { AddedFonts = [.. s.AddedFonts.Where(f => !IsSame(f.Name, font.Name)), font] });
-        Families.Remove(font.Name);
+        Loaded.Remove(font.Name);
         OnChanged();
     }
 
@@ -169,18 +179,41 @@ public static class FontLibrary
 
     private static bool IsKnown(string name) => IsAdded(name) || InstalledSet.Value.Contains(name);
 
-    private static FontFamily Load(string name)
+    /// <summary>Nom sous lequel enregistrer une police : celui de la police affichée sous ce titre, sinon un nom libre.</summary>
+    private static string NameFor(string title)
     {
-        if (!Families.TryGetValue(name, out var family))
+        if (Added.FirstOrDefault(f => IsSame(TitleOf(f.Name), title)) is { } same)
         {
-            // Segoe UI complète les caractères absents de la police.
-            family = FindAdded(name) is { Folder: { } folder }
-                ? new FontFamily(FolderUri(FolderPath(folder)), $"./#{Escape(name)}, Segoe UI")
-                : new FontFamily($"{Escape(name)}, Segoe UI");
-            Families[name] = family;
+            return same.Name;
         }
 
-        return family;
+        var name = title;
+        for (var i = 2; IsAdded(name); i++)
+        {
+            name = $"{title} ({i})";
+        }
+
+        return name;
+    }
+
+    private static FontOption Load(string name)
+    {
+        if (!Loaded.TryGetValue(name, out var font))
+        {
+            font = FindAdded(name) is { Folder: { } folder }
+                ? LoadFolder(name, FolderPath(folder))
+                : new FontOption(name, name, new FontFamily($"{Escape(name)}, Segoe UI"));
+            Loaded[name] = font;
+        }
+
+        return font;
+    }
+
+    private static FontOption LoadFolder(string name, string path)
+    {
+        // Segoe UI complète les caractères absents de la police.
+        var content = ReadContent(path);
+        return new FontOption(name, content?.Title ?? name, new FontFamily(FolderUri(path), $"./#{Escape(content?.Family ?? name)}, Segoe UI"));
     }
 
     /// <summary>Dans un nom de police WPF, la virgule sépare plusieurs polices : elle se double pour être littérale.</summary>
@@ -190,8 +223,8 @@ public static class FontLibrary
 
     private static Uri FolderUri(string path) => new(path + Path.DirectorySeparatorChar);
 
-    /// <summary>Vérifie un fichier et lit le nom de la police. Passe par une copie : WPF peut garder le fichier ouvert.</summary>
-    private static string ReadName(string path)
+    /// <summary>Vérifie un fichier et lit la police qu'il contient. Passe par une copie : WPF peut garder le fichier ouvert.</summary>
+    private static FontContent Check(string path)
     {
         var fileName = Path.GetFileName(path);
         if (!Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
@@ -204,25 +237,44 @@ public static class FontLibrary
             throw new FontImportException(L.T("« {0} » est trop volumineux pour une police.", fileName));
         }
 
-        var folder = CopyToNewFolder([path]);
+        var content = ReadContent(FolderPath(CopyToNewFolder([path])))
+            ?? throw new FontImportException(L.T("« {0} » est illisible ou abîmé.", fileName));
+        return content.HasLetters
+            ? content
+            : throw new FontImportException(L.T("« {0} » ne contient que des symboles : les textes seraient illisibles.", content.Title));
+    }
+
+    /// <summary>Lit la police d'un dossier ; vide si elle est illisible.</summary>
+    private static FontContent? ReadContent(string path)
+    {
         try
         {
-            var family = Fonts.GetFontFamilies(FolderUri(FolderPath(folder)).AbsoluteUri).FirstOrDefault();
+            var family = Fonts.GetFontFamilies(FolderUri(path).AbsoluteUri).FirstOrDefault();
             var name = family?.Source.Split('#', 2).ElementAtOrDefault(1);
             if (family is null || string.IsNullOrWhiteSpace(name))
             {
-                throw new FontImportException(L.T("« {0} » est illisible ou abîmé.", fileName));
+                return null;
             }
 
-            return HasLetters(family)
-                ? name
-                : throw new FontImportException(L.T("« {0} » ne contient que des symboles : les textes seraient illisibles.", name));
+            // WPF ajoute de faux gras et de faux italiques à ceux du fichier.
+            var faces = family.GetTypefaces().Where(t => !t.IsBoldSimulated && !t.IsObliqueSimulated).OrderBy(t => t.Weight.ToOpenTypeWeight()).ToList();
+            var hasRegular = faces.Any(t => t.Weight == FontWeights.Normal && t.Style == FontStyles.Normal && t.Stretch == FontStretches.Normal);
+            var names = faces.Select(FaceName).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var title = hasRegular || names.Count == 0 ? name
+                : names.Count == 1 ? $"{name} {names[0]}"
+                : $"{name} ({string.Join(", ", names)})";
+            var isBold = faces is [var only] && only.Weight == FontWeights.Bold && only.Style == FontStyles.Normal && only.Stretch == FontStretches.Normal;
+            return new FontContent(name, title, hasRegular, isBold, HasLetters(family));
         }
-        catch (Exception ex) when (ex is NotSupportedException or ArgumentException or FormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or FormatException)
         {
-            throw new FontImportException(L.T("« {0} » est illisible ou abîmé.", fileName), ex);
+            return null;
         }
     }
+
+    /// <summary>Nom de la graisse (« Semibold », « Bold Italic »…), en anglais comme dans les noms de fichiers.</summary>
+    private static string FaceName(Typeface face) =>
+        face.FaceNames.TryGetValue(XmlLanguage.GetLanguage("en-us"), out var name) ? name : face.FaceNames.Values.FirstOrDefault() ?? face.Weight.ToString();
 
     private static bool HasLetters(FontFamily family) => family.GetTypefaces().Any(t =>
         t.TryGetGlyphTypeface(out var glyphs) && !glyphs.Symbol && "aA0".All(c => glyphs.CharacterToGlyphMap.ContainsKey(c)));
@@ -279,7 +331,7 @@ public static class FontLibrary
         var resources = Application.Current.Resources;
         if (AppFont is { } name && IsKnown(name))
         {
-            resources["TextFont"] = resources["DisplayFont"] = Load(name);
+            resources["TextFont"] = resources["DisplayFont"] = Load(name).Family;
             return;
         }
 
@@ -292,4 +344,12 @@ public static class FontLibrary
         resources.Remove("TextFont");
         resources.Remove("DisplayFont");
     }
+
+    /// <summary>Police lue dans un dossier.</summary>
+    /// <param name="Family">Nom de la famille, commun à toutes ses graisses.</param>
+    /// <param name="Title">Nom à afficher, avec la graisse si ce n'est pas la version normale.</param>
+    /// <param name="HasRegular">Contient la version normale.</param>
+    /// <param name="IsBold">Contient seulement le gras.</param>
+    /// <param name="HasLetters">Contient des lettres et des chiffres.</param>
+    private sealed record FontContent(string Family, string Title, bool HasRegular, bool IsBold, bool HasLetters);
 }
