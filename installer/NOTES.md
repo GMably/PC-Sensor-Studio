@@ -1,6 +1,14 @@
-Widgets warn you again when HWiNFO stops sharing its sensors. / Les widgets préviennent de nouveau quand HWiNFO ne partage plus ses capteurs.
+Fonts: each weight has its own name, and removing a font works again. / Polices : chaque graisse a son nom, et retirer une police fonctionne de nouveau.
 
 ## English
+
+**Fixed in 2.3.2**
+
+- Fonts: each file you add now has its own entry, with its weight in the name ("Semibold", "Heavy"…). Files of the same family used to be
+  merged under one name. If you already have a merged font, remove it and add its files again to separate them.
+- After you remove a font, the default one is selected and you can pick another right away.
+- **Use for all widgets** now also changes the font of the elements inside panels.
+- Fewer fonts are offered by default. The others are still under **Choose a font from this PC**.
 
 **Fixed in 2.3.1**
 
@@ -50,7 +58,7 @@ Widgets warn you again when HWiNFO stops sharing its sensors. / Les widgets pré
 
 **Install**
 
-1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.3.1.exe**
+1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.3.2.exe**
    below, then open it (the installer itself is in French).
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the installer does not have a
    paid signature, so Windows does not know who made it.
@@ -60,6 +68,15 @@ You need Windows 11 (64-bit); HWiNFO64 is optional.
 An installed version is updated: your settings, widgets and profiles are kept.
 
 ## Français
+
+**Corrigé dans la 2.3.2**
+
+- Polices : chaque fichier ajouté a maintenant sa propre ligne, avec sa graisse dans le nom (« Semibold », « Heavy »…). Les fichiers d'une
+  même famille étaient réunis sous un seul nom. Si vous avez déjà une police réunie, retirez-la puis ajoutez de nouveau ses fichiers
+  pour les séparer.
+- Après le retrait d'une police, celle par défaut est sélectionnée et vous pouvez tout de suite en choisir une autre.
+- **Utiliser pour tous les widgets** change aussi la police des éléments placés dans les panneaux.
+- Moins de polices sont proposées au départ. Les autres restent dans **Choisir une police du PC**.
 
 **Corrigé dans la 2.3.1**
 
@@ -113,7 +130,7 @@ An installed version is updated: your settings, widgets and profiles are kept.
 **Installer**
 
 1. Depuis la version 1.2.0 ou plus récente : **Paramètres › Mise à jour** dans l'application. Sinon, téléchargez
-   **PC-Sensor-Studio-Setup-2.3.1.exe** ci-dessous, puis ouvrez-le.
+   **PC-Sensor-Studio-Setup-2.3.2.exe** ci-dessous, puis ouvrez-le.
 2. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur
    **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
 3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire (seule la nouvelle option de lecture en demande), et .NET est inclus.
