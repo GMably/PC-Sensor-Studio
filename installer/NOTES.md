@@ -1,6 +1,13 @@
-Fonts: each weight has its own name, and removing a font works again. / Polices : chaque graisse a son nom, et retirer une police fonctionne de nouveau.
+Fonts: the real Semibold is used again for values and titles. / Polices : le vrai Semibold sert de nouveau aux valeurs et aux titres.
 
 ## English
+
+**Fixed in 2.3.3**
+
+- Fonts: when you add the Regular and Semibold files of a font together, values and titles use the real Semibold again. Version 2.3.2
+  used Bold or an imitation instead. If you added a font with 2.3.2, add its Regular, Semibold and Bold files again, all at once.
+- The font list of a panel element now follows the fonts you add or remove while the editor is open.
+- You can add up to 1,000 fonts. Beyond 100, new ones were lost without a message.
 
 **Fixed in 2.3.2**
 
@@ -58,7 +65,7 @@ Fonts: each weight has its own name, and removing a font works again. / Polices 
 
 **Install**
 
-1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.3.2.exe**
+1. From version 1.2.0 or later: **Settings › Update** inside the app. Otherwise, download **PC-Sensor-Studio-Setup-2.3.3.exe**
    below, then open it (the installer itself is in French).
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the installer does not have a
    paid signature, so Windows does not know who made it.
@@ -68,6 +75,14 @@ You need Windows 11 (64-bit); HWiNFO64 is optional.
 An installed version is updated: your settings, widgets and profiles are kept.
 
 ## Français
+
+**Corrigé dans la 2.3.3**
+
+- Polices : quand vous ajoutez ensemble les fichiers Regular et Semibold d'une police, les valeurs et les titres utilisent de nouveau le
+  vrai Semibold. La 2.3.2 utilisait le Bold ou une imitation. Si vous avez ajouté une police avec la 2.3.2, ajoutez de nouveau ses
+  fichiers Regular, Semibold et Bold, tous en même temps.
+- La liste de polices d'un élément de panneau suit les polices ajoutées ou retirées pendant que l'éditeur est ouvert.
+- Vous pouvez ajouter jusqu'à 1000 polices. Au-delà de 100, les nouvelles étaient perdues sans message.
 
 **Corrigé dans la 2.3.2**
 
@@ -130,7 +145,7 @@ An installed version is updated: your settings, widgets and profiles are kept.
 **Installer**
 
 1. Depuis la version 1.2.0 ou plus récente : **Paramètres › Mise à jour** dans l'application. Sinon, téléchargez
-   **PC-Sensor-Studio-Setup-2.3.2.exe** ci-dessous, puis ouvrez-le.
+   **PC-Sensor-Studio-Setup-2.3.3.exe** ci-dessous, puis ouvrez-le.
 2. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur
    **Exécuter quand même** : l'installateur n'a pas de signature payante, Windows ne connaît donc pas son auteur.
 3. Suivez l'assistant. Aucun droit administrateur n'est nécessaire (seule la nouvelle option de lecture en demande), et .NET est inclus.
