@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 /Mode live.cmd
 /tools/Start-LiveMode.ps1
 /tools/Invoke-HiddenTest.ps1
+
+# Vidéo de présentation et ses fichiers de travail
+/brag-output/

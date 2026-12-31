@@ -51,7 +51,7 @@ public sealed class PanelEditorViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            Selected = _selectedIndex >= 0 ? new PanelElementEditor(this, _selectedIndex) : null;
+            ReloadSelected();
             Redraw?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -162,7 +162,7 @@ public sealed class PanelEditorViewModel : ObservableObject, IDisposable
 
             _syncing = false;
             _selectedIndex = Math.Min(_selectedIndex, Entries.Count - 1);
-            Selected = _selectedIndex >= 0 ? new PanelElementEditor(this, _selectedIndex) : null;
+            ReloadSelected();
 
             OnPropertyChanged(nameof(SelectedIndex));
             OnPropertyChanged(nameof(HasEntries));
@@ -176,6 +176,9 @@ public sealed class PanelEditorViewModel : ObservableObject, IDisposable
         Selected?.Sync();
         Redraw?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Relit les réglages de l'élément choisi, par exemple quand la liste des polices a changé.</summary>
+    internal void ReloadSelected() => Selected = _selectedIndex >= 0 ? new PanelElementEditor(this, _selectedIndex) : null;
 
     private void DuplicateSelected()
     {

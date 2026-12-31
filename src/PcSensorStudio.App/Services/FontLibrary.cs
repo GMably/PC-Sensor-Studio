@@ -136,7 +136,7 @@ public static class FontLibrary
             var added = new List<string>();
             foreach (var (path, content) in found)
             {
-                // Le gras choisi en même temps que la version normale lui sert aussi pour ses titres : WPF en dessinerait un faux.
+                // Le Semibold et le Bold choisis en même temps servent aux valeurs et aux titres de la version normale : WPF en dessinerait de faux.
                 var bold = content.HasRegular
                     ? found.Where(f => f.Content.IsBold && IsSame(f.Content.Family, content.Family)).Select(f => f.Path)
                     : [];
@@ -263,7 +263,7 @@ public static class FontLibrary
             var title = hasRegular || names.Count == 0 ? name
                 : names.Count == 1 ? $"{name} {names[0]}"
                 : $"{name} ({string.Join(", ", names)})";
-            var isBold = faces is [var only] && only.Weight == FontWeights.Bold && only.Style == FontStyles.Normal && only.Stretch == FontStretches.Normal;
+            var isBold = faces is [var only] && (only.Weight == FontWeights.SemiBold || only.Weight == FontWeights.Bold) && only.Style == FontStyles.Normal && only.Stretch == FontStretches.Normal;
             return new FontContent(name, title, hasRegular, isBold, HasLetters(family));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or FormatException)
@@ -349,7 +349,7 @@ public static class FontLibrary
     /// <param name="Family">Nom de la famille, commun à toutes ses graisses.</param>
     /// <param name="Title">Nom à afficher, avec la graisse si ce n'est pas la version normale.</param>
     /// <param name="HasRegular">Contient la version normale.</param>
-    /// <param name="IsBold">Contient seulement le gras.</param>
+    /// <param name="IsBold">Contient seulement le Semibold ou le Bold.</param>
     /// <param name="HasLetters">Contient des lettres et des chiffres.</param>
     private sealed record FontContent(string Family, string Title, bool HasRegular, bool IsBold, bool HasLetters);
 }

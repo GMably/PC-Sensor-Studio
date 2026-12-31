@@ -636,6 +636,7 @@ public sealed class WidgetEditorViewModel : ObservableObject, IDisposable
         if (Preview is not null)
         {
             _fonts.Refresh(() => OnPropertyChanged(nameof(SelectedFont)));
+            _panel?.ReloadSelected();
         }
     }
 

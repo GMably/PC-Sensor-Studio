@@ -20,7 +20,7 @@ public sealed record AppSettings
     public const int MaxCustomThemes = 50;
 
     /// <summary>Nombre maximal de polices ajoutées.</summary>
-    public const int MaxAddedFonts = 100;
+    public const int MaxAddedFonts = 1000;
 
     /// <summary>Langue de l'application (« en », « de »…). Vide : celle de Windows.</summary>
     public string? Language { get; init; }

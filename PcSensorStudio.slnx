@@ -15,6 +15,7 @@
     <Project Path="src/PcSensorStudio.Storage/PcSensorStudio.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PcSensorStudio.App.Tests/PcSensorStudio.App.Tests.csproj" />
     <Project Path="tests/PcSensorStudio.Core.Tests/PcSensorStudio.Core.Tests.csproj" />
     <Project Path="tests/PcSensorStudio.Hardware.Tests/PcSensorStudio.Hardware.Tests.csproj" />
     <Project Path="tests/PcSensorStudio.HWiNFO.Tests/PcSensorStudio.HWiNFO.Tests.csproj" />
